@@ -44,8 +44,7 @@
     "SCHEDULED_SENDS_ENABLED": "true",
     "CLOUDFLARE_ACCOUNT_ID": "4f2da32c6c3c548f14fd56434f1d0fe4",
     "EMAIL_FROM": "Nozay Badminton Association <tresorier@nozaybad.fr>",
-    "EMAIL_MODE": "live",
-    "EMAIL_ALLOWLIST": ""
+    "EMAIL_MODE": "live"
   },
   "env": {
     "staging": {
@@ -67,8 +66,7 @@
         "SCHEDULED_SENDS_ENABLED": "false",
         "CLOUDFLARE_ACCOUNT_ID": "4f2da32c6c3c548f14fd56434f1d0fe4",
         "EMAIL_FROM": "Nozay Badminton Association <tresorier@nozaybad.fr>",
-        "EMAIL_MODE": "allowlist",
-        "EMAIL_ALLOWLIST": "david.pagnacco@gmail.com,meyharts@gmail.com,rouxjuliee@gmail.com,justine.couvidat@gmail.com,bienf007@gmail.com,r_thai2001@hotmail.com,cyril.tetevuide@orange.fr,meunieralexandre051@gmail.com,fofix@hotmail.fr,t.s.madrange@orange.fr,banssejoel@gmail.com"
+        "EMAIL_MODE": "allowlist"
       },
       "d1_databases": [
         {
