@@ -142,7 +142,8 @@ export async function listDayValues(
       return {
         licence,
         name: identity ? `${identity.firstName} ${identity.lastName}`.trim() : `Licence ${licence}`,
-        teams: [...teamsById.values()].sort()
+        // Tri naturel : « NBA91-2 » avant « NBA91-10 », ce que le tri par défaut inverse.
+        teams: [...teamsById.values()].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
       };
     });
 

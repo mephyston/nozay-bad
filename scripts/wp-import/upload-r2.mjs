@@ -76,4 +76,4 @@ async function main() {
   if (failed > 0) process.exitCode = 1;
 }
 
-main();
+await main();

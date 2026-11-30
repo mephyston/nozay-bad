@@ -209,10 +209,8 @@ export async function analyzeBankStatementLines(db: Db, ai: any, input: AnalyzeB
       suggestedCategory = catMap.championnats;
     } else if (textToLower.includes('sumup') || textToLower.includes('buvette')) {
       suggestedCategory = catMap.buvette;
-    } else if (textToLower.includes('cordage') || textToLower.includes('raquette')) {
+    } else if (textToLower.includes('raquette')) {
       suggestedCategory = catMap.cordage;
-    } else if (textToLower.includes('volant')) {
-      suggestedCategory = catMap.volants;
     } else if (textToLower.includes('stage')) {
       suggestedCategory = catMap.stagesFormations;
     } else if (

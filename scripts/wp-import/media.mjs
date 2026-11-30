@@ -157,4 +157,4 @@ async function main() {
   console.log(`manifeste → ${MANIFEST}`);
 }
 
-main();
+await main();

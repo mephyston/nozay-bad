@@ -255,4 +255,4 @@ async function main() {
   if (failures.length > 10) console.log(`  … et ${failures.length - 10} autres échecs`);
 }
 
-main();
+await main();

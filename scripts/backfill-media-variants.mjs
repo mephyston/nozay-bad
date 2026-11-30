@@ -301,4 +301,4 @@ async function main() {
   console.log('\n✓ Rattrapage terminé.');
 }
 
-main();
+await main();
