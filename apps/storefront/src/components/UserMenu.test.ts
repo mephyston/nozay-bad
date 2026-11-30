@@ -46,7 +46,7 @@ describe('UserMenu', () => {
     const button = target.querySelector('[data-testid="account-button"]')!;
     expect(button.textContent).toContain('LM');
     expect(button.textContent).toContain('Léa');
-    expect(button.querySelector('img')?.getAttribute('src')).toBe('/api/adherents/photo/01000001?size=128');
+    expect(button.querySelector('img')?.getAttribute('src')).toBe('/api/adherents/photo/01000001?size=128&menu=1');
   });
 
   it("liste les écrans personnels sous l'identité, notes de frais comprises si autorisées", () => {

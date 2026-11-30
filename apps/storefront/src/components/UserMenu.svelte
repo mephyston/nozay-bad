@@ -58,11 +58,14 @@
   let licence8 = $derived(String(active?.licence ?? '').replace(/\D/g, '').padStart(8, '0'));
   /*
     Sans version dans l'adresse : la session ne connaît pas la date du portrait, et
-    l'en-tête ne fait aucun appel pour l'apprendre. La route met un portrait existant en
-    cache un an ; un adhérent sans portrait coûte une requête légère par page, qui
-    répond 404 et laisse les initiales.
+    l'en-tête ne fait aucun appel pour l'apprendre. La route sert donc cette adresse en
+    `no-cache` : le navigateur revalide à chaque page par l'ETag (304 sans octets), et un
+    portrait changé depuis la fiche ou par le bureau apparaît ici aussi. Un adhérent sans
+    portrait coûte de même une requête légère, qui répond 404 et laisse les initiales.
+    `menu=1` ne sert qu'à changer d'adresse : l'ancienne, servie `immutable` pendant un
+    an, resterait figée dans les navigateurs qui l'ont déjà chargée.
   */
-  let photoSrc = $derived(`/api/adherents/photo/${licence8}?size=128`);
+  let photoSrc = $derived(`/api/adherents/photo/${licence8}?size=128&menu=1`);
 
   let entries = $derived(
     [
