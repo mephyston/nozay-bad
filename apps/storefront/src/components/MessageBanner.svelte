@@ -77,33 +77,39 @@
 {#if courant}
   <div class="banniere fixed inset-x-0 bottom-0 z-40" class:visible role="status" aria-live="polite" aria-hidden={!visible}>
     <div class="banniere-corps bg-primary text-primary-foreground shadow-[0_-8px_24px_rgba(0,0,0,0.25)]">
-      <div class="relative mx-auto flex max-w-3xl items-center gap-3 px-4 pt-4 sm:gap-4 sm:px-6">
+      <!--
+        Icône, texte, bouton, croix — chacun à sa place, rien en superposition. Au téléphone,
+        le bouton passe sous le texte : à côté, il écrasait le message et chevauchait la croix.
+      -->
+      <div class="mx-auto flex max-w-3xl items-start gap-3 px-4 pt-4 sm:items-center sm:gap-4 sm:px-6">
         <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[courant.kind]} /></svg>
         </span>
-        <div class="min-w-0 flex-1 pr-8">
-          <p class="text-base font-bold leading-tight">{courant.title}</p>
-          <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
-          {#if restants.length > 1}
-            <p class="mt-1 text-xs font-normal opacity-75">{restants.length - 1} autre{restants.length > 2 ? 's' : ''} message{restants.length > 2 ? 's' : ''} dans la cloche</p>
+        <div class="flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+          <div class="min-w-0 flex-1">
+            <p class="text-base font-bold leading-tight">{courant.title}</p>
+            <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
+            {#if restants.length > 1}
+              <p class="mt-1 text-xs font-normal opacity-75">{restants.length - 1} autre{restants.length > 2 ? 's' : ''} message{restants.length > 2 ? 's' : ''} dans la cloche</p>
+            {/if}
+          </div>
+          {#if courant.action}
+            <a
+              href={courant.action.href}
+              onclick={agir}
+              class="inline-flex min-h-[44px] shrink-0 items-center self-start rounded-full bg-primary-foreground px-5 text-sm font-bold text-primary shadow-sm sm:self-auto"
+            >
+              {courant.action.label}
+            </a>
           {/if}
         </div>
-        {#if courant.action}
-          <a
-            href={courant.action.href}
-            onclick={agir}
-            class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-5 text-sm font-bold text-primary shadow-sm"
-          >
-            {courant.action.label}
-          </a>
-        {/if}
         <button
           type="button"
           onclick={fermer}
-          class="absolute right-2 top-1.5 inline-flex size-9 items-center justify-center rounded-full hover:bg-black/10 sm:right-3"
+          class="-mr-2 -mt-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/10 sm:mt-0"
           aria-label="Fermer ce message"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
     </div>
