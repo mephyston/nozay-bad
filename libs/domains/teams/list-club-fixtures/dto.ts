@@ -14,6 +14,11 @@ export interface ClubFixture {
   teamId: number;
   /** Numéro de l'équipe dans le club : il ordonne et colore les équipes. */
   teamNumber: number;
+  /**
+   * Rang de l'équipe parmi celles du club, championnat par championnat : il donne sa couleur.
+   * Le numéro seul ne suffit pas — la 1 du régional et la 1 des vétérans se confondraient.
+   */
+  colorIndex: number;
   teamName: string;
   championshipLabel: string;
   /** « ICR », « ICD Mixte » : pour les affichages serrés. */
@@ -30,11 +35,18 @@ export interface ClubFixture {
   dateSource: 'captain' | 'committee' | null;
   opponent: string | null;
   venue: string | null;
+  /**
+   * Jours où le règlement fait jouer ce championnat, en ISO (1 = lundi … 7 = dimanche) : ce
+   * que le calendrier peut dire d'une rencontre que le capitaine n'a pas encore datée.
+   */
+  matchDays: number[];
 }
 
 export interface ClubTeam {
   id: number;
   number: number;
+  /** Voir `ClubFixture.colorIndex`. */
+  colorIndex: number;
   name: string;
   championshipLabel: string;
 }

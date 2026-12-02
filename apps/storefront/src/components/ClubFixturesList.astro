@@ -1,54 +1,120 @@
 ---
-import { fixtureWhen, teamColor, type ClubFixture } from '../lib/club-fixtures';
+import { teamColor, type ClubFixture } from '../lib/club-fixtures';
+import { groupFixturesByWeek } from '../lib/fixtures-calendar';
 
 interface Props {
   fixtures: ClubFixture[];
   /** Les équipes de l'adhérent : leurs rencontres restent mises en avant. */
   myTeamIds: number[];
   filtered: boolean;
+  /** Le message d'une liste vide, quand « à venir » ne convient pas (la liste d'un mois). */
+  empty?: string;
 }
 
-const { fixtures, myTeamIds, filtered } = Astro.props;
+const { fixtures, myTeamIds, filtered, empty } = Astro.props;
 const mine = new Set(myTeamIds);
+const weeks = groupFixturesByWeek(fixtures);
+
+const SHORT_DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const href = (f: ClubFixture) => `/equipes/${f.teamId}/journee/${f.dayNumber}${f.slot > 1 ? `?r=${f.slot}` : ''}`;
+const weekday = (date: string) => SHORT_DAYS[new Date(`${date.slice(0, 10)}T12:00:00Z`).getUTCDay()];
+/** « 20 h 30 », ou ce qui manque encore. */
+const time = (f: ClubFixture) => {
+  const t = f.date && /T(\d{2}):(\d{2})/.exec(f.date);
+  return t ? `${Number(t[1])} h${t[2] === '00' ? '' : ` ${t[2]}`}` : 'heure à confirmer';
+};
+const journee = (f: ClubFixture) => `${f.championshipShortLabel} · ${f.dayLabel ?? `J${f.dayNumber}`}`;
 ---
 
 {/*
-  Toutes les rencontres du club, dans l'ordre du temps. Une pastille de couleur par équipe,
-  toujours suivie de son nom ; les rencontres de l'adhérent gardent la carte pleine et le
-  badge « Mon équipe », celles des autres équipes sont plus légères.
+  Les rencontres du club, semaine par semaine — la maille d'une journée d'interclubs.
+
+  Celles qui ont une date se lisent en détail, dans l'ordre du temps : le jour en pavé, l'heure,
+  l'adversaire, le gymnase. Celles dont seule la semaine est connue tiennent en une ligne de
+  pastilles sous « Date à préciser » : on sait qu'elles se jouent, pas encore quand, et elles
+  ne repoussent plus les rencontres datées.
+
+  Une pastille de couleur par équipe, toujours suivie de son nom ; les rencontres de
+  l'adhérent sont cerclées et portent « Mon équipe ».
 */}
-{fixtures.length === 0 ? (
+{weeks.length === 0 ? (
   <p class="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-    {filtered ? 'Aucune rencontre à venir pour cette équipe.' : 'Aucune rencontre à venir pour le moment.'}
+    {empty ?? (filtered ? 'Aucune rencontre à venir pour cette équipe.' : 'Aucune rencontre à venir pour le moment.')}
   </p>
 ) : (
-  <ul class="space-y-2">
-    {fixtures.map((fixture) => {
-      const own = mine.has(fixture.teamId);
-      return (
-        <li>
-          <a
-            href={`/equipes/${fixture.teamId}/journee/${fixture.dayNumber}${fixture.slot > 1 ? `?r=${fixture.slot}` : ''}`}
-            class:list={[
-              'flex items-start gap-3 rounded-xl border p-3 sm:p-4',
-              own ? 'border-border bg-card shadow-sm' : 'border-border/60 bg-card/50'
-            ]}
-          >
-            <span class="mt-1.5 size-2.5 shrink-0 rounded-full" style={`background-color: ${teamColor(fixture.teamNumber)}`} aria-hidden="true"></span>
-            <span class="min-w-0 flex-1">
-              <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span class="text-sm font-semibold text-foreground">{fixture.teamName}</span>
-                {own && <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Mon équipe</span>}
-                <span class="text-xs text-muted-foreground">{fixture.championshipLabel} · {fixture.dayLabel ?? `J${fixture.dayNumber}`}</span>
-              </span>
-              <span class:list={['mt-1 block text-sm first-letter:uppercase', own ? 'text-foreground' : 'text-foreground/80']}>
-                {fixtureWhen(fixture)}{fixture.opponent ? ` · contre ${fixture.opponent}` : ''}
-              </span>
-              {fixture.venue && <span class="block text-xs text-muted-foreground">{fixture.venue}</span>}
-            </span>
-          </a>
-        </li>
-      );
-    })}
-  </ul>
+  <div class="space-y-6">
+    {weeks.map((week) => (
+      <section aria-labelledby={`semaine-${week.weekStart}`} class="space-y-2">
+        <h3 id={`semaine-${week.weekStart}`} class="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {week.label}
+        </h3>
+
+        {week.dated.length > 0 && (
+          <ul class="space-y-2">
+            {week.dated.map((fixture) => {
+              const own = mine.has(fixture.teamId);
+              return (
+                <li>
+                  <a
+                    href={href(fixture)}
+                    class:list={[
+                      'flex items-stretch gap-3 rounded-xl border p-3 sm:p-4',
+                      own ? 'border-border bg-card shadow-sm ring-2 ring-primary/30' : 'border-border/60 bg-card/60'
+                    ]}
+                  >
+                    <span
+                      class="flex w-12 shrink-0 flex-col items-center justify-center rounded-lg text-white"
+                      style={`background-color: ${teamColor(fixture.colorIndex)}`}
+                    >
+                      <span class="text-[11px] font-medium uppercase leading-none opacity-90">{weekday(fixture.date!)}</span>
+                      <span class="text-lg font-bold leading-tight">{Number(fixture.date!.slice(8, 10))}</span>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span class="font-semibold text-foreground">
+                          {fixture.teamName}{fixture.opponent && <span class="font-normal text-muted-foreground"> vs </span>}{fixture.opponent}
+                        </span>
+                        {own && <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Mon équipe</span>}
+                      </span>
+                      <span class="mt-0.5 block text-sm">
+                        <span class:list={['font-medium', fixture.dateSource === 'captain' ? 'text-foreground' : 'text-muted-foreground italic']}>{time(fixture)}</span>
+                        {fixture.venue && <span class="text-muted-foreground"> · {fixture.venue}</span>}
+                      </span>
+                      <span class="block text-xs text-muted-foreground">{journee(fixture)}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {week.undated.length > 0 && (
+          <div class="rounded-xl border border-dashed border-border px-3 py-2.5">
+            <p class="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+              Date à préciser par le capitaine
+            </p>
+            <ul class="flex flex-wrap gap-2">
+              {week.undated.map((fixture) => (
+                <li>
+                  <a
+                    href={href(fixture)}
+                    class:list={[
+                      'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border bg-background px-3 text-sm hover:bg-muted',
+                      mine.has(fixture.teamId) ? 'border-primary/50 font-semibold' : 'border-border'
+                    ]}
+                  >
+                    <span class="size-2.5 shrink-0 rounded-full" style={`background-color: ${teamColor(fixture.colorIndex)}`} aria-hidden="true"></span>
+                    <span class="text-foreground">{fixture.teamName}</span>
+                    <span class="text-xs font-normal text-muted-foreground">{journee(fixture)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
 )}

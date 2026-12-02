@@ -36,7 +36,7 @@ describe("rencontres du club dans l'espace adhérent", () => {
   });
 
   it('donne toujours la même couleur à une équipe', () => {
-    expect(teamColor(1)).toBe(teamColor(11));
-    expect(teamColor(1)).not.toBe(teamColor(2));
+    expect(teamColor(0)).toBe(teamColor(10));
+    expect(teamColor(0)).not.toBe(teamColor(1));
   });
 });

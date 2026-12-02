@@ -1,6 +1,6 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, CHAMPIONSHIP_SHORT_LABELS, getDivision } from '../shared/championship';
+import { CHAMPIONSHIPS, CHAMPIONSHIP_RULES, CHAMPIONSHIP_SHORT_LABELS, getDivision } from '../shared/championship';
 import { teamName } from '../shared/team-name';
 import { publishedChampionships } from '../shared/rosters-publication';
 import { ListClubFixturesRepository } from './repository';
@@ -23,7 +23,13 @@ const repo = new ListClubFixturesRepository();
 export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput, now: Date = new Date()): Promise<ListClubFixturesOutput> {
   const from = input.from ?? now.toISOString().slice(0, 10);
   const [allTeams, published] = await Promise.all([repo.teams(db, input.seasonCode), publishedChampionships(db, input.seasonCode)]);
-  const teams = allTeams.filter((team) => published.has(team.championship)).sort((a, b) => a.number - b.number);
+  // Championnat par championnat, puis par numéro : l'ordre du filtre, et celui des couleurs.
+  // Les couleurs se comptent sur toutes les équipes de la saison, publiées ou non : publier
+  // un autre championnat en cours de saison ne repeint pas les équipes déjà affichées.
+  const order = (code: string) => CHAMPIONSHIPS.indexOf(code as never);
+  const sorted = [...allTeams].sort((a, b) => order(a.championship) - order(b.championship) || a.number - b.number);
+  const colorIndex = new Map(sorted.map((team, index) => [team.id, index]));
+  const teams = sorted.filter((team) => published.has(team.championship));
   if (teams.length === 0) return { fixtures: [], teams: [] };
   const naming = await getClubSettings(db);
 
@@ -54,6 +60,7 @@ export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput,
         return [{
           teamId: team.id,
           teamNumber: team.number,
+          colorIndex: colorIndex.get(team.id)!,
           teamName: teamName(naming, team),
           championshipLabel: CHAMPIONSHIP_RULES[team.championship].label,
           championshipShortLabel: CHAMPIONSHIP_SHORT_LABELS[team.championship],
@@ -66,7 +73,8 @@ export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput,
           date,
           dateSource: fixture?.playedAt ? ('captain' as const) : day.matchDate ? ('committee' as const) : null,
           opponent: fixture?.opponent ?? null,
-          venue: fixture?.venue ?? null
+          venue: fixture?.venue ?? null,
+          matchDays: CHAMPIONSHIP_RULES[team.championship].matchDays
         }];
       })
   );
@@ -80,6 +88,7 @@ export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput,
     teams: teams.map((team) => ({
       id: team.id,
       number: team.number,
+      colorIndex: colorIndex.get(team.id)!,
       name: teamName(naming, team),
       championshipLabel: CHAMPIONSHIP_RULES[team.championship].label
     }))

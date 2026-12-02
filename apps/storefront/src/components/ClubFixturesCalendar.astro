@@ -1,0 +1,166 @@
+---
+import { fixtureWhen, teamColor, type ClubFixture, type ClubTeam } from '../lib/club-fixtures';
+import type { CalendarItem, FixturesCalendar } from '../lib/fixtures-calendar';
+
+interface Props {
+  calendar: FixturesCalendar;
+  /** Les équipes montrées, pour la légende. */
+  teams: ClubTeam[];
+  /** Les équipes de l'adhérent : leurs cases sont cerclées. */
+  myTeamIds: number[];
+  today: string;
+  /** Lien vers un autre mois, filtres conservés. */
+  monthHref: (month: string) => string;
+}
+
+const { calendar, teams, myTeamIds, today, monthHref } = Astro.props;
+const mine = new Set(myTeamIds);
+const WEEKDAYS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+
+const href = (f: ClubFixture) => `/equipes/${f.teamId}/journee/${f.dayNumber}${f.slot > 1 ? `?r=${f.slot}` : ''}`;
+const hour = (f: ClubFixture) => {
+  const time = f.date && /T(\d{2}):(\d{2})/.exec(f.date);
+  return time ? `${Number(time[1])}h${time[2] === '00' ? '' : time[2]}` : null;
+};
+/** Le texte de la case : « 20h30 NBA-2 », « NBA-3 · date à confirmer ». */
+const chipText = (item: CalendarItem) => {
+  const f = item.fixture;
+  if (item.certainty === 'date') return `${f.teamName} · date à confirmer`;
+  if (item.certainty === 'time') return `${f.teamName} · heure à confirmer`;
+  return [hour(f), f.teamName].filter(Boolean).join(' ');
+};
+const chipTitle = (item: CalendarItem) => {
+  const f = item.fixture;
+  return [`${f.teamName} — ${f.championshipShortLabel} ${f.dayLabel ?? `J${f.dayNumber}`}`, fixtureWhen(f), f.opponent && `contre ${f.opponent}`, f.venue]
+    .filter(Boolean)
+    .join(' · ');
+};
+---
+
+{/*
+  Un mois en cases, comme un agenda de messagerie. Chaque rencontre remplit sa case de la
+  couleur de son équipe ; celle que le capitaine n'a pas encore datée s'étale, hachurée, sur
+  les jours où son championnat peut se jouer. Au téléphone, sept colonnes ne laissent pas
+  la place au texte : les cases deviennent des traits de couleur, et la liste du mois, sous
+  la grille, porte le détail.
+*/}
+<section aria-labelledby="calendrier-mois" class="rounded-xl border border-border bg-card shadow-sm">
+  <header class="flex items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
+    <a href={monthHref(calendar.previous)} class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted sm:size-9" aria-label="Mois précédent">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    </a>
+    <h2 id="calendrier-mois" class="flex-1 text-center text-base font-semibold text-foreground">{calendar.label}</h2>
+    <a href={monthHref(calendar.next)} class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted sm:size-9" aria-label="Mois suivant">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </a>
+  </header>
+
+  <div class="grid grid-cols-7 border-b border-border text-center text-xs font-medium text-muted-foreground">
+    {WEEKDAYS.map((day) => <div class="py-1.5">{day}</div>)}
+  </div>
+
+  {calendar.weeks.map((week) => (
+    <div class="relative border-b border-border last:border-b-0">
+      {/* Le quadrillage, sous les cases : une colonne par jour, grisée hors du mois. */}
+      <div class="absolute inset-0 grid grid-cols-7" aria-hidden="true">
+        {week.days.map((day) => (
+          <div class:list={['border-l border-border first:border-l-0', day.slice(0, 7) !== calendar.month && 'bg-muted/40']} />
+        ))}
+      </div>
+
+      <div class="calendar-week relative grid min-h-14 grid-cols-7 gap-y-1 pb-1.5 sm:min-h-24">
+        {week.days.map((day, i) => (
+          <div class="px-1 pt-1 text-xs sm:px-1.5" style={`grid-row: 1; grid-column: ${i + 1}`}>
+            <span
+              class:list={[
+                'inline-flex size-6 items-center justify-center rounded-full',
+                day === today ? 'bg-primary font-semibold text-primary-foreground' : day.slice(0, 7) === calendar.month ? 'text-foreground' : 'text-muted-foreground'
+              ]}
+            >
+              {Number(day.slice(8, 10))}
+            </span>
+          </div>
+        ))}
+
+        {week.items.map((item) => (
+          <a
+            href={href(item.fixture)}
+            title={chipTitle(item)}
+            aria-label={chipTitle(item)}
+            class:list={['chip mx-0.5 block truncate rounded sm:mx-1', `chip-${item.certainty}`, mine.has(item.fixture.teamId) && 'chip-mine']}
+            style={`grid-column: ${item.column} / span ${item.span}; --team: ${teamColor(item.fixture.colorIndex)}`}
+          >
+            <span class="hidden sm:inline">{chipText(item)}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  ))}
+
+  {/* La légende : les couleurs ne disent rien seules, et les deux façons de « pas encore sûr » non plus. */}
+  <footer class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-3 py-3 text-xs text-muted-foreground sm:px-4">
+    {teams.map((team) => (
+      <span class="inline-flex items-center gap-1.5">
+        <span class="size-2.5 rounded-full" style={`background-color: ${teamColor(team.colorIndex)}`} aria-hidden="true"></span>
+        <span class:list={[mine.has(team.id) && 'font-semibold text-foreground']}>{team.name}</span>
+      </span>
+    ))}
+    <span class="inline-flex items-center gap-1.5">
+      <span class="chip chip-date inline-block h-3 w-6 rounded" style="--team: var(--muted-foreground)" aria-hidden="true"></span>
+      date à confirmer
+    </span>
+    <span class="inline-flex items-center gap-1.5">
+      <span class="chip chip-time inline-block h-3 w-6 rounded" style="--team: var(--muted-foreground)" aria-hidden="true"></span>
+      heure à confirmer
+    </span>
+  </footer>
+</section>
+
+<style>
+  /* Les cases se rangent en lignes sous les numéros de jour, en comblant les trous. */
+  .calendar-week {
+    grid-auto-flow: row dense;
+  }
+
+  /* Au téléphone, un trait ; à partir de 640 px, une étiquette. */
+  .chip {
+    height: 0.375rem;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+  @media (min-width: 640px) {
+    .chip {
+      height: auto;
+      padding: 0.125rem 0.375rem;
+    }
+  }
+
+  /* Datée : pleine, dans la couleur de l'équipe. */
+  .chip-confirmed {
+    background-color: var(--team);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Le jour est sûr, l'heure non : contour en pointillés, fond léger. */
+  .chip-time {
+    background-color: color-mix(in srgb, var(--team) 14%, transparent);
+    border: 1px dashed var(--team);
+    color: var(--foreground);
+  }
+
+  /* Seule la semaine est sûre : hachures sur tous les jours possibles. */
+  .chip-date {
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--team) 38%, transparent) 0 4px,
+      color-mix(in srgb, var(--team) 10%, transparent) 4px 8px
+    );
+    color: var(--foreground);
+  }
+
+  /* Les équipes de l'adhérent : cerclées. */
+  .chip-mine {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 3.5px var(--team);
+  }
+</style>

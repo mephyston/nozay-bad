@@ -47,14 +47,17 @@ export function homeFixturesWindow(today: string): { from: string; to: string; w
 }
 
 /**
- * Une couleur par équipe, toujours la même pour un même numéro : elle aide à distinguer les
+ * Une couleur par équipe, toujours la même sur la saison : elle aide à distinguer les
  * lignes, jamais seule — le nom de l'équipe l'accompagne partout. Des teintes assez
- * soutenues pour se lire sur fond clair comme sombre.
+ * soutenues pour se lire sur fond clair comme sombre, et sous un texte blanc.
+ *
+ * Indexée par `colorIndex` (rang de l'équipe dans le club, championnat par championnat) et
+ * non par le numéro : la 1 du régional et la 1 des vétérans prenaient la même couleur.
  */
 const TEAM_COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#65a30d', '#c026d3', '#0d9488'];
 
-export function teamColor(teamNumber: number): string {
-  return TEAM_COLORS[(Math.max(1, teamNumber) - 1) % TEAM_COLORS.length];
+export function teamColor(colorIndex: number): string {
+  return TEAM_COLORS[Math.max(0, colorIndex) % TEAM_COLORS.length];
 }
 
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];

@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import SegmentedNav from '../components/SegmentedNav.astro';
 import MobileNav from '../components/MobileNav.svelte';
 import ClubFixturesList from '../components/ClubFixturesList.astro';
+import ClubFixturesCalendar from '../components/ClubFixturesCalendar.astro';
 import TeamFilter from '../components/TeamFilter.svelte';
 import InterclubsTabHint from '../components/InterclubsTabHint.svelte';
 import EventRow from '../components/EventRow.astro';
@@ -25,6 +26,8 @@ import { fetchAnnouncements, ANNOUNCEMENT_LOOKUP_LIMIT, postAnchor } from '../li
 import { announcementsByEvent } from '@nba/cms/public';
 import { fetchMyFixtures, normalizeLicence } from '../lib/my-fixtures';
 import { fetchClubFixtures } from '../lib/club-fixtures';
+import { buildCalendar, calendarFrame, fixturesOfMonth, resolveMonth } from '../lib/fixtures-calendar';
+import { parisToday } from '../lib/season';
 import { toFixtureEntries } from '../lib/fixture-events';
 
 /**
@@ -256,6 +259,11 @@ const indivEnabled = featureOn(Astro.locals.club, 'indiv');
 const teamsEnabled = featureOn(Astro.locals.club, 'teams');
 // Lue avant les autres : la vue « Interclubs » est la seule à demander toutes les rencontres du club.
 const interclubsView = teamsEnabled && Astro.url.searchParams.get('vue') === 'interclubs';
+// Vue « Interclubs » : une grille du mois par défaut, la liste des rencontres à venir sur demande.
+const clubToday = parisToday(new Date(), Astro.locals.club?.settings.timezone);
+const fixturesDisplay = Astro.url.searchParams.get('affichage') === 'liste' ? 'liste' : 'grille';
+const calendarMonth = resolveMonth(Astro.url.searchParams.get('mois'), clubToday);
+const frame = calendarFrame(calendarMonth);
 
 const [events, myFixtures, annonces, openPlay, indiv, clubFixtures] = await Promise.all([
   fetchUpcomingEvents(env, 50, session?.activeMemberId),
@@ -274,7 +282,9 @@ const [events, myFixtures, annonces, openPlay, indiv, clubFixtures] = await Prom
   indivEnabled
     ? fetchNextIndivSession(env, { memberId: session?.activeMemberId, group: status.membershipType })
     : Promise.resolve({ session: null, eligible: false }),
-  interclubsView ? fetchClubFixtures(env, status.seasonCode ?? null) : Promise.resolve({ fixtures: [], teams: [] })
+  interclubsView
+    ? fetchClubFixtures(env, status.seasonCode ?? null, fixturesDisplay === 'grille' ? { from: frame.from, to: frame.to } : {})
+    : Promise.resolve({ fixtures: [], teams: [] })
 ]);
 
 /*
@@ -320,6 +330,13 @@ const teamParam = Astro.url.searchParams.get('equipe') ?? '';
 const selectedTeam = clubFixtures.teams.some((t) => String(t.id) === teamParam) ? teamParam : '';
 const shownClubFixtures = selectedTeam ? clubFixtures.fixtures.filter((f) => String(f.teamId) === selectedTeam) : clubFixtures.fixtures;
 const myTeamIds = [...new Set(myFixtures.map((f) => f.teamId))];
+const shownTeams = selectedTeam ? clubFixtures.teams.filter((t) => String(t.id) === selectedTeam) : clubFixtures.teams;
+const calendar = buildCalendar(calendarMonth, shownClubFixtures);
+/** Une adresse de la vue Interclubs, filtre d'équipe conservé. */
+const interclubsHref = (params: Record<string, string>) => {
+  const query = new URLSearchParams({ vue: 'interclubs', ...(selectedTeam ? { equipe: selectedTeam } : {}), ...params });
+  return `/agenda?${query}`;
+};
 
 const rows: Row[] = [
   ...events.map((event) => ({ kind: 'event' as const, at: event.startsAt, event, entry: null })),
@@ -371,9 +388,31 @@ const today = new Date().toISOString().slice(0, 10);
 
       {teamsEnabled && <InterclubsTabHint client:idle active={view === 'interclubs'} />}
 
-      {view === 'interclubs' && clubFixtures.teams.length > 1 && (
-        <div class="mb-4">
-          <TeamFilter client:load teams={clubFixtures.teams} selected={selectedTeam} />
+      {view === 'interclubs' && (
+        <div class="mb-4 flex items-end gap-3">
+          {clubFixtures.teams.length > 1 && (
+            <div class="min-w-0 flex-1">
+              <TeamFilter client:load teams={clubFixtures.teams} selected={selectedTeam} />
+            </div>
+          )}
+          {/* Grille ou liste : deux liens, l'affichage choisi reste dans l'adresse. */}
+          <nav class="ml-auto inline-flex shrink-0 rounded-lg border border-border bg-card p-0.5" aria-label="Affichage des rencontres">
+            {[
+              { id: 'grille', label: 'Grille', href: interclubsHref(calendarMonth === clubToday.slice(0, 7) ? {} : { mois: calendarMonth }) },
+              { id: 'liste', label: 'Liste', href: interclubsHref({ affichage: 'liste' }) }
+            ].map((item) => (
+              <a
+                href={item.href}
+                aria-current={fixturesDisplay === item.id ? 'page' : undefined}
+                class:list={[
+                  'inline-flex min-h-[40px] items-center rounded-md px-3 text-sm font-medium',
+                  fixturesDisplay === item.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                ]}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
       )}
 
@@ -384,7 +423,23 @@ const today = new Date().toISOString().slice(0, 10);
       )}
 
       {view === 'interclubs' ? (
-        <ClubFixturesList fixtures={shownClubFixtures} myTeamIds={myTeamIds} filtered={selectedTeam !== ''} />
+        fixturesDisplay === 'grille' ? (
+          <div class="space-y-4">
+            <ClubFixturesCalendar
+              calendar={calendar}
+              teams={shownTeams}
+              myTeamIds={myTeamIds}
+              today={clubToday}
+              monthHref={(month) => interclubsHref({ mois: month })}
+            />
+            {/* Au téléphone, la grille ne porte que des traits de couleur : le détail du mois suit. */}
+            <div class="sm:hidden">
+              <ClubFixturesList fixtures={fixturesOfMonth(calendarMonth, shownClubFixtures)} myTeamIds={myTeamIds} filtered={selectedTeam !== ''} empty="Aucune rencontre ce mois-ci." />
+            </div>
+          </div>
+        ) : (
+          <ClubFixturesList fixtures={shownClubFixtures} myTeamIds={myTeamIds} filtered={selectedTeam !== ''} />
+        )
       ) : rows.length === 0 ? (
         <p class="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
           {view === 'jeu-libre'

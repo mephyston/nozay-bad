@@ -26,7 +26,16 @@ Les adhérents ne voyaient que les rencontres de leurs propres équipes. Certain
 
 **Accueil.** Le vendredi, le samedi et le dimanche, une bande qui défile à l'horizontale montre les rencontres **datées** du week-end, du jour jusqu'au dimanche ; les autres jours, celles du jour. Elle disparaît quand il n'y en a pas. Chaque vignette mène à la journée de l'équipe.
 
-**Calendrier.** La vue « Interclubs » liste toutes les rencontres à venir, datées ou non. Un seul champ « Équipe » la filtre ; le choix est dans l'adresse et retenu sur l'appareil. Chaque équipe a sa couleur, toujours accompagnée de son nom. Les rencontres des équipes de l'adhérent gardent la carte pleine et le badge « Mon équipe ». La vue « Tout » ne montre toujours que les rencontres de l'adhérent. Un encart présente l'onglet une fois par appareil, sous le sélecteur de vue ; il se range dès que l'onglet a été ouvert ou sur « Plus tard ».
+**Calendrier.** La vue « Interclubs » montre par défaut **une grille du mois**, du lundi au dimanche ; flèches pour changer de mois, bascule « Liste » pour revenir à la liste des rencontres à venir. Le mois et l'affichage sont dans l'adresse. Sur la grille, chaque rencontre remplit sa case de la couleur de son équipe :
+- **datée par le capitaine** : case pleine, heure et équipe ;
+- **jour fixé par le comité, sans heure du capitaine** (vétérans) : case en pointillés, « heure à confirmer » ;
+- **seule la semaine est connue** : bande hachurée sur les jours où le règlement fait jouer ce championnat — du lundi au vendredi en départemental mixte et masculin, samedi et dimanche en régional —, « date à confirmer ».
+
+Les cases des équipes de l'adhérent sont cerclées ; une légende nomme les couleurs. Au téléphone, les cases deviennent des traits de couleur et la liste du mois suit la grille.
+
+Chaque équipe a **sa** couleur, attribuée sur toutes les équipes de la saison, championnat par championnat puis par numéro : la 1 du régional et la 1 des vétérans n'ont plus la même, et publier un autre championnat ne repeint pas les équipes déjà affichées. Un seul champ « Équipe » filtre la vue ; le choix est dans l'adresse et retenu sur l'appareil. Dans la liste, les rencontres des équipes de l'adhérent gardent la carte pleine et le badge « Mon équipe ».
+
+**Retour.** Ouvrir une rencontre depuis le calendrier ou l'accueil mène à la journée de l'équipe ; son bouton « Retour » ramène à la page d'où l'on vient. Arrivé par une notification ou un lien, il mène à l'équipe. La vue « Tout » ne montre toujours que les rencontres de l'adhérent. Un encart présente l'onglet une fois par appareil, sous le sélecteur de vue ; il se range dès que l'onglet a été ouvert ou sur « Plus tard ».
 
 **Notification « Rencontres du club ».** Le matin d'un jour de match, avec les anniversaires, un seul message annonce les rencontres **datées** du jour, trois au plus dans le corps. Elle part si le club tient la rubrique Interclubs, à tous ceux qui ont activé les notifications ; la catégorie est active par défaut et chacun s'en désabonne. Un joueur y lit aussi la ligne de sa propre équipe.
 
@@ -51,6 +60,24 @@ Fonctionnalité: Les rencontres de toutes les équipes du club
     Quand un adhérent ouvre l'accueil pendant cette semaine
     Alors elle n'apparaît pas dans la bande
     Mais elle figure dans la vue « Interclubs », « semaine du … »
+
+  Scénario: La grille du mois
+    Étant donné une rencontre du mixte datée par le capitaine le mercredi 9 décembre à 20 h
+    Et une rencontre du mixte dont seule la semaine du 7 décembre est connue
+    Quand un adhérent ouvre la vue « Interclubs » en décembre
+    Alors la case du 9 décembre est remplie de la couleur de l'équipe, « 20h » et son nom
+    Et une bande hachurée « date à confirmer » couvre du lundi 7 au vendredi 11
+
+  Scénario: Le jour du comité sans heure
+    Étant donné une journée vétérans fixée par le comité au dimanche 13 décembre
+    Et un capitaine qui n'a pas saisi l'heure
+    Quand un adhérent ouvre la grille de décembre
+    Alors la case du 13 décembre porte la rencontre en pointillés, « heure à confirmer »
+
+  Scénario: Revenir au calendrier
+    Étant donné un adhérent sur la grille de décembre
+    Quand il ouvre une rencontre puis appuie sur « Retour »
+    Alors il retrouve la grille de décembre, et non la liste des équipes
 
   Scénario: Filtrer par équipe
     Étant donné la vue « Interclubs » du calendrier

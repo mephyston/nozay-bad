@@ -47,6 +47,23 @@ describe('rencontres de toutes les équipes du club', () => {
     expect(fixtures[0]).not.toHaveProperty('lineupStatus');
   });
 
+  it("donne à chaque équipe sa couleur, que la publication d'un autre championnat ne change pas", async () => {
+    const mixte = await team(1);
+    const masculin = await team(1, 'icd_masculin');
+    await saveChampionshipDays(db, { seasonCode: SEASON, championship: 'icd_mixte', days: [{ number: 1, weekStart: '2026-11-02' }] }, NOW);
+    await saveChampionshipDays(db, { seasonCode: SEASON, championship: 'icd_masculin', days: [{ number: 1, weekStart: '2026-11-02' }] }, NOW);
+
+    const before = await listClubFixtures(db, { seasonCode: SEASON }, NOW);
+    expect(before.fixtures[0]).toMatchObject({ teamId: mixte.id, matchDays: [1, 2, 3, 4, 5] });
+    const mixteColor = before.fixtures[0].colorIndex;
+
+    await publishRosters(db, { seasonCode: SEASON, championship: 'icd_masculin', published: true }, NOW);
+    const after = await listClubFixtures(db, { seasonCode: SEASON }, NOW);
+    const byTeam = new Map(after.fixtures.map((f) => [f.teamId, f.colorIndex]));
+    expect(byTeam.get(mixte.id)).toBe(mixteColor);
+    expect(byTeam.get(masculin.id)).not.toBe(mixteColor);
+  });
+
   it('borne la période sur la date réelle, et sur la semaine tant qu\'elle manque', async () => {
     const one = await team(1);
     const two = await team(2);
