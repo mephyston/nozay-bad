@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ICONES, actionSuivie, chargerMessages, fermerMessage, marquerLu, messagesDuJour } from '../lib/message-store.svelte';
+  import { ICONES, chargerMessages, fermerMessage, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
+  import { fly } from 'svelte/transition';
   import { burstConfetti } from '../lib/confetti';
 
   /**
@@ -16,8 +17,9 @@
    *   avec la cloche de l'en-tête) : changer de page ne relance pas l'API, donc pas D1.
    * - Fermé, un message ne revient pas sur cet appareil. Son identifiant change avec ce qu'il
    *   dit : une autre date, un autre montant le font revenir. La cloche le garde pour la journée.
-   * - Suivre son action vaut lecture : le message est fermé (la cloche le garde pour la
-   *   journée) et la page suivante relit l'état à jour.
+   * - Suivre son action ne le ferme pas — s'il reste à faire, il reste là —, mais la page
+   *   suivante relit l'état à jour.
+   * - Plusieurs messages : des flèches passent de l'un à l'autre.
    * - Restée ouverte, elle suit l'adhérent de page en page sans réapparaître : déjà en place
    *   sur la page suivante, sans délai ni glissement.
    * - Un anniversaire fait exploser des confettis sur tout l'écran, une fois par jour et par
@@ -48,7 +50,19 @@
   }
 
   const restants = $derived(messagesDuJour.messages.filter((m) => !messagesDuJour.fermes.includes(m.id)));
-  const courant = $derived(restants[0] ?? null);
+  /** Le message montré parmi ceux qui restent ; les flèches le font tourner. */
+  let rang = $state(0);
+  /** Le sens du dernier passage, pour faire glisser le message suivant du bon côté. */
+  let sens = $state(1);
+  const courant = $derived(restants.length > 0 ? restants[Math.min(rang, restants.length - 1)] : null);
+
+  function passer(pas: number) {
+    if (restants.length < 2) return;
+    sens = pas;
+    rang = (Math.min(rang, restants.length - 1) + pas + restants.length) % restants.length;
+    memoriserAffiche(courant?.id ?? null);
+    feterSiNouveau();
+  }
 
   /** Les confettis d'un anniversaire, une fois par jour sur cet appareil. */
   function feterSiNouveau() {
@@ -69,7 +83,10 @@
   onMount(() => {
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     chargerMessages(profil).then(() => {
-      if (courant && dejaAffiche() === courant.id) {
+      const affiche = dejaAffiche();
+      const retrouve = restants.findIndex((m) => m.id === affiche);
+      if (retrouve >= 0) {
+        rang = retrouve;
         // Restée ouverte sur la page précédente : elle est déjà là, elle ne réapparaît pas.
         instant = true;
         visible = true;
@@ -89,21 +106,22 @@
     memoriserAffiche(null);
     setTimeout(() => {
       fermerMessage(id);
+      rang = Math.min(rang, Math.max(0, restants.length - 1));
       if (restants.length > 0) setTimeout(montrer, 250);
     }, 400);
   }
 
+  /**
+   * L'action suivie ne ferme pas le message : s'il reste à faire, il reste là. La page
+   * suivante relit seulement l'état à jour — une date saisie entre-temps le fait disparaître.
+   */
   function agir(event: MouseEvent) {
-    if (!courant) return;
-    if (courant.action?.href === '#confettis') {
+    if (courant?.action?.href === '#confettis') {
       event.preventDefault();
-      marquerLu(courant.id);
       burstConfetti();
       return;
     }
-    // Suivre l'action vaut lecture : sur la page où elle mène, la bannière ne revient pas.
-    memoriserAffiche(null);
-    actionSuivie(courant.id);
+    oublierCache();
   }
 </script>
 
@@ -115,35 +133,49 @@
         superposition : le texte passe à la ligne plutôt que le bouton.
       -->
       <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 pt-4 sm:gap-4 sm:px-6">
-        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[courant.kind]} /></svg>
-        </span>
-        <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-          <div class="min-w-0 flex-1">
-            <p class="text-base font-bold leading-tight">{courant.title}</p>
-            <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
-            {#if restants.length > 1}
-              <p class="mt-1 text-xs font-normal opacity-75">{restants.length - 1} autre{restants.length > 2 ? 's' : ''} message{restants.length > 2 ? 's' : ''} dans la cloche</p>
+        {#key courant.id}
+          <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4" in:fly={{ x: 40 * sens, duration: 250 }}>
+          <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[courant.kind]} /></svg>
+          </span>
+          <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <div class="min-w-0 flex-1">
+              <p class="text-base font-bold leading-tight">{courant.title}</p>
+              <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
+            </div>
+            {#if courant.action}
+              <a
+                href={courant.action.href}
+                onclick={agir}
+                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-4 text-sm font-bold text-primary shadow-sm sm:px-5"
+              >
+                {courant.action.label}
+              </a>
             {/if}
           </div>
-          {#if courant.action}
-            <a
-              href={courant.action.href}
-              onclick={agir}
-              class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-4 text-sm font-bold text-primary shadow-sm sm:px-5"
-            >
-              {courant.action.label}
-            </a>
+          </div>
+        {/key}
+        <!-- La croix, et les flèches quand plusieurs messages attendent. -->
+        <div class="-mr-2 flex shrink-0 flex-col items-center gap-0.5 self-stretch justify-center">
+          <button
+            type="button"
+            onclick={fermer}
+            class="inline-flex size-9 items-center justify-center rounded-full hover:bg-black/10"
+            aria-label="Fermer ce message"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+          {#if restants.length > 1}
+            <div class="flex items-center">
+              <button type="button" onclick={() => passer(-1)} class="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/10" aria-label="Message précédent">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <button type="button" onclick={() => passer(1)} class="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/10" aria-label="Message suivant">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+            </div>
           {/if}
         </div>
-        <button
-          type="button"
-          onclick={fermer}
-          class="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/10"
-          aria-label="Fermer ce message"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-        </button>
       </div>
     </div>
   </div>

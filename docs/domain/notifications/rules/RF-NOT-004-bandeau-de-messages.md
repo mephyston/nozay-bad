@@ -20,7 +20,7 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 
 **La bannière.** Pleine largeur, collée au bas de l'écran, angles du haut arrondis ; au téléphone, la barre d'onglets flotte par-dessus et le contenu se tient au-dessus d'elle. Elle monte depuis le bas. Une icône, un **titre en gras**, le détail sans graisse, un bouton d'action, une croix — sur une seule ligne : le texte passe à la ligne plutôt que le bouton.
 
-**Un message à la fois.** La bannière montre le plus urgent, et combien d'autres attendent dans la cloche. On la ferme d'une croix ; le suivant monte à son tour. Tant qu'elle n'est pas fermée, elle suit l'adhérent de page en page : déjà en place sur la page suivante, elle ne réapparaît pas. L'action (« Saisir », « Composer », « Voir ») mène à l'écran où traiter le message.
+**Un message à la fois.** La bannière montre le plus urgent, et combien d'autres attendent dans la cloche. On la ferme d'une croix ; le suivant monte à son tour. Quand plusieurs messages attendent, deux flèches passent de l'un à l'autre. Tant qu'elle n'est pas fermée, elle suit l'adhérent de page en page : déjà en place sur la page suivante, elle ne réapparaît pas. L'action (« Saisir », « Composer », « Voir ») mène à l'écran où traiter le message.
 
 **Anniversaire.** Le message d'anniversaire fait exploser des confettis sur tout l'écran, une fois par jour et par appareil ; son bouton « Fêter » les relance. Rien ne s'anime pour qui a demandé à son système de réduire les animations.
 
@@ -32,7 +32,7 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 
 Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondante (interclubs, boutique, anniversaires).
 
-**Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action vaut lecture : le message est fermé et ne revient plus dans la bannière, la cloche le garde pour la journée. « Fêter », qui ne quitte pas la page, le marque lu sans le fermer.
+**Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action ne ferme pas le message et ne le marque pas lu : s'il reste à faire, il reste dans la bannière, et disparaît de lui-même une fois traité.
 
 **La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris : fermer la bannière ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bannière ; ouvrir la cloche les marque lus.
 
