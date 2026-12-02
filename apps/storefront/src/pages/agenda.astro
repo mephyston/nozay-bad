@@ -257,8 +257,17 @@ const active = session?.members.find((m) => m.id === session.activeMemberId);
 const openPlayEnabled = featureOn(Astro.locals.club, 'open_play');
 const indivEnabled = featureOn(Astro.locals.club, 'indiv');
 const teamsEnabled = featureOn(Astro.locals.club, 'teams');
+/*
+ * L'onglet demandé : celui de l'adresse, sinon le dernier ouvert sur cet appareil (cookie),
+ * pour que l'adhérent qui ne fait que du jeu libre retombe dessus sans le chercher. Les
+ * anciens onglets « Tout » et « Rendez-vous » se lisent « Club ».
+ */
+const AGENDA_COOKIE = 'nba-agenda-vue';
+const LEGACY_VIEWS: Record<string, string> = { tout: 'club', 'rendez-vous': 'club' };
+const fromUrl = Astro.url.searchParams.get('vue');
+const askedView = fromUrl ? (LEGACY_VIEWS[fromUrl] ?? fromUrl) : (Astro.cookies.get(AGENDA_COOKIE)?.value ?? null);
 // Lue avant les autres : la vue « Interclubs » est la seule à demander toutes les rencontres du club.
-const interclubsView = teamsEnabled && Astro.url.searchParams.get('vue') === 'interclubs';
+const interclubsView = teamsEnabled && askedView === 'interclubs';
 // Vue « Interclubs » : une grille du mois par défaut, la liste des rencontres à venir sur demande.
 const clubToday = parisToday(new Date(), Astro.locals.club?.settings.timezone);
 const fixturesDisplay = Astro.url.searchParams.get('affichage') === 'liste' ? 'liste' : 'grille';
@@ -313,17 +322,33 @@ type Row =
   | { kind: 'event'; at: string; event: (typeof events)[number]; entry: (typeof fixtures)[number] | null }
   | { kind: 'openPlay'; at: string; session: (typeof openPlay.sessions)[number] };
 
+/*
+ * Trois onglets.
+ *
+ * - « Club » : ce qui concerne l'adhérent — les rendez-vous du club, ses rencontres, et les
+ *   séances de jeu libre où il est inscrit ou qu'il ouvre.
+ * - « Jeu libre » : toutes les séances, pour s'inscrire. À part, et bien en vue : une bonne
+ *   partie des adhérents ne fait que cela.
+ * - « Interclubs » : toutes les équipes du club.
+ *
+ * « Tout » et « Rendez-vous » se distinguaient du seul jeu libre ; le premier noyait les
+ * rendez-vous sous des séances auxquelles on ne va pas.
+ */
 const VIEWS = [
-  { id: 'tout', label: 'Tout' },
-  { id: 'rendez-vous', label: 'Rendez-vous' },
+  { id: 'club', label: 'Club' },
   { id: 'jeu-libre', label: 'Jeu libre' },
   { id: 'interclubs', label: 'Interclubs' }
 ] as const;
 // Une vue n'existe que si le club tient la rubrique qu'elle montre.
 const views = VIEWS.filter((v) => (v.id === 'jeu-libre' ? openPlayEnabled : v.id === 'interclubs' ? teamsEnabled : true));
 
-const requested = Astro.url.searchParams.get('vue');
-const view = views.some((v) => v.id === requested) ? requested : 'tout';
+// Sans choix ni souvenir : le jeu libre pour qui n'a ni équipe ni séance d'indiv, le club sinon.
+const profileView = openPlayEnabled && myFixtures.length === 0 && !indiv.eligible ? 'jeu-libre' : 'club';
+const view = views.some((v) => v.id === askedView) ? askedView! : profileView;
+if (fromUrl && view === (LEGACY_VIEWS[fromUrl] ?? fromUrl)) {
+  Astro.cookies.set(AGENDA_COOKIE, view, { path: '/agenda', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', httpOnly: true, secure: Astro.url.protocol === 'https:' });
+}
+const signedUp = (session: (typeof openPlay.sessions)[number]) => session.myGuests !== null || session.iAmOpener;
 
 // Vue « Interclubs » : toutes les rencontres du club, filtrables par équipe.
 const teamParam = Astro.url.searchParams.get('equipe') ?? '';
@@ -347,7 +372,7 @@ const rows: Row[] = [
     session
   }))
 ]
-  .filter((row) => (view === 'tout' ? true : view === 'jeu-libre' ? row.kind === 'openPlay' : row.kind === 'event'))
+  .filter((row) => (view === 'jeu-libre' ? row.kind === 'openPlay' : row.kind === 'event' || signedUp(row.session)))
   .sort((a, b) => a.at.localeCompare(b.at));
 
 const today = new Date().toISOString().slice(0, 10);
@@ -379,7 +404,7 @@ const today = new Date().toISOString().slice(0, 10);
           class="mb-4"
           label="Filtrer le calendrier"
           items={views.map((v) => ({
-            href: v.id === 'tout' ? '/agenda' : `/agenda?vue=${v.id}`,
+            href: `/agenda?vue=${v.id}`,
             label: v.label,
             actif: view === v.id
           }))}
@@ -416,7 +441,7 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
       )}
 
-      {indiv.eligible && indiv.session && view === 'tout' && (
+      {indiv.eligible && indiv.session && view === 'club' && (
         <div class="mb-4">
           <IndivCard session={indiv.session} endpoint="/agenda" />
         </div>
