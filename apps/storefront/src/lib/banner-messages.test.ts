@@ -58,7 +58,7 @@ describe('bandeau de messages', () => {
         ]
       })
     ).map((m) => m.kind);
-    expect(kinds).toEqual(['captain', 'player', 'payment', 'club', 'club']);
+    expect(kinds).toEqual(['captain', 'player', 'payment', 'birthday', 'club']);
   });
 
   it('souhaite les anniversaires et annonce les rencontres du jour, une fois par jour', () => {

@@ -13,10 +13,11 @@ import type { MyFixture } from './my-fixtures';
  *   1. le capitaine : une date de rencontre à saisir, une composition à valider ;
  *   2. le joueur : il est aligné ;
  *   3. l'argent : une cotisation, une commande à régler ;
- *   4. le club : les anniversaires, les rencontres du jour.
+ *   4. le club : les anniversaires (seul endroit où ils paraissent à l'écran), les
+ *      rencontres du jour.
  */
 
-export type BannerKind = 'captain' | 'player' | 'payment' | 'club';
+export type BannerKind = 'captain' | 'player' | 'payment' | 'birthday' | 'club';
 
 export interface BannerMessage {
   /**
@@ -142,7 +143,7 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
   if (input.birthdays.length > 0) {
     messages.push({
       id: `birthdays:${today}`,
-      kind: 'club',
+      kind: 'birthday',
       text: `Joyeux anniversaire à ${names(input.birthdays)} !`
     });
   }

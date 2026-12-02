@@ -1,16 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { BannerMessage } from '../lib/banner-messages';
+  import { ICONES, chargerMessages, fermerMessage, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
 
   /**
    * Le bandeau de messages : une bulle de couleur vive qui monte du bas de l'écran, un message
    * à la fois — une date de rencontre à saisir, une sélection, une commande à régler, les
    * anniversaires du jour. Les messages viennent de `/api/bandeau` (`lib/banner-messages.ts`).
    *
-   * - Lus une fois par quart d'heure et par profil, gardés en `sessionStorage` : changer de
-   *   page ne relance pas l'API, donc pas D1.
-   * - Fermé, un message ne revient pas sur cet appareil (`localStorage`). Son identifiant
-   *   change avec ce qu'il dit : une autre date, un autre montant le font revenir.
+   * - Lus une fois par quart d'heure et par profil (`lib/message-store.svelte.ts`, partagé
+   *   avec la cloche de l'en-tête) : changer de page ne relance pas l'API, donc pas D1.
+   * - Fermé, un message ne revient pas sur cet appareil. Son identifiant change avec ce qu'il
+   *   dit : une autre date, un autre montant le font revenir. La cloche le garde pour la journée.
    * - Suivre son action ne le ferme pas — s'il reste à faire, il reviendra —, mais vide la
    *   mémoire de la session : la page suivante relira l'état à jour.
    *
@@ -19,50 +19,14 @@
    */
   let { profil }: { profil: number } = $props();
 
-  const CACHE = 'nba:bandeau';
-  const FERMES = 'nba:bandeau-fermes';
-  const DUREE = 15 * 60 * 1000;
-
-  let messages = $state<BannerMessage[]>([]);
-  let fermes = $state<string[]>([]);
   let visible = $state(false);
 
-  const restants = $derived(messages.filter((m) => !fermes.includes(m.id)));
+  const restants = $derived(messagesDuJour.messages.filter((m) => !messagesDuJour.fermes.includes(m.id)));
   const courant = $derived(restants[0] ?? null);
 
-  function lire<T>(stockage: Storage, cle: string): T | null {
-    try {
-      const brut = stockage.getItem(cle);
-      return brut ? (JSON.parse(brut) as T) : null;
-    } catch {
-      return null;
-    }
-  }
-  function ecrire(stockage: Storage, cle: string, valeur: unknown) {
-    try {
-      stockage.setItem(cle, JSON.stringify(valeur));
-    } catch {}
-  }
-
-  async function charger(): Promise<BannerMessage[]> {
-    const memo = lire<{ profil: number; at: number; data: BannerMessage[] }>(sessionStorage, CACHE);
-    if (memo && memo.profil === profil && Date.now() - memo.at < DUREE) return memo.data;
-    try {
-      const res = await fetch('/api/bandeau', { headers: { Accept: 'application/json' } });
-      if (!res.ok) return [];
-      const data = ((await res.json()) as { data?: BannerMessage[] }).data ?? [];
-      ecrire(sessionStorage, CACHE, { profil, at: Date.now(), data });
-      return data;
-    } catch {
-      return [];
-    }
-  }
-
   onMount(() => {
-    fermes = lire<string[]>(localStorage, FERMES) ?? [];
     let minuteur: ReturnType<typeof setTimeout> | undefined;
-    charger().then((data) => {
-      messages = data;
+    chargerMessages(profil).then(() => {
       // Un temps pour que la page se pose : la bulle arrive, elle ne s'impose pas au chargement.
       minuteur = setTimeout(() => (visible = true), 1200);
     });
@@ -74,25 +38,10 @@
     const id = courant.id;
     visible = false;
     setTimeout(() => {
-      // Les cent derniers suffisent : un identifiant plus ancien ne reviendra pas.
-      fermes = [...fermes.filter((f) => f !== id), id].slice(-100);
-      ecrire(localStorage, FERMES, fermes);
+      fermerMessage(id);
       if (restants.length > 0) setTimeout(() => (visible = true), 250);
     }, 300);
   }
-
-  function suivre() {
-    try {
-      sessionStorage.removeItem(CACHE);
-    } catch {}
-  }
-
-  const ICONES: Record<BannerMessage['kind'], string> = {
-    captain: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
-    player: 'M20 6 9 17l-5-5',
-    payment: 'M2 7h20v12H2zM2 11h20',
-    club: 'M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z'
-  };
 </script>
 
 {#if courant}
@@ -114,7 +63,7 @@
       {#if courant.action}
         <a
           href={courant.action.href}
-          onclick={suivre}
+          onclick={oublierCache}
           class="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-primary-foreground px-3.5 text-sm font-semibold text-primary"
         >
           {courant.action.label}

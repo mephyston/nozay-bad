@@ -7,7 +7,6 @@ import PostSummaryCard from '../components/PostSummaryCard.astro';
 import AgendaCard from '../components/AgendaCard.astro';
 import IndivCard from '../components/IndivCard.astro';
 import NextFixtureCard from '../components/NextFixtureCard.astro';
-import BirthdayCard from '../components/BirthdayCard.astro';
 import MatchDayCard from '../components/MatchDayCard.astro';
 import { localClock } from '@nba/club-ui';
 import { env } from 'cloudflare:workers';
@@ -18,7 +17,6 @@ import { fetchUpcomingEvents } from '../lib/agenda';
 import { fetchOpenPlaySessions, OPEN_PLAY_HORIZON_DAYS } from '../lib/open-play';
 import { fetchNextIndivSession } from '../lib/indiv';
 import { featureOn } from '@nba/club/context';
-import { fetchTodayBirthdays } from '../lib/birthdays';
 import { fetchMyFixtures, normalizeLicence } from '../lib/my-fixtures';
 import { fetchClubFixtures, homeFixturesWindow } from '../lib/club-fixtures';
 import { parisToday } from '../lib/season';
@@ -54,11 +52,10 @@ const fixturesWindow = homeFixturesWindow(parisToday(new Date(), Astro.locals.cl
  * annonces. La lecture unique de cinquante articles complets servait surtout à en jeter
  * quarante-sept.
  */
-const [{ posts: latestPosts }, annonces, events, birthdays, fixtures, openPlay, indiv, clubFixtures] = await Promise.all([
+const [{ posts: latestPosts }, annonces, events, fixtures, openPlay, indiv, clubFixtures] = await Promise.all([
   fetchPosts(env, 3),
   fetchAnnouncements(env, ANNOUNCEMENT_LOOKUP_LIMIT),
   fetchUpcomingEvents(env, 1, session?.activeMemberId),
-  fetchTodayBirthdays(env),
   fetchMyFixtures(env, status.seasonCode ?? null, licence, 1),
   openPlayEnabled
     ? fetchOpenPlaySessions(env, {
@@ -137,12 +134,6 @@ const nextSession = sessionComesFirst ? firstSession : null;
           <p class="mt-2 text-sm text-muted-foreground whitespace-pre-line">{Astro.locals.club.settings.memberWelcomeText}</p>
         )}
       </div>
-
-      {birthdays.length > 0 && (
-        <div class="mb-6">
-          <BirthdayCard birthdays={birthdays} />
-        </div>
-      )}
 
       {datedClubFixtures.length > 0 && (
         <div class="mb-6">

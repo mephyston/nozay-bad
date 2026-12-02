@@ -24,11 +24,13 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 1. **Capitaine et vice-capitaine** : une rencontre sans date saisie dont la semaine commence dans les sept jours (« date à saisir », cf. RF-TEA-014) ; sinon, une rencontre datée dans les deux jours dont la composition n'est pas validée.
 2. **Joueur** : il est aligné sur une composition publiée, pour une rencontre dans les sept jours.
 3. **Paiement** : le restant dû de la cotisation ; les commandes de la boutique en attente de paiement.
-4. **Club** : les anniversaires du jour ; les rencontres des équipes du club datées du jour.
+4. **Club** : les anniversaires du jour, avec un gâteau — c'est le seul endroit de l'espace adhérent où ils paraissent, l'accueil n'a plus d'encart ; les rencontres des équipes du club datées du jour.
 
 Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondante (interclubs, boutique, anniversaires).
 
 **Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action ne ferme pas le message : s'il reste à faire, il reviendra.
+
+**La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris : fermer la bulle ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bulle ; ouvrir la cloche les marque lus.
 
 **Fraîcheur.** Les messages sont relus au plus tous les quarts d'heure par session, et aussitôt après avoir suivi une action.
 
@@ -56,6 +58,12 @@ Fonctionnalité: Le bandeau de messages
     Quand l'adhérent la ferme
     Alors le message suivant paraît
     Et la cotisation ne revient pas sur cet appareil tant que le montant reste le même
+
+  Scénario: Relire un message fermé
+    Étant donné l'adhérent qui a fermé la bulle « Joyeux anniversaire à Léa Martin ! »
+    Quand il ouvre la cloche de l'en-tête
+    Alors il y retrouve le message, avec un gâteau
+    Et le point rouge disparaît
 
   Scénario: Le joueur aligné
     Étant donné une composition publiée qui aligne l'adhérent en SH2 mercredi

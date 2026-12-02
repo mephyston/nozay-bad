@@ -2,6 +2,7 @@
 import { ThemeToggle } from '@nba/ui';
 import UserMenu from './UserMenu.svelte';
 import HeaderSearch from './HeaderSearch.svelte';
+import NotificationBell from './NotificationBell.svelte';
 import { featureOn, type Feature } from '@nba/club/context';
 
 interface Props {
@@ -85,6 +86,8 @@ const session = Astro.locals.session;
 
   <div class="flex items-center gap-2 sm:gap-3">
     {session && <HeaderSearch client:idle features={Astro.locals.club?.features ?? {}} session={session} />}
+    {/* Les messages du jour, à relire : le bandeau les montre un par un, la cloche les garde tous. */}
+    {session && <NotificationBell client:idle profil={session.activeMemberId} />}
     <ThemeToggle client:load />
     {session && (
       <UserMenu
