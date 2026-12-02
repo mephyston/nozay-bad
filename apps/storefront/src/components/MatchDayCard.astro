@@ -7,7 +7,7 @@ interface Props {
   weekend: boolean;
   /** Date et heure locales du club, « 2026-12-12T18:40 » : ce qui est passé se grise. */
   now: string;
-  /** Les équipes de l'adhérent : leur ligne porte « Ton équipe ». */
+  /** Les équipes de l'adhérent : leur ligne porte « Mon équipe ». */
   myTeamIds: number[];
 }
 
@@ -83,7 +83,7 @@ const href = (f: ClubFixture) => `/equipes/${f.teamId}/journee/${f.dayNumber}${f
                     </span>
                     <span class="block truncate text-xs text-muted-foreground">
                       {past ? 'Terminée' : venueShort(fixture.venue) ?? 'Lieu à préciser'}
-                      {own && <span class="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">Ton équipe</span>}
+                      {own && <span class="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">Mon équipe</span>}
                     </span>
                   </span>
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted-foreground" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
