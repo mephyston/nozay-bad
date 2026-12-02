@@ -24,7 +24,7 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 1. **Capitaine et vice-capitaine** : une rencontre sans date saisie dont la semaine commence dans les sept jours (« date à saisir », cf. RF-TEA-014) ; sinon, une rencontre datée dans les deux jours dont la composition n'est pas validée.
 2. **Joueur** : il est aligné sur une composition publiée, pour une rencontre dans les sept jours.
 3. **Paiement** : le restant dû de la cotisation ; les commandes de la boutique en attente de paiement.
-4. **Club** : les anniversaires du jour, avec un gâteau — c'est le seul endroit de l'espace adhérent où ils paraissent, l'accueil n'a plus d'encart ; les rencontres des équipes du club datées du jour.
+4. **Club** : les anniversaires du jour, avec l'âge atteint et un gâteau — c'est le seul endroit de l'espace adhérent où ils paraissent, l'accueil n'a plus d'encart ; les rencontres des équipes du club datées du jour.
 
 Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondante (interclubs, boutique, anniversaires).
 
@@ -60,7 +60,7 @@ Fonctionnalité: Le bandeau de messages
     Et la cotisation ne revient pas sur cet appareil tant que le montant reste le même
 
   Scénario: Relire un message fermé
-    Étant donné l'adhérent qui a fermé la bulle « Joyeux anniversaire à Léa Martin ! »
+    Étant donné l'adhérent qui a fermé la bulle « Joyeux anniversaire à Léa Martin (12 ans) ! »
     Quand il ouvre la cloche de l'en-tête
     Alors il y retrouve le message, avec un gâteau
     Et le point rouge disparaît

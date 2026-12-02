@@ -52,7 +52,7 @@ export const GET: APIRoute = async ({ locals }) => {
       myFixtures,
       membershipRemainingCents: status.paid ? 0 : status.amountRemainingCents,
       ordersToPay: orders,
-      birthdays: birthdays.map((b) => `${b.firstName} ${b.lastName}`.trim()),
+      birthdays: birthdays.map((b) => ({ name: `${b.firstName} ${b.lastName}`.trim(), age: b.age })),
       clubFixturesToday: clubFixtures.fixtures.filter((f) => f.date?.startsWith(today)).length
     })
   });

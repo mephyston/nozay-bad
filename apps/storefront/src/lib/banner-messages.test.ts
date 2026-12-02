@@ -49,7 +49,7 @@ describe('bandeau de messages', () => {
   it("range les messages du plus urgent au moins urgent", () => {
     const kinds = buildBannerMessages(
       input({
-        birthdays: ['Léa Martin'],
+        birthdays: [{ name: 'Léa Martin', age: 12 }],
         clubFixturesToday: 2,
         membershipRemainingCents: 1000,
         myFixtures: [
@@ -62,8 +62,8 @@ describe('bandeau de messages', () => {
   });
 
   it('souhaite les anniversaires et annonce les rencontres du jour, une fois par jour', () => {
-    const messages = buildBannerMessages(input({ birthdays: ['Léa Martin', 'Marc Petit', 'Zoé Roux'], clubFixturesToday: 1 }));
-    expect(messages.map((m) => m.text)).toEqual(['Joyeux anniversaire à Léa Martin, Marc Petit et 1 autre !', "Jour de match : une équipe du club joue aujourd'hui."]);
+    const messages = buildBannerMessages(input({ birthdays: [{ name: 'Léa Martin', age: 12 }, { name: 'Marc Petit', age: 40 }, { name: 'Zoé Roux', age: 1 }], clubFixturesToday: 1 }));
+    expect(messages.map((m) => m.text)).toEqual(['Joyeux anniversaire à Léa Martin (12 ans), Marc Petit (40 ans) et 1 autre !', "Jour de match : une équipe du club joue aujourd'hui."]);
     expect(messages.map((m) => m.id)).toEqual(['birthdays:2026-12-03', 'match-day:2026-12-03']);
   });
 });

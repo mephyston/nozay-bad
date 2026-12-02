@@ -39,8 +39,8 @@ export interface BannerInput {
   membershipRemainingCents: number;
   /** Les commandes de la boutique en attente de paiement. */
   ordersToPay: Array<{ id: number; totalAmountCents: number }>;
-  /** Prénoms et noms des adhérents dont c'est l'anniversaire. */
-  birthdays: string[];
+  /** Les adhérents dont c'est l'anniversaire, et l'âge qu'ils atteignent. */
+  birthdays: Array<{ name: string; age: number }>;
   /** Nombre de rencontres datées des équipes du club aujourd'hui. */
   clubFixturesToday: number;
 }
@@ -144,7 +144,7 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
     messages.push({
       id: `birthdays:${today}`,
       kind: 'birthday',
-      text: `Joyeux anniversaire à ${names(input.birthdays)} !`
+      text: `Joyeux anniversaire à ${names(input.birthdays.map((b) => `${b.name} (${b.age} an${b.age > 1 ? "s" : ""})`))} !`
     });
   }
   if (input.clubFixturesToday > 0) {
