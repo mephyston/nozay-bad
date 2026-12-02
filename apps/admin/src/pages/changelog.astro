@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import AdminLayout from '../components/AdminLayout.svelte';
 import { PageHeader } from '@nba/ui';
 import changelog from '../../../../CHANGELOG.md?raw';
-import { groupByMonth, parseReleaseNotes, type ReleaseEntry } from '../lib/release-notes';
+import { groupByMonth, parseReleaseNotes, type ReleaseEntry, type ReleaseKind } from '../lib/release-notes';
 
 /*
   Page figée.
@@ -21,8 +21,33 @@ import { groupByMonth, parseReleaseNotes, type ReleaseEntry } from '../lib/relea
 export const prerender = true;
 
 const months = groupByMonth(parseReleaseNotes(changelog));
-/** Au-delà, les nouveautés d'un mois se déplient : septembre 2026 en compte plus de cent cinquante. */
-const VISIBLE_FEATURES = 6;
+/** Au-delà, le fil d'un mois se déplie : septembre 2026 compte plus de cent cinquante changements. */
+const VISIBLE_ENTRIES = 8;
+
+/**
+ * Nouveautés, améliorations et corrections se suivent dans un seul fil, par date : une
+ * correction n'est pas reléguée sous un pli, elle se distingue par sa couleur.
+ */
+const KIND: Record<ReleaseKind, { name: string; card: string; label: string; icon: string }> = {
+  feature: {
+    name: 'Nouveauté',
+    card: 'border-primary/30 bg-primary/5',
+    label: 'text-primary',
+    icon: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'
+  },
+  improvement: {
+    name: 'Plus rapide',
+    card: 'border-success/30 bg-success/5',
+    label: 'text-success',
+    icon: 'M13 2L4 14h7l-1 8 9-12h-7z'
+  },
+  fix: {
+    name: 'Correction',
+    card: 'border-info/30 bg-info/5',
+    label: 'text-info',
+    icon: 'M20 6L9 17l-5-5'
+  }
+};
 
 const badges = (entry: ReleaseEntry) => [...entry.areas, ...(entry.audience ? [entry.audience] : [])];
 const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -40,63 +65,31 @@ const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('
           <section class="space-y-3" aria-labelledby={`mois-${month.key}`}>
             <h2 id={`mois-${month.key}`} class="text-lg font-semibold">{month.label}</h2>
 
-            {month.features.length > 0 && (
-              <ul class="grid gap-3 sm:grid-cols-2">
-                {month.features.map((entry, i) => (
-                  <li
-                    data-release-date={entry.date}
-                    class:list={['relative rounded-xl border border-primary/30 bg-primary/5 p-4', i >= VISIBLE_FEATURES && 'hidden data-[more=open]:block']}
-                    data-more-of={i >= VISIBLE_FEATURES ? month.key : undefined}
-                  >
-                    <div class="mb-2 flex flex-wrap items-center gap-1.5 text-xs">
-                      <span class="inline-flex items-center gap-1 font-semibold text-primary">
-                        <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
-                        Nouveauté
-                      </span>
-                      {badges(entry).map((badge) => <span class="rounded-full bg-background px-2 py-0.5 text-muted-foreground">{badge}</span>)}
-                      <span class="release-new hidden rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">Nouveau pour vous</span>
-                    </div>
-                    <p class="text-sm font-medium leading-snug text-foreground">{entry.text}</p>
-                    <p class="mt-1 text-xs text-muted-foreground">{day(entry.date)}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {month.features.length > VISIBLE_FEATURES && (
+            <ul class="grid gap-3 sm:grid-cols-2">
+              {month.entries.map((entry, i) => (
+                <li
+                  data-release-date={entry.date}
+                  data-kind={entry.kind}
+                  class:list={['relative rounded-xl border p-4', KIND[entry.kind].card, i >= VISIBLE_ENTRIES && 'hidden data-[more=open]:block']}
+                  data-more-of={i >= VISIBLE_ENTRIES ? month.key : undefined}
+                >
+                  <div class="mb-2 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class:list={['inline-flex items-center gap-1 font-semibold', KIND[entry.kind].label]}>
+                      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={KIND[entry.kind].icon} /></svg>
+                      {KIND[entry.kind].name}
+                    </span>
+                    {badges(entry).map((badge) => <span class="rounded-full bg-background px-2 py-0.5 text-muted-foreground">{badge}</span>)}
+                    <span class="release-new hidden rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">Nouveau pour vous</span>
+                  </div>
+                  <p class="text-sm font-medium leading-snug text-foreground">{entry.text}</p>
+                  <p class="mt-1 text-xs text-muted-foreground">{day(entry.date)}</p>
+                </li>
+              ))}
+            </ul>
+            {month.entries.length > VISIBLE_ENTRIES && (
               <button type="button" class="text-sm font-medium text-primary underline-offset-4 hover:underline" data-more-toggle={month.key}>
-                Voir les {month.features.length - VISIBLE_FEATURES} autres nouveautés
+                Voir les {month.entries.length - VISIBLE_ENTRIES} autres changements du mois
               </button>
-            )}
-
-            {month.improvements.length > 0 && (
-              <div class="rounded-xl border bg-card p-4 text-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Plus rapide</p>
-                <ul class="mt-2 list-disc space-y-1.5 pl-5 marker:text-muted-foreground/60">
-                  {month.improvements.map((entry) => (
-                    <li data-release-date={entry.date}>
-                      <span>{entry.text}</span>
-                      {entry.areas.length > 0 && <span class="ml-2 text-xs text-muted-foreground">{entry.areas.join(' · ')}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {month.fixes.length > 0 && (
-              <details class="group rounded-xl border border-dashed px-4 py-3 text-sm">
-                <summary class="cursor-pointer list-none text-muted-foreground marker:hidden">
-                  <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span>
-                  {month.fixes.length === 1 ? '1 correction' : `${month.fixes.length} corrections`} ce mois-ci
-                </summary>
-                <ul class="mt-3 list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-muted-foreground/60">
-                  {month.fixes.map((entry) => (
-                    <li data-release-date={entry.date}>
-                      <span class="text-foreground/80">{entry.text}</span>
-                      {entry.areas.length > 0 && <span class="ml-2 text-xs">{entry.areas.join(' · ')}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </details>
             )}
           </section>
         ))}

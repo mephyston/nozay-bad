@@ -30,6 +30,8 @@ export interface ReleaseMonth {
   key: string;
   /** « Novembre 2026 ». */
   label: string;
+  /** Toutes les entrées du mois, de la plus récente à la plus ancienne, sans distinction de nature. */
+  entries: ReleaseEntry[];
   features: ReleaseEntry[];
   improvements: ReleaseEntry[];
   fixes: ReleaseEntry[];
@@ -158,9 +160,10 @@ export function groupByMonth(entries: ReleaseEntry[]): ReleaseMonth[] {
     let month = months.get(key);
     if (!month) {
       const [year, m] = key.split('-').map(Number);
-      month = { key, label: `${MONTHS[m - 1]} ${year}`, features: [], improvements: [], fixes: [] };
+      month = { key, label: `${MONTHS[m - 1]} ${year}`, entries: [], features: [], improvements: [], fixes: [] };
       months.set(key, month);
     }
+    month.entries.push(entry);
     const list = entry.kind === 'feature' ? month.features : entry.kind === 'improvement' ? month.improvements : month.fixes;
     list.push(entry);
   }

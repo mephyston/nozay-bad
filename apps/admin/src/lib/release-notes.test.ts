@@ -67,6 +67,13 @@ describe('notes de version lisibles', () => {
     expect(months[0]).toMatchObject({ features: [{}, {}], improvements: [{}], fixes: [{}] });
   });
 
+  it('garde les corrections dans le fil du mois, à leur date', () => {
+    const [month] = groupByMonth(entries);
+    expect(month.entries).toHaveLength(4);
+    expect(month.entries.map((e) => e.date)).toEqual([...month.entries.map((e) => e.date)].sort().reverse());
+    expect(month.entries.some((e) => e.kind === 'fix')).toBe(true);
+  });
+
   it('lit le vrai CHANGELOG.md sans rien laisser de technique', () => {
     const real = parseReleaseNotes(readFileSync(new URL('../../../../CHANGELOG.md', import.meta.url), 'utf8'));
     expect(real.every((e) => !/\]\(https?:/.test(e.text) && !/^\*\*/.test(e.text))).toBe(true);
