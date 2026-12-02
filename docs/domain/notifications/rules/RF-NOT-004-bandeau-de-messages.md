@@ -35,7 +35,7 @@ Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondant
 
 **Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action ne ferme pas le message et ne le marque pas lu : s'il reste à faire, il reste dans la bannière, et disparaît de lui-même une fois traité.
 
-**La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris. Ouverte, elle reprend la bannière à l'envers : un panneau pleine largeur de la couleur du club qui descend du haut de l'écran, chaque message avec son icône, son titre, son détail et son bouton, sur un voile sombre qui referme au toucher : fermer la bannière ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bannière ; ouvrir la cloche les marque lus.
+**La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris. Ouverte, elle reprend la bannière à l'envers : un panneau pleine largeur, aux couleurs de la recherche, qui descend du haut de l'écran, chaque message avec son icône, son titre, son détail et son bouton, sur un voile sombre qui referme au toucher : fermer la bannière ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bannière ; ouvrir la cloche les marque lus.
 
 **Fraîcheur.** Les messages sont relus au plus tous les quarts d'heure par session, et aussitôt après avoir suivi une action.
 

@@ -18,8 +18,8 @@
    * la journée, fermés compris — on ne perd pas une date à saisir parce qu'on a fermé la
    * bannière trop vite. Le point rouge dit qu'il en reste qu'on n'a ni ouverts ni fermés.
    *
-   * Ouverte, elle reprend la bannière à l'envers : un panneau pleine largeur, de la couleur
-   * du club, qui descend du haut de l'écran, chaque message avec son icône, son titre en gras,
+   * Ouverte, elle reprend la forme de la recherche : un panneau pleine largeur, au fond de
+   * carte, qui descend du haut de l'écran, chaque message avec son icône, son titre en gras,
    * son détail et son bouton. Un voile sombre derrière ; le toucher referme.
    */
   let { profil }: { profil: number } = $props();
@@ -98,14 +98,14 @@
 ></button>
 
 <div use:enFinDePage class="panneau fixed inset-x-0 top-0 z-[60]" class:ouvert role="dialog" aria-modal="true" aria-label="Messages du jour" aria-hidden={!ouvert}>
-  <div class="panneau-corps bg-primary text-primary-foreground shadow-[0_8px_24px_rgba(0,0,0,0.3)]">
+  <div class="panneau-corps bg-card text-foreground shadow-xl">
     <div class="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
       <div class="flex items-center justify-between py-2">
         <p class="text-base font-bold">Messages du jour</p>
         <button
           type="button"
           onclick={() => (ouvert = false)}
-          class="-mr-2 inline-flex size-10 items-center justify-center rounded-full hover:bg-black/10"
+          class="-mr-2 inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
           aria-label="Fermer"
           tabindex={ouvert ? 0 : -1}
         >
@@ -114,24 +114,24 @@
       </div>
 
       {#if messagesDuJour.messages.length === 0}
-        <p class="py-4 text-sm opacity-90">{messagesDuJour.charge ? 'Rien de nouveau aujourd’hui.' : 'Chargement…'}</p>
+        <p class="py-4 text-sm text-muted-foreground">{messagesDuJour.charge ? 'Rien de nouveau aujourd’hui.' : 'Chargement…'}</p>
       {:else}
-        <ul class="max-h-[65vh] divide-y divide-primary-foreground/20 overflow-y-auto">
+        <ul class="max-h-[65vh] divide-y divide-border overflow-y-auto">
           {#each messagesDuJour.messages as message (message.id)}
             <li class="flex items-center gap-3 py-3 sm:gap-4">
-              <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
+              <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[message.kind]} /></svg>
               </span>
               <div class="min-w-0 flex-1">
                 <p class="text-base font-bold leading-tight">{message.title}</p>
-                <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{retours[message.id] ?? message.text}</p>
+                <p class="mt-0.5 text-sm font-normal leading-snug text-muted-foreground">{retours[message.id] ?? message.text}</p>
               </div>
               {#if message.action && !retours[message.id]}
                 <a
                   href={message.action.href}
                   onclick={(event) => agir(event, message.id, message.action!.href)}
                   tabindex={ouvert ? 0 : -1}
-                  class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-4 text-sm font-bold text-primary shadow-sm sm:px-5"
+                  class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm sm:px-5"
                 >
                   {message.action.label}
                 </a>
