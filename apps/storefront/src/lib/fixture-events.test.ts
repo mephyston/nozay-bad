@@ -18,7 +18,8 @@ const base: MyFixture = {
   selected: false,
   slotLabel: null,
   lineupStatus: null,
-  lineupExists: false
+  lineupExists: false,
+  viewerIsStaff: false
 };
 
 describe('rencontres d’interclubs dans l’agenda', () => {

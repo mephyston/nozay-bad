@@ -121,7 +121,8 @@ export async function listMyFixtures(
       selected: slots.length > 0,
       slotLabel: lignes.length > 0 ? lignes.join(' et ') : null,
       lineupStatus: status,
-      lineupExists: status !== null
+      lineupExists: status !== null,
+      viewerIsStaff: team.viewerIsStaff
     });
   }
 

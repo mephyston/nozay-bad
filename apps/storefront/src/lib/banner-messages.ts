@@ -1,0 +1,162 @@
+import type { MyFixture } from './my-fixtures';
+
+/**
+ * Le bandeau de messages de l'espace adhérent : une bulle qui monte du bas de l'écran,
+ * un message à la fois, pour ce qui demande l'attention de l'adhérent.
+ *
+ * Il double les notifications pour qui ne les a pas activées — et sert de rappel à qui
+ * les a laissées passer. Les messages se calculent ici, au serveur, à partir de ce que
+ * l'espace adhérent lit déjà ; le navigateur ne fait que les afficher et retenir ceux
+ * qu'on a fermés.
+ *
+ * L'ordre est celui de l'urgence :
+ *   1. le capitaine : une date de rencontre à saisir, une composition à valider ;
+ *   2. le joueur : il est aligné ;
+ *   3. l'argent : une cotisation, une commande à régler ;
+ *   4. le club : les anniversaires, les rencontres du jour.
+ */
+
+export type BannerKind = 'captain' | 'player' | 'payment' | 'club';
+
+export interface BannerMessage {
+  /**
+   * Stable tant que le message dit la même chose : fermé, il ne revient pas ; changé (une
+   * autre date, un autre montant), il revient. Le navigateur retient les identifiants fermés.
+   */
+  id: string;
+  kind: BannerKind;
+  text: string;
+  action?: { label: string; href: string };
+}
+
+export interface BannerInput {
+  /** Jour civil du club, AAAA-MM-JJ. */
+  today: string;
+  /** Les rencontres à venir de l'adhérent (joueur ou staff). */
+  myFixtures: MyFixture[];
+  /** Restant dû sur la cotisation, en centimes ; 0 si elle est réglée ou inconnue. */
+  membershipRemainingCents: number;
+  /** Les commandes de la boutique en attente de paiement. */
+  ordersToPay: Array<{ id: number; totalAmountCents: number }>;
+  /** Prénoms et noms des adhérents dont c'est l'anniversaire. */
+  birthdays: string[];
+  /** Nombre de rencontres datées des équipes du club aujourd'hui. */
+  clubFixturesToday: number;
+}
+
+/** Le capitaine est relancé une semaine avant la journée, comme par notification (RF-TEA-014). */
+const DATE_REMINDER_DAYS = 7;
+/** La composition est attendue à partir de la veille (RF-TEA-006) ; deux jours laissent le temps. */
+const LINEUP_REMINDER_DAYS = 2;
+/** Le joueur aligné l'apprend jusqu'à une semaine avant. */
+const SELECTION_DAYS = 7;
+
+const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+const dayIndex = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86_400_000;
+const daysUntil = (iso: string, today: string) => dayIndex(iso) - dayIndex(today);
+const euros = (cents: number) => `${(cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+
+/** « mercredi 9 décembre à 20 h 30 », « aujourd'hui à 20 h », « demain ». */
+function when(date: string, today: string): string {
+  const day = date.slice(0, 10);
+  const ahead = daysUntil(day, today);
+  const label =
+    ahead === 0 ? "aujourd'hui" : ahead === 1 ? 'demain' : `${DAYS[new Date(`${day}T12:00:00Z`).getUTCDay()]} ${Number(day.slice(8, 10))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+  const t = /T(\d{2}):(\d{2})/.exec(date);
+  return t ? `${label} à ${Number(t[1])} h${t[2] === '00' ? '' : ` ${t[2]}`}` : label;
+}
+
+const journee = (f: MyFixture) => f.dayLabel ?? `J${f.dayNumber}`;
+const fixtureHref = (f: MyFixture) => `/equipes/${f.teamId}/journee/${f.dayNumber}${f.slot > 1 ? `?r=${f.slot}` : ''}`;
+const fixtureKey = (f: MyFixture) => `${f.teamId}:${f.dayNumber}:${f.slot}`;
+
+function names(list: string[]): string {
+  if (list.length <= 2) return list.join(' et ');
+  return `${list.slice(0, 2).join(', ')} et ${list.length - 2} autre${list.length > 3 ? 's' : ''}`;
+}
+
+export function buildBannerMessages(input: BannerInput): BannerMessage[] {
+  const { today } = input;
+  const messages: BannerMessage[] = [];
+
+  // 1. Le capitaine et le vice-capitaine.
+  for (const f of input.myFixtures.filter((f) => f.viewerIsStaff)) {
+    if (f.dateSource !== 'captain' && daysUntil(f.weekStart, today) <= DATE_REMINDER_DAYS) {
+      messages.push({
+        id: `date:${fixtureKey(f)}`,
+        kind: 'captain',
+        text: `${f.teamName} · ${journee(f)} : la date de la rencontre est à saisir.`,
+        action: { label: 'Saisir', href: fixtureHref(f) }
+      });
+      continue;
+    }
+    if (f.date && f.lineupStatus !== 'validated' && daysUntil(f.date.slice(0, 10), today) <= LINEUP_REMINDER_DAYS) {
+      messages.push({
+        id: `lineup:${fixtureKey(f)}:${f.date.slice(0, 10)}`,
+        kind: 'captain',
+        text: `${f.teamName} · ${journee(f)} ${when(f.date, today)} : la composition n'est pas encore validée.`,
+        action: { label: 'Composer', href: fixtureHref(f) }
+      });
+    }
+  }
+
+  // 2. Le joueur aligné, sur une composition publiée.
+  for (const f of input.myFixtures) {
+    if (!f.selected || f.lineupStatus !== 'validated') continue;
+    const day = (f.date ?? f.weekStart).slice(0, 10);
+    if (daysUntil(day, today) > SELECTION_DAYS) continue;
+    const moment = f.date ? when(f.date, today) : `semaine du ${Number(f.weekStart.slice(8, 10))} ${MONTHS[Number(f.weekStart.slice(5, 7)) - 1]}`;
+    messages.push({
+      id: `selected:${fixtureKey(f)}:${f.slotLabel ?? ''}:${f.date ?? ''}`,
+      kind: 'player',
+      text: `Vous êtes aligné${f.slotLabel ? ` en ${f.slotLabel}` : ''} avec ${f.teamName}${f.opponent ? ` contre ${f.opponent}` : ''}, ${moment}.`,
+      action: { label: 'Voir', href: fixtureHref(f) }
+    });
+  }
+
+  // 3. L'argent.
+  if (input.membershipRemainingCents > 0) {
+    messages.push({
+      id: `membership:${input.membershipRemainingCents}`,
+      kind: 'payment',
+      text: `Votre cotisation : il reste ${euros(input.membershipRemainingCents)} à régler.`,
+      action: { label: 'Voir', href: '/mon-compte/cotisation' }
+    });
+  }
+  if (input.ordersToPay.length > 0) {
+    const total = input.ordersToPay.reduce((sum, o) => sum + o.totalAmountCents, 0);
+    messages.push({
+      id: `orders:${input.ordersToPay.map((o) => o.id).sort((a, b) => a - b).join(',')}`,
+      kind: 'payment',
+      text:
+        input.ordersToPay.length === 1
+          ? `Votre commande de ${euros(total)} est à régler.`
+          : `${input.ordersToPay.length} commandes sont à régler (${euros(total)}).`,
+      action: { label: 'Voir', href: '/mon-compte/commandes' }
+    });
+  }
+
+  // 4. Le club.
+  if (input.birthdays.length > 0) {
+    messages.push({
+      id: `birthdays:${today}`,
+      kind: 'club',
+      text: `Joyeux anniversaire à ${names(input.birthdays)} !`
+    });
+  }
+  if (input.clubFixturesToday > 0) {
+    messages.push({
+      id: `match-day:${today}`,
+      kind: 'club',
+      text:
+        input.clubFixturesToday === 1
+          ? "Jour de match : une équipe du club joue aujourd'hui."
+          : `Jour de match : ${input.clubFixturesToday} équipes du club jouent aujourd'hui.`,
+      action: { label: 'Voir', href: '/agenda?vue=interclubs' }
+    });
+  }
+
+  return messages;
+}

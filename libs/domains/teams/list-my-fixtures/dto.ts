@@ -56,6 +56,8 @@ export interface MyFixture {
    * second est une relance à lui adresser, pas une déception à encaisser.
    */
   lineupExists: boolean;
+  /** L'adhérent est-il capitaine ou vice-capitaine de l'équipe ? C'est à lui de dater et de composer. */
+  viewerIsStaff: boolean;
 }
 
 export interface ListMyFixturesOutput {
