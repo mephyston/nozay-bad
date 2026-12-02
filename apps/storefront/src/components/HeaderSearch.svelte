@@ -33,6 +33,7 @@
 <HeaderSearch
   bind:this={panel}
   bind:query
+  variant="banner"
   placeholder="Adhérent, article, équipe, produit…"
   onSubmit={() => firstHref && go(firstHref)}
 >

@@ -14,6 +14,10 @@
    *
    * L'appelant tient la saisie (`bind:query`) et rend les résultats (`children`) : le
    * panneau ne sait rien de ce qu'on cherche.
+   *
+   * `variant="banner"` (espace adhérent) : la forme des bannières de l'application — un
+   * panneau qui descend du haut sur toute sa course, angles du bas arrondis au téléphone et
+   * droits à l'ordinateur, sur un voile sombre plutôt qu'un flou.
    */
   let {
     query = $bindable(''),
@@ -22,6 +26,7 @@
     class: className = '',
     onSubmit,
     onClose,
+    variant = 'default',
     children
   }: {
     query: string;
@@ -32,6 +37,8 @@
     /** Entrée : le premier résultat, si l'appelant en a un. */
     onSubmit?: () => void;
     onClose?: () => void;
+    /** `banner` : la forme des bannières de l'espace adhérent. */
+    variant?: 'default' | 'banner';
     children: Snippet;
   } = $props();
 
@@ -79,9 +86,16 @@
     Le reste de la page s'estompe ; un clic dessus referme.
   -->
   <Portal>
-  <button type="button" class="fixed inset-0 z-[90] cursor-default bg-background/60 backdrop-blur-md animate-in fade-in duration-200" aria-label="Fermer la recherche" onclick={closeSearch}></button>
+  <button
+    type="button"
+    class="fixed inset-0 z-[90] cursor-default animate-in fade-in duration-200 {variant === 'banner' ? 'bg-black/40' : 'bg-background/60 backdrop-blur-md'}"
+    aria-label="Fermer la recherche"
+    onclick={closeSearch}
+  ></button>
   <div
-    class="fixed inset-x-0 top-0 z-[91] border-b border-border bg-card/95 shadow-xl backdrop-blur-xl animate-in slide-in-from-top-4 fade-in duration-200"
+    class="fixed inset-x-0 top-0 z-[91] shadow-xl {variant === 'banner'
+      ? 'search-banner rounded-b-[1.25rem] bg-card md:rounded-none'
+      : 'border-b border-border bg-card/95 backdrop-blur-xl animate-in slide-in-from-top-4 fade-in duration-200'}"
     style="padding-top: env(safe-area-inset-top, 0px)"
     role="dialog"
     aria-label={label}
@@ -115,3 +129,23 @@
   </div>
   </Portal>
 {/if}
+
+<style>
+  /* La descente des bannières : depuis le haut de l'écran, sur toute sa course. */
+  .search-banner {
+    animation: search-banner-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+  }
+  @keyframes search-banner-in {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search-banner {
+      animation: none;
+    }
+  }
+</style>
