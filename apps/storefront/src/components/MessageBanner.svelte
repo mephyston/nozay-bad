@@ -1,11 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ICONES, chargerMessages, fermerMessage, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
+  import { burstConfetti } from '../lib/confetti';
 
   /**
-   * Le bandeau de messages : une bulle de couleur vive qui monte du bas de l'écran, un message
-   * à la fois — une date de rencontre à saisir, une sélection, une commande à régler, les
-   * anniversaires du jour. Les messages viennent de `/api/bandeau` (`lib/banner-messages.ts`).
+   * Le bandeau de messages : une bannière pleine largeur qui monte du bas de l'écran, un
+   * message à la fois — une date de rencontre à saisir, une sélection, une commande à régler,
+   * les anniversaires du jour. Les messages viennent de `/api/bandeau` (`lib/banner-messages.ts`).
+   *
+   * Sa forme est celle des bannières d'alerte des sites d'information sportive : collée au bas
+   * de l'écran, sur toute sa largeur, la barre d'onglets du téléphone flottant par-dessus. Une
+   * icône, un titre en gras, le détail, un bouton, et une croix.
    *
    * - Lus une fois par quart d'heure et par profil (`lib/message-store.svelte.ts`, partagé
    *   avec la cloche de l'en-tête) : changer de page ne relance pas l'API, donc pas D1.
@@ -13,22 +18,38 @@
    *   dit : une autre date, un autre montant le font revenir. La cloche le garde pour la journée.
    * - Suivre son action ne le ferme pas — s'il reste à faire, il reviendra —, mais vide la
    *   mémoire de la session : la page suivante relira l'état à jour.
-   *
-   * Au-dessus de la barre d'onglets au téléphone, en bas au centre à l'ordinateur ; sous le
-   * bandeau de mise à jour, qui passe devant.
+   * - Un anniversaire fait exploser des confettis sur tout l'écran, une fois par jour et par
+   *   appareil ; « Fêter » les relance.
    */
   let { profil }: { profil: number } = $props();
+
+  const FETE = 'nba:confettis';
 
   let visible = $state(false);
 
   const restants = $derived(messagesDuJour.messages.filter((m) => !messagesDuJour.fermes.includes(m.id)));
   const courant = $derived(restants[0] ?? null);
 
+  /** Les confettis d'un anniversaire, une fois par jour sur cet appareil. */
+  function feterSiNouveau() {
+    if (courant?.kind !== 'birthday') return;
+    try {
+      if (localStorage.getItem(FETE) === courant.id) return;
+      localStorage.setItem(FETE, courant.id);
+    } catch {}
+    setTimeout(() => burstConfetti(), 350);
+  }
+
+  function montrer() {
+    visible = true;
+    feterSiNouveau();
+  }
+
   onMount(() => {
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     chargerMessages(profil).then(() => {
-      // Un temps pour que la page se pose : la bulle arrive, elle ne s'impose pas au chargement.
-      minuteur = setTimeout(() => (visible = true), 1200);
+      // Un temps pour que la page se pose : la bannière arrive, elle ne s'impose pas au chargement.
+      minuteur = setTimeout(montrer, 1200);
     });
     return () => clearTimeout(minuteur);
   });
@@ -39,66 +60,87 @@
     visible = false;
     setTimeout(() => {
       fermerMessage(id);
-      if (restants.length > 0) setTimeout(() => (visible = true), 250);
-    }, 300);
+      if (restants.length > 0) setTimeout(montrer, 250);
+    }, 400);
+  }
+
+  function agir(event: MouseEvent) {
+    if (courant?.action?.href === '#confettis') {
+      event.preventDefault();
+      burstConfetti();
+      return;
+    }
+    oublierCache();
   }
 </script>
 
 {#if courant}
-  <div
-    class="banniere fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md md:bottom-6"
-    class:visible
-    role="status"
-    aria-live="polite"
-    aria-hidden={!visible}
-  >
-    <div class="flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground shadow-xl ring-1 ring-black/10">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d={ICONES[courant.kind]} /></svg>
-      <p class="min-w-0 flex-1 text-sm font-medium leading-snug">
-        {courant.text}
-        {#if restants.length > 1}
-          <span class="ml-1 whitespace-nowrap text-xs opacity-80">· {restants.length - 1} autre{restants.length > 2 ? 's' : ''}</span>
+  <div class="banniere fixed inset-x-0 bottom-0 z-40" class:visible role="status" aria-live="polite" aria-hidden={!visible}>
+    <div class="banniere-corps bg-primary text-primary-foreground shadow-[0_-8px_24px_rgba(0,0,0,0.25)]">
+      <div class="relative mx-auto flex max-w-3xl items-center gap-3 px-4 pt-4 sm:gap-4 sm:px-6">
+        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[courant.kind]} /></svg>
+        </span>
+        <div class="min-w-0 flex-1 pr-8">
+          <p class="text-base font-bold leading-tight">{courant.title}</p>
+          <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
+          {#if restants.length > 1}
+            <p class="mt-1 text-xs font-normal opacity-75">{restants.length - 1} autre{restants.length > 2 ? 's' : ''} message{restants.length > 2 ? 's' : ''} dans la cloche</p>
+          {/if}
+        </div>
+        {#if courant.action}
+          <a
+            href={courant.action.href}
+            onclick={agir}
+            class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-5 text-sm font-bold text-primary shadow-sm"
+          >
+            {courant.action.label}
+          </a>
         {/if}
-      </p>
-      {#if courant.action}
-        <a
-          href={courant.action.href}
-          onclick={oublierCache}
-          class="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-primary-foreground px-3.5 text-sm font-semibold text-primary"
+        <button
+          type="button"
+          onclick={fermer}
+          class="absolute right-2 top-1.5 inline-flex size-9 items-center justify-center rounded-full hover:bg-black/10 sm:right-3"
+          aria-label="Fermer ce message"
         >
-          {courant.action.label}
-        </a>
-      {/if}
-      <button
-        type="button"
-        onclick={fermer}
-        class="-mr-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/10"
-        aria-label="Fermer ce message"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-      </button>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
     </div>
   </div>
 {/if}
 
 <style>
   .banniere {
-    transform: translateY(calc(100% + 6rem));
-    opacity: 0;
+    transform: translateY(100%);
     pointer-events: none;
-    transition:
-      transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2),
-      opacity 0.3s ease;
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.05);
   }
   .banniere.visible {
     transform: translateY(0);
-    opacity: 1;
     pointer-events: auto;
+  }
+  /*
+    Les angles du haut arrondis, le bas collé au bord. Au téléphone, la barre d'onglets
+    flotte par-dessus le bas de la bannière : le contenu se tient au-dessus d'elle.
+  */
+  .banniere-corps {
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px) + 1.25rem);
+  }
+  @media (min-width: 768px) {
+    .banniere-corps {
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .banniere {
       transition: opacity 0.2s ease;
       transform: none;
+      opacity: 0;
+    }
+    .banniere.visible {
+      opacity: 1;
     }
   }
 </style>

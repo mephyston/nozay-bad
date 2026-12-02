@@ -26,7 +26,11 @@ export interface BannerMessage {
    */
   id: string;
   kind: BannerKind;
+  /** En gras, court : ce dont il s'agit. */
+  title: string;
+  /** Le détail, sans graisse. */
   text: string;
+  /** Le bouton d'action. `#confettis` relance la fête, sans quitter la page. */
   action?: { label: string; href: string };
 }
 
@@ -73,6 +77,8 @@ const journee = (f: MyFixture) => f.dayLabel ?? `J${f.dayNumber}`;
 const fixtureHref = (f: MyFixture) => `/equipes/${f.teamId}/journee/${f.dayNumber}${f.slot > 1 ? `?r=${f.slot}` : ''}`;
 const fixtureKey = (f: MyFixture) => `${f.teamId}:${f.dayNumber}:${f.slot}`;
 
+const ageLabel = (age: number) => `${age} an${age > 1 ? 's' : ''}`;
+
 function names(list: string[]): string {
   if (list.length <= 2) return list.join(' et ');
   return `${list.slice(0, 2).join(', ')} et ${list.length - 2} autre${list.length > 3 ? 's' : ''}`;
@@ -88,7 +94,8 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
       messages.push({
         id: `date:${fixtureKey(f)}`,
         kind: 'captain',
-        text: `${f.teamName} · ${journee(f)} : la date de la rencontre est à saisir.`,
+        title: 'Date de rencontre à saisir',
+        text: `${f.teamName} · ${journee(f)} : la rencontre n'a pas encore de date dans l'application.`,
         action: { label: 'Saisir', href: fixtureHref(f) }
       });
       continue;
@@ -97,6 +104,7 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
       messages.push({
         id: `lineup:${fixtureKey(f)}:${f.date.slice(0, 10)}`,
         kind: 'captain',
+        title: 'Composition à valider',
         text: `${f.teamName} · ${journee(f)} ${when(f.date, today)} : la composition n'est pas encore validée.`,
         action: { label: 'Composer', href: fixtureHref(f) }
       });
@@ -112,7 +120,8 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
     messages.push({
       id: `selected:${fixtureKey(f)}:${f.slotLabel ?? ''}:${f.date ?? ''}`,
       kind: 'player',
-      text: `Vous êtes aligné${f.slotLabel ? ` en ${f.slotLabel}` : ''} avec ${f.teamName}${f.opponent ? ` contre ${f.opponent}` : ''}, ${moment}.`,
+      title: 'Vous êtes aligné',
+      text: `${f.slotLabel ? `En ${f.slotLabel} a` : 'A'}vec ${f.teamName}${f.opponent ? ` contre ${f.opponent}` : ''}, ${moment}.`,
       action: { label: 'Voir', href: fixtureHref(f) }
     });
   }
@@ -122,7 +131,8 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
     messages.push({
       id: `membership:${input.membershipRemainingCents}`,
       kind: 'payment',
-      text: `Votre cotisation : il reste ${euros(input.membershipRemainingCents)} à régler.`,
+      title: 'Cotisation à régler',
+      text: `Il reste ${euros(input.membershipRemainingCents)} à régler sur votre cotisation.`,
       action: { label: 'Voir', href: '/mon-compte/cotisation' }
     });
   }
@@ -131,6 +141,7 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
     messages.push({
       id: `orders:${input.ordersToPay.map((o) => o.id).sort((a, b) => a - b).join(',')}`,
       kind: 'payment',
+      title: input.ordersToPay.length === 1 ? 'Commande à régler' : 'Commandes à régler',
       text:
         input.ordersToPay.length === 1
           ? `Votre commande de ${euros(total)} est à régler.`
@@ -144,17 +155,23 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
     messages.push({
       id: `birthdays:${today}`,
       kind: 'birthday',
-      text: `Joyeux anniversaire à ${names(input.birthdays.map((b) => `${b.name} (${b.age} an${b.age > 1 ? "s" : ""})`))} !`
+      title: 'Joyeux anniversaire !',
+      text:
+        input.birthdays.length === 1
+          ? `${input.birthdays[0].name} fête ses ${ageLabel(input.birthdays[0].age)} aujourd'hui.`
+          : `${names(input.birthdays.map((b) => `${b.name} (${ageLabel(b.age)})`))} fêtent leur anniversaire aujourd'hui.`,
+      action: { label: 'Fêter', href: '#confettis' }
     });
   }
   if (input.clubFixturesToday > 0) {
     messages.push({
       id: `match-day:${today}`,
       kind: 'club',
+      title: 'Jour de match',
       text:
         input.clubFixturesToday === 1
-          ? "Jour de match : une équipe du club joue aujourd'hui."
-          : `Jour de match : ${input.clubFixturesToday} équipes du club jouent aujourd'hui.`,
+          ? "Une équipe du club joue aujourd'hui : venez l'encourager !"
+          : `${input.clubFixturesToday} équipes du club jouent aujourd'hui : venez les encourager !`,
       action: { label: 'Voir', href: '/agenda?vue=interclubs' }
     });
   }

@@ -2,7 +2,7 @@
 
 ## 1. Description et Objectif Métier
 
-Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont activées les laissent parfois passer. Une date de rencontre à saisir, une sélection, une commande à régler restent alors ignorées. L'espace adhérent les montre donc lui-même, dans une bulle de couleur vive qui monte du bas de l'écran, à la manière des sites d'information sportive.
+Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont activées les laissent parfois passer. Une date de rencontre à saisir, une sélection, une commande à régler restent alors ignorées. L'espace adhérent les montre donc lui-même, dans une bannière de couleur vive qui monte du bas de l'écran, à la manière des bannières d'alerte des sites d'information sportive.
 
 ---
 
@@ -18,7 +18,11 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 
 **Pour qui.** Tout adhérent connecté, notifications activées ou non. Les messages concernent le **profil actif**.
 
-**Un message à la fois.** La bulle montre le plus urgent, et combien d'autres attendent. On la ferme d'une croix ; le suivant prend la place. Un message peut porter une action (« Saisir », « Composer », « Voir ») qui mène à l'écran où le traiter.
+**La bannière.** Pleine largeur, collée au bas de l'écran, angles du haut arrondis ; au téléphone, la barre d'onglets flotte par-dessus et le contenu se tient au-dessus d'elle. Elle monte depuis le bas. Une icône, un **titre en gras**, le détail sans graisse, un bouton d'action, une croix.
+
+**Un message à la fois.** La bannière montre le plus urgent, et combien d'autres attendent dans la cloche. On la ferme d'une croix ; le suivant monte à son tour. L'action (« Saisir », « Composer », « Voir ») mène à l'écran où traiter le message.
+
+**Anniversaire.** Le message d'anniversaire fait exploser des confettis sur tout l'écran, une fois par jour et par appareil ; son bouton « Fêter » les relance. Rien ne s'anime pour qui a demandé à son système de réduire les animations.
 
 **L'ordre.**
 1. **Capitaine et vice-capitaine** : une rencontre sans date saisie dont la semaine commence dans les sept jours (« date à saisir », cf. RF-TEA-014) ; sinon, une rencontre datée dans les deux jours dont la composition n'est pas validée.
@@ -30,7 +34,7 @@ Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondant
 
 **Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action ne ferme pas le message : s'il reste à faire, il reviendra.
 
-**La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris : fermer la bulle ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bulle ; ouvrir la cloche les marque lus.
+**La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris : fermer la bannière ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bannière ; ouvrir la cloche les marque lus.
 
 **Fraîcheur.** Les messages sont relus au plus tous les quarts d'heure par session, et aussitôt après avoir suivi une action.
 
@@ -46,32 +50,38 @@ Fonctionnalité: Le bandeau de messages
   Scénario: Le capitaine doit dater sa rencontre
     Étant donné un capitaine dont la rencontre de la semaine prochaine n'a pas de date
     Quand il ouvre l'espace adhérent
-    Alors la bulle annonce « date de la rencontre à saisir » avec un bouton « Saisir »
+    Alors la bannière titre « Date de rencontre à saisir » avec un bouton « Saisir »
 
   Scénario: L'ordre de l'urgence
     Étant donné un capitaine qui doit dater une rencontre, une cotisation à régler et un anniversaire du jour
     Quand il ouvre l'espace adhérent
-    Alors la bulle montre d'abord la date à saisir, et annonce 2 autres messages
+    Alors la bannière montre d'abord la date à saisir, et annonce 2 autres messages dans la cloche
 
   Scénario: Fermer un message
-    Étant donné la bulle « Votre cotisation : il reste 45,50 € à régler. »
+    Étant donné la bannière « Cotisation à régler » : « Il reste 45,50 € à régler sur votre cotisation. »
     Quand l'adhérent la ferme
     Alors le message suivant paraît
     Et la cotisation ne revient pas sur cet appareil tant que le montant reste le même
 
   Scénario: Relire un message fermé
-    Étant donné l'adhérent qui a fermé la bulle « Joyeux anniversaire à Léa Martin (12 ans) ! »
+    Étant donné l'adhérent qui a fermé la bannière « Joyeux anniversaire ! » : « Léa Martin fête ses 12 ans aujourd'hui. »
     Quand il ouvre la cloche de l'en-tête
     Alors il y retrouve le message, avec un gâteau
     Et le point rouge disparaît
 
+  Scénario: Les confettis d'un anniversaire
+    Étant donné l'anniversaire de Léa Martin aujourd'hui
+    Quand un adhérent voit monter la bannière pour la première fois de la journée
+    Alors des confettis explosent sur tout l'écran
+    Et ils ne repartent pas aux pages suivantes, sauf sur « Fêter »
+
   Scénario: Le joueur aligné
     Étant donné une composition publiée qui aligne l'adhérent en SH2 mercredi
     Quand il ouvre l'espace adhérent
-    Alors la bulle annonce « Vous êtes aligné en SH2 … mercredi 9 décembre à 20 h »
+    Alors la bannière titre « Vous êtes aligné » : « En SH2 avec … mercredi 9 décembre à 20 h »
 
   Scénario: Rien à dire
     Étant donné un adhérent sans rencontre, sans dette et sans anniversaire au club
     Quand il ouvre l'espace adhérent
-    Alors aucune bulle ne paraît
+    Alors aucune bannière ne paraît
 ```

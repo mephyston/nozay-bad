@@ -9,7 +9,7 @@ import type { BannerMessage } from './banner-messages';
  * - `fermes` : fermés dans le bandeau, ils n'y reviennent plus (tant qu'ils disent la même chose).
  * - `lus` : vus dans la cloche ou fermés dans le bandeau ; le point rouge compte les autres.
  *
- * La cloche montre tous les messages du jour, fermés compris : fermer la bulle ne fait pas
+ * La cloche montre tous les messages du jour, fermés compris : fermer la bannière ne fait pas
  * perdre l'information.
  */
 

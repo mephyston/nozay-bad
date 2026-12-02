@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ICONES, chargerMessages, marquerTousLus, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
+  import { burstConfetti } from '../lib/confetti';
 
   /**
    * La cloche de l'en-tête : les messages du jour, à relire.
    *
    * Le bandeau en montre un à la fois et on le ferme ; la cloche les garde tous pour la
-   * journée, fermés compris — on ne perd pas une date à saisir parce qu'on a balayé la bulle
+   * journée, fermés compris — on ne perd pas une date à saisir parce qu'on a fermé la bannière
    * trop vite. Le point rouge dit qu'il en reste qu'on n'a ni ouverts ni fermés.
    */
   let { profil }: { profil: number } = $props();
@@ -31,6 +32,15 @@
       document.removeEventListener('keydown', echap);
     };
   });
+
+  function agir(event: MouseEvent, href: string) {
+    if (href === '#confettis') {
+      event.preventDefault();
+      burstConfetti();
+      return;
+    }
+    oublierCache();
+  }
 
   function basculer() {
     ouvert = !ouvert;
@@ -72,9 +82,10 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[message.kind]} /></svg>
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-sm text-foreground">{message.text}</span>
+                <span class="block text-sm font-semibold text-foreground">{message.title}</span>
+                <span class="block text-sm text-muted-foreground">{message.text}</span>
                 {#if message.action}
-                  <a href={message.action.href} onclick={oublierCache} class="mt-1 inline-flex min-h-[32px] items-center text-sm font-semibold text-primary hover:underline">
+                  <a href={message.action.href} onclick={(event) => agir(event, message.action!.href)} class="mt-1 inline-flex min-h-[32px] items-center text-sm font-semibold text-primary hover:underline">
                     {message.action.label} &rarr;
                   </a>
                 {/if}
