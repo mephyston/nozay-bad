@@ -77,11 +77,11 @@ Fonctionnalité: Valeur d'équipe et hiérarchie
     Alors le diviseur est 6, et non 7
 
   Scénario: Infraction à la hiérarchie
-    Étant donné que NBA91-2 vaut 5,20 sur la journée 3 du départemental mixte
-    Et que NBA91-3 vaut 5,60 sur la même journée
+    Étant donné que NBA-2 vaut 5,20 sur la journée 3 du départemental mixte
+    Et que NBA-3 vaut 5,60 sur la même journée
     Quand le coach consulte le contrôle de cette journée
-    Alors une anomalie signale que NBA91-3 dépasse NBA91-2
-    Et le capitaine de NBA91-3 voit qu'il doit rester au plus à 5,20
+    Alors une anomalie signale que NBA-3 dépasse NBA-2
+    Et le capitaine de NBA-3 voit qu'il doit rester au plus à 5,20
     Mais sa composition reste enregistrable
 
   Scénario: Le classement manquant n'est pas deviné

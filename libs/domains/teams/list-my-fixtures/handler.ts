@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, CHAMPIONSHIP_SHORT_LABELS, getDivision, teamName } from '../shared/championship';
+import { CHAMPIONSHIP_RULES, CHAMPIONSHIP_SHORT_LABELS, getDivision } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { normalizeLicence } from '../shared/ranking';
 import { lineLabel } from '../shared/team-value';
 import { publishedChampionships } from '../shared/rosters-publication';
@@ -48,7 +49,7 @@ export async function listMyFixtures(
   ]);
   const teams = memberOf.filter((team) => published.has(team.championship));
   if (teams.length === 0) return { fixtures: [] };
-  const { teamPrefix } = await getClubSettings(db);
+  const naming = await getClubSettings(db);
 
   const today = now.toISOString().slice(0, 10);
   const championships = [...new Set(teams.map((team) => team.championship))];
@@ -104,7 +105,7 @@ export async function listMyFixtures(
 
     withLineups.push({
       teamId: team.id,
-      teamName: teamName(teamPrefix, team.number),
+      teamName: teamName(naming, team),
       championshipLabel: rules.label,
       championshipShortLabel: CHAMPIONSHIP_SHORT_LABELS[team.championship],
       divisionLabel: division?.label ?? team.division,

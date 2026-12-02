@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, CHAMPIONSHIP_SHORT_LABELS, getDivision, teamName } from '../shared/championship';
+import { CHAMPIONSHIP_RULES, CHAMPIONSHIP_SHORT_LABELS, getDivision } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { publishedChampionships } from '../shared/rosters-publication';
 import { ListClubFixturesRepository } from './repository';
 import type { ClubFixture, ListClubFixturesInput, ListClubFixturesOutput } from './dto';
@@ -24,7 +25,7 @@ export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput,
   const [allTeams, published] = await Promise.all([repo.teams(db, input.seasonCode), publishedChampionships(db, input.seasonCode)]);
   const teams = allTeams.filter((team) => published.has(team.championship)).sort((a, b) => a.number - b.number);
   if (teams.length === 0) return { fixtures: [], teams: [] };
-  const { teamPrefix } = await getClubSettings(db);
+  const naming = await getClubSettings(db);
 
   const championships = [...new Set(teams.map((team) => team.championship))];
   const days = await repo.days(db, input.seasonCode, championships, from, input.to);
@@ -53,7 +54,7 @@ export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput,
         return [{
           teamId: team.id,
           teamNumber: team.number,
-          teamName: teamName(teamPrefix, team.number),
+          teamName: teamName(naming, team),
           championshipLabel: CHAMPIONSHIP_RULES[team.championship].label,
           championshipShortLabel: CHAMPIONSHIP_SHORT_LABELS[team.championship],
           divisionLabel: division?.label ?? team.division,
@@ -79,7 +80,7 @@ export async function listClubFixtures(db: DbOrTx, input: ListClubFixturesInput,
     teams: teams.map((team) => ({
       id: team.id,
       number: team.number,
-      name: teamName(teamPrefix, team.number),
+      name: teamName(naming, team),
       championshipLabel: CHAMPIONSHIP_RULES[team.championship].label
     }))
   };

@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, getDivision, teamName } from '../shared/championship';
+import { CHAMPIONSHIP_RULES, getDivision } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { loadPlayerDirectory } from '../shared/members-lookup';
 import { normalizeLicence } from '../shared/ranking';
 import { UnknownChampionshipError } from '../shared/errors';
@@ -21,7 +22,7 @@ export async function getRosterBalance(db: DbOrTx, input: GetRosterBalanceInput)
   const rules = CHAMPIONSHIP_RULES[input.championship];
   if (!rules) throw new UnknownChampionshipError();
 
-  const [teams, directory, { teamPrefix }] = await Promise.all([
+  const [teams, directory, naming] = await Promise.all([
     repo.teams(db, input.seasonCode, input.championship),
     loadPlayerDirectory(db, input.seasonCode),
     getClubSettings(db)
@@ -74,7 +75,7 @@ export async function getRosterBalance(db: DbOrTx, input: GetRosterBalanceInput)
     teams: teams.map((t) => ({
       id: t.id,
       number: t.number,
-      name: teamName(teamPrefix, t.number),
+      name: teamName(naming, t),
       division: t.division,
       divisionLabel: getDivision(input.championship, t.division)?.label ?? t.division
     })),

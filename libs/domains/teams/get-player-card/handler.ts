@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_LABELS, getDivision, teamName } from '../shared/championship';
+import { CHAMPIONSHIP_LABELS, getDivision } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { publishedChampionships, type Audience } from '../shared/rosters-publication';
 import { GetPlayerCardRepository } from './repository';
 import type { GetPlayerCardInput, GetPlayerCardOutput, PlayerTeam } from './dto';
@@ -26,7 +27,7 @@ export async function getPlayerCard(
   input: GetPlayerCardInput,
   audience: Audience = 'staff'
 ): Promise<GetPlayerCardOutput> {
-  const [teamRows, referenceEloDate, { teamPrefix }, published] = await Promise.all([
+  const [teamRows, referenceEloDate, naming, published] = await Promise.all([
     repo.teamsFor(db, input.licence, input.seasonCode),
     repo.latestEloDate(db),
     getClubSettings(db),
@@ -36,7 +37,7 @@ export async function getPlayerCard(
   const visible = audience === 'staff' ? teamRows : teamRows.filter((team) => published.has(team.championship));
   const teams: PlayerTeam[] = visible.map((team) => ({
     teamId: team.id,
-    name: teamName(teamPrefix, team.number),
+    name: teamName(naming, team),
     championshipLabel: CHAMPIONSHIP_LABELS[team.championship],
     // Le code de division est stocké tel quel (« D1 », « PN ») ; son libellé vient du
     // référentiel, et l'on retombe sur le code si la division n'y figure plus.

@@ -17,11 +17,16 @@ changent avec lui.
 Le **numéro d'équipe** n'est pas une étiquette. C'est lui qui porte la **hiérarchie du
 club** : le règlement exige que la valeur de l'équipe *n* reste inférieure ou égale à celle
 de l'équipe *n−1*, et sanctionne **les deux équipes** par rencontre perdue si ce n'est pas
-le cas. Le nom en découle — `NBA91-3` — et ne se saisit pas, pour qu'il ne puisse jamais
+le cas. Le nom en découle — `NBA-3` — et ne se saisit pas, pour qu'il ne puisse jamais
 contredire le numéro.
 
+Le numéro du département n'apparaît qu'en **régional** : `NBA91-1` en régional, `NBA-1` en
+départemental (mixte, masculin, vétérans), puisque ces championnats se jouent entre clubs du
+même département. La 1 du régional et la 1 des vétérans ne se confondent donc plus, ni à
+l'écran ni dans les notifications.
+
 Deux équipes ne peuvent pas porter le même numéro dans un championnat. Elles le peuvent en
-revanche dans deux championnats différents : `NBA91-1` en mixte et `NBA91-1` en masculin
+revanche dans deux championnats différents : `NBA-1` en mixte et `NBA-1` en masculin
 sont deux équipes distinctes.
 
 > Une équipe vit **une saison**. D'une saison à l'autre, elle peut changer de division,

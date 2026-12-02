@@ -102,9 +102,9 @@ describe('constat automatique de dépassement de valeur', () => {
     expect(overflow).toHaveLength(2);
     const own = overflow.find((m) => m.source === `teams:value-overflow:${two.id}:J1:1`)!;
     const upper = overflow.find((m) => m.source === `teams:value-overflow:${two.id}:J1:1:upper`)!;
-    expect(own.title).toContain('NBA91-2');
-    expect(own.body).toContain('NBA91-1');
-    expect(upper.title).toContain('NBA91-1');
+    expect(own.title).toContain('NBA-2');
+    expect(own.body).toContain('NBA-1');
+    expect(upper.title).toContain('NBA-1');
     expect(upper.url).toContain(`/equipes/${one.id}/journee/1`);
   });
 

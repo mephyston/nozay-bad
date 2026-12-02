@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, getDivision, teamName } from '../shared/championship';
+import { CHAMPIONSHIP_RULES, getDivision } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { loadPlayerDirectory, identityOf } from '../shared/members-lookup';
 import { checkEligibility, describeEligibility } from '../shared/eligibility';
 import { licencesHorsCategorie } from '../shared/roster-category';
@@ -55,7 +56,7 @@ export async function getTeam(
   const team = await repo.findTeam(db, id);
   if (!team) throw new TeamNotFoundError();
   const members = viewer.audience === 'members';
-  const { teamPrefix } = await getClubSettings(db);
+  const naming = await getClubSettings(db);
 
   const rules = CHAMPIONSHIP_RULES[team.championship];
   const division = getDivision(team.championship, team.division);
@@ -216,7 +217,7 @@ export async function getTeam(
     division: team.division,
     divisionLabel: division.label,
     number: team.number,
-    name: teamName(teamPrefix, team.number),
+    name: teamName(naming, team),
     poolLabel: team.poolLabel,
     active: team.active,
     matchCount: division.format.length,

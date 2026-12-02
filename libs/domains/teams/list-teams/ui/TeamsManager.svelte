@@ -32,6 +32,7 @@
   import type { GetTeamOutput } from '../../get-team/dto';
   import type { ChampionshipDayItem } from '../../list-championship-days/dto';
   import type { Championship } from '../../shared/championship';
+  import type { TeamNaming } from '../../shared/team-name';
 
   let {
     teams,
@@ -39,7 +40,7 @@
     days,
     daysChampionship,
     seasonCode,
-    teamPrefix,
+    teamNaming,
     canWrite = false,
     canDelete = false,
     endpoint = '/admin/api/teams/teams'
@@ -49,8 +50,8 @@
     days: ChampionshipDayItem[];
     daysChampionship: Championship;
     seasonCode: string;
-    /** Préfixe des équipes du club, transmis au formulaire. */
-    teamPrefix: string;
+    /** Préfixe des équipes et département du club, transmis au formulaire. */
+    teamNaming: TeamNaming;
     canWrite?: boolean;
     canDelete?: boolean;
     /**
@@ -275,7 +276,7 @@
   {/snippet}
 </DataTable>
 
-<TeamFormSheet bind:open={formOpen} team={editing} {seasonCode} {teamPrefix} onSaved={() => reload()} />
+<TeamFormSheet bind:open={formOpen} team={editing} {seasonCode} {teamNaming} onSaved={() => reload()} />
 <TeamRosterSheet bind:open={rosterOpen} {detail} {members} canWrite={canWrite} onSaved={() => reload()} />
 <TeamFixturesSheet bind:open={fixturesOpen} {detail} canWrite={canWrite} onSaved={() => reload()} />
 <ChampionshipDaysSheet

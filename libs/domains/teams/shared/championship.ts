@@ -65,6 +65,11 @@ export interface DivisionRules {
 export interface ChampionshipRules {
   code: Championship;
   label: string;
+  /**
+   * Échelon du championnat. Un départemental se joue entre clubs du même département :
+   * le numéro du département n'y figure pas dans le nom des équipes (voir `teamName`).
+   */
+  level: 'regional' | 'departmental';
   /** Barème de conversion classement → points. */
   scale: 'cd91' | 'ffbad';
   /** Formule de valeur d'équipe. `none` : le règlement n'en définit aucune. */
@@ -136,6 +141,7 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
   icr_seniors: {
     code: 'icr_seniors',
     label: CHAMPIONSHIP_LABELS.icr_seniors,
+    level: 'regional',
     scale: 'ffbad',
     valueFormula: 'best3m3f',
     hierarchy: 'sameChampionship',
@@ -165,6 +171,7 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
   icd_mixte: {
     code: 'icd_mixte',
     label: CHAMPIONSHIP_LABELS.icd_mixte,
+    level: 'departmental',
     scale: 'cd91',
     valueFormula: 'perLine',
     hierarchy: 'sameChampionship',
@@ -190,6 +197,7 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
   icd_masculin: {
     code: 'icd_masculin',
     label: CHAMPIONSHIP_LABELS.icd_masculin,
+    level: 'departmental',
     scale: 'cd91',
     valueFormula: 'perLine',
     // Art. 6.3.2 : la valeur ne se compare pas entre la D4 « Promotion » et les autres
@@ -214,6 +222,7 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
   icd_veterans: {
     code: 'icd_veterans',
     label: CHAMPIONSHIP_LABELS.icd_veterans,
+    level: 'departmental',
     scale: 'cd91',
     // Le règlement vétérans ne définit aucune valeur d'équipe : il n'évalue que les
     // doubles, pour l'ordre des paires. Aucune hiérarchie entre équipes n'en découle.
@@ -247,16 +256,6 @@ export function getChampionship(code: Championship): ChampionshipRules {
 
 export function getDivision(code: Championship, division: string): DivisionRules | undefined {
   return CHAMPIONSHIP_RULES[code].divisions.find((d) => d.code === division);
-}
-
-/**
- * Nom d'affichage d'une équipe : « NBA91-3 ». Le numéro porte la hiérarchie.
- *
- * Le préfixe est celui du club (`club_settings.team_prefix`), lu par les handlers ;
- * le nom d'une équipe est dérivé, jamais saisi.
- */
-export function teamName(prefix: string, number: number): string {
-  return `${prefix}-${number}`;
 }
 
 /** Jour ISO d'une date (1 = lundi … 7 = dimanche), sans passer par le fuseau local. */

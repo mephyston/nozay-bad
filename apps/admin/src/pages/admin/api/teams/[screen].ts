@@ -66,7 +66,10 @@ export const ECRANS: Record<string, Ecran> = {
         seasons,
         seasonCode,
         daysChampionship,
-        teamPrefix: locals.club?.settings.teamPrefix ?? '',
+        teamNaming: {
+          teamPrefix: locals.club?.settings.teamPrefix ?? '',
+          department: locals.club?.settings.department ?? ''
+        },
         canWrite: can(locals, 'teams:teams:write'),
         canDelete: can(locals, 'teams:teams:delete')
       };

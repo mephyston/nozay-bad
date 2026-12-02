@@ -1,6 +1,6 @@
 export interface PlayerTeam {
   teamId: number;
-  /** « NBA91-2 », tel que `teamName()` le compose. */
+  /** « NBA-2 » ou « NBA91-2 », tel que `teamName()` le compose. */
   name: string;
   championshipLabel: string;
   divisionLabel: string;

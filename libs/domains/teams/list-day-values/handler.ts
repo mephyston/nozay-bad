@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, teamName, type Championship } from '../shared/championship';
+import { CHAMPIONSHIP_RULES, type Championship } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { loadPlayerDirectory } from '../shared/members-lookup';
 import { loadLineup } from '../get-lineup/handler';
 import { createQueryCache, memo } from '../shared/query-cache';
@@ -35,7 +36,7 @@ export async function listDayValues(
   if (!day) throw new ChampionshipDayNotFoundError();
 
   const teams = await repo.teamsOf(db, input.seasonCode, input.championship);
-  const { teamPrefix } = await getClubSettings(db);
+  const naming = await getClubSettings(db);
 
   /*
    * Un cache par requête, partagé par les six chargements d'équipe.
@@ -80,7 +81,7 @@ export async function listDayValues(
 
       return {
         teamId: team.id,
-        name: teamName(teamPrefix, team.number),
+        name: teamName(naming, team),
         number: team.number,
         divisionLabel: lineup.divisionLabel,
         value: lineup.value,
@@ -120,7 +121,7 @@ export async function listDayValues(
   /*
    * Regroupé par **identifiant** d'équipe, jamais par nom.
    *
-   * `NBA91-1` en mixte et `NBA91-1` en masculin sont deux équipes distinctes qui portent
+   * `NBA-1` en mixte et `NBA-1` en masculin sont deux équipes distinctes qui portent
    * légitimement le même nom — le numéro se compte par championnat. Les regrouper par nom
    * fondait les deux en une, et faisait disparaître le doublon que l'on cherche.
    * Le libellé affiché porte donc le championnat.
@@ -130,7 +131,7 @@ export async function listDayValues(
     const teamsById = byLicence.get(a.licence) ?? new Map<number, string>();
     teamsById.set(
       a.team.id,
-      `${teamName(teamPrefix, a.team.number)} (${CHAMPIONSHIP_RULES[a.team.championship].label})`
+      `${teamName(naming, a.team)} (${CHAMPIONSHIP_RULES[a.team.championship].label})`
     );
     byLicence.set(a.licence, teamsById);
   }

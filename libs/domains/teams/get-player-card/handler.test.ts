@@ -39,7 +39,7 @@ describe('getPlayerCard', () => {
 
     const card = await getPlayerCard(db, { licence: LICENCE, seasonCode: SEASON });
 
-    expect(card.teams.map((t) => t.name)).toEqual(['NBA91-1', 'NBA91-2']);
+    expect(card.teams.map((t) => t.name)).toEqual(['NBA-1', 'NBA91-2']);
     expect(card.teams[1].championshipLabel).toBeTruthy();
     expect(card.teams[1].divisionLabel).toBeTruthy();
   });

@@ -99,7 +99,7 @@ describe('contrôle des valeurs par journée', () => {
 
     const board = await listDayValues(db, { seasonCode: SEASON, championship: 'icd_mixte', dayNumber: 1 });
 
-    expect(board.teams.map((t) => t.name)).toEqual(['NBA91-1', 'NBA91-2']);
+    expect(board.teams.map((t) => t.name)).toEqual(['NBA-1', 'NBA-2']);
     expect(board.hasTeamValue).toBe(true);
   });
 

@@ -1,6 +1,7 @@
 import { type DbOrTx } from '@nba/db';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIPS, CHAMPIONSHIP_RULES, getDivision, teamName } from '../shared/championship';
+import { CHAMPIONSHIPS, CHAMPIONSHIP_RULES, getDivision } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { loadPlayerDirectory, identityOf } from '../shared/members-lookup';
 import { normalizeLicence } from '../shared/ranking';
 import { publishedChampionships, type Audience } from '../shared/rosters-publication';
@@ -31,7 +32,7 @@ export async function listTeams(
   audience: Audience = 'staff'
 ): Promise<ListTeamsOutput> {
   const teams = await repo.listBySeason(db, seasonCode);
-  const { teamPrefix } = await getClubSettings(db);
+  const naming = await getClubSettings(db);
   const teamIds = teams.map((team) => team.id);
   const viewer = viewerLicence ? normalizeLicence(viewerLicence) : '';
 
@@ -78,7 +79,7 @@ export async function listTeams(
         // l'écran : on retombe sur le code brut, qui reste lisible.
         divisionLabel: division?.label ?? team.division,
         number: team.number,
-        name: teamName(teamPrefix, team.number),
+        name: teamName(naming, team),
         poolLabel: team.poolLabel,
         active: team.active,
         captain: identityOf(directory, assigned.captain),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CHAMPIONSHIP_RULES, checkMatchDay, isoWeekday, getDivision, teamName } from './championship';
+import { CHAMPIONSHIP_RULES, checkMatchDay, isoWeekday, getDivision } from './championship';
 
 describe('jours de rencontre', () => {
   it('numérote les jours en ISO, dimanche compris', () => {
@@ -66,12 +66,5 @@ describe('formats de rencontre', () => {
     expect(format.map((s) => `${s.discipline}${s.position}`)).toEqual([
       'SH1', 'SH2', 'SH3', 'SD1', 'DH1', 'DD1', 'MX1'
     ]);
-  });
-});
-
-describe('nom des équipes', () => {
-  it('dérive du numéro, jamais saisi', () => {
-    expect(teamName('CLUB', 1)).toBe('CLUB-1');
-    expect(teamName('XYZ12', 3)).toBe('XYZ12-3');
   });
 });

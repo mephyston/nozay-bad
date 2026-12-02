@@ -14,6 +14,6 @@ export interface SaveTeamInput {
 
 export interface SaveTeamOutput {
   id: number;
-  /** Dérivé du numéro : `NBA91-3`. Jamais stocké, jamais saisi. */
+  /** Dérivé du numéro : `NBA91-3` en régional, `NBA-3` en départemental. Jamais stocké, jamais saisi. */
   name: string;
 }

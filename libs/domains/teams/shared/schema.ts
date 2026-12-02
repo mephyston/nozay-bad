@@ -122,7 +122,7 @@ export const championshipSettingsTable = sqliteTable(
  * Une équipe du club, dans un championnat et une division.
  *
  * `number` **est** la hiérarchie : c'est lui que lit la règle « l'équipe n doit avoir une
- * valeur inférieure ou égale à l'équipe n−1 ». Le nom affiché en est dérivé (`NBA91-3`) et
+ * valeur inférieure ou égale à l'équipe n−1 ». Le nom affiché en est dérivé (`NBA-3`, `NBA91-3` en régional) et
  * n'est pas stocké : un champ libre finirait par diverger du numéro qui fait foi.
  */
 export const clubTeamsTable = sqliteTable(

@@ -53,7 +53,7 @@ describe('équipes du club', () => {
   it('nomme l’équipe d’après son numéro, sans le demander', async () => {
     const team = await saveTeam(db, { ...base, number: 3 }, NOW);
 
-    expect(team.name).toBe('NBA91-3');
+    expect(team.name).toBe('NBA-3');
   });
 
   it('refuse une division qui n’existe pas dans ce championnat', async () => {
@@ -72,7 +72,7 @@ describe('équipes du club', () => {
   });
 
   it('autorise le même numéro dans deux championnats différents', async () => {
-    // NBA91-1 en mixte et NBA91-1 en masculin sont deux équipes distinctes.
+    // NBA-1 en mixte et NBA-1 en masculin sont deux équipes distinctes.
     await saveTeam(db, { ...base, number: 1 }, NOW);
     const masculine = await saveTeam(
       db,
@@ -80,7 +80,7 @@ describe('équipes du club', () => {
       NOW
     );
 
-    expect(masculine.name).toBe('NBA91-1');
+    expect(masculine.name).toBe('NBA-1');
   });
 
   it('modifie une équipe sans se heurter à son propre numéro', async () => {

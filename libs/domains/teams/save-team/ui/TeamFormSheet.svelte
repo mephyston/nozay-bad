@@ -4,9 +4,9 @@
   import {
     CHAMPIONSHIPS,
     CHAMPIONSHIP_RULES,
-    teamName,
     type Championship
   } from '../../shared/championship';
+  import { teamName, type TeamNaming } from '../../shared/team-name';
   import { describeEligibility } from '../../shared/eligibility';
   import type { TeamListItem } from '../../list-teams/dto';
 
@@ -14,7 +14,7 @@
     open = $bindable(false),
     team = null,
     seasonCode,
-    teamPrefix,
+    teamNaming,
     onSaved,
     endpoint = '/admin/api/teams/teams'
   }: {
@@ -30,8 +30,8 @@
      * et hors de la contrainte d'unicité qui porte la hiérarchie des numéros.
      */
     seasonCode: string;
-    /** Préfixe des équipes du club (`club_settings.team_prefix`), pour annoncer le nom dérivé. */
-    teamPrefix: string;
+    /** Préfixe des équipes et département du club, pour annoncer le nom dérivé. */
+    teamNaming: TeamNaming;
     onSaved: () => void;
     /**
      * Destination des écritures : le relais du domaine, et non la page hôte.
@@ -174,7 +174,7 @@
     <p class="text-xs text-muted-foreground mt-1">
       1 = équipe 1. Ce numéro définit la hiérarchie : la valeur de l'équipe n doit rester
       inférieure ou égale à celle de l'équipe n−1. L'équipe s'appellera
-      <strong>{teamName(teamPrefix, Number.isInteger(number) && number > 0 ? number : 1)}</strong>.
+      <strong>{teamName(teamNaming, { championship, number: Number.isInteger(number) && number > 0 ? number : 1 })}</strong>.
     </p>
   </FormField>
 

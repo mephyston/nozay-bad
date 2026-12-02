@@ -2,7 +2,8 @@ import { type Db } from '@nba/db';
 import { getContactEmailsForMembers, getMembersBySeason } from '@nba/members-api';
 import { enqueueNotification } from '@nba/notifications-api';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, teamName } from '../shared/championship';
+import { CHAMPIONSHIP_RULES } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { normalizeLicence } from '../shared/ranking';
 import { shiftIsoDate } from '../shared/ranking-resolution';
 import { publishedChampionships } from '../shared/rosters-publication';
@@ -84,7 +85,7 @@ export async function remindMissingLineups(
   // adhérents : personne n'y compose, personne n'est relancé.
   const published = await publishedChampionships(db, input.seasonCode);
   const teams = (await findActiveTeams(db, input.seasonCode)).filter((team) => published.has(team.championship));
-  const { teamPrefix } = await getClubSettings(db);
+  const naming = await getClubSettings(db);
   const byChampionship = new Map<string, ReminderTeam[]>();
   for (const team of teams) {
     const list = byChampionship.get(team.championship) ?? [];
@@ -166,13 +167,13 @@ export async function remindMissingLineups(
         .map((licence) => memberByLicence.get(normalizeLicence(licence)))
         .filter((member) => member !== undefined);
       if (staff.length === 0) {
-        console.log(`[push] rappel compo : ${teamName(teamPrefix, team.number)} sans staff joignable, ignorée`);
+        console.log(`[push] rappel compo : ${teamName(naming, team)} sans staff joignable, ignorée`);
         continue;
       }
       const emails = await getContactEmailsForMembers(db, staff.map((m) => m!.id));
       if (emails.length === 0) continue;
 
-      const name = teamName(teamPrefix, team.number);
+      const name = teamName(naming, team);
       const dayLabel = day.label ?? `J${day.number}`;
       const when =
         deadline.kind === 'match'

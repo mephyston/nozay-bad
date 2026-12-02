@@ -2,7 +2,8 @@ import { type Db } from '@nba/db';
 import { getMembersBySeason } from '@nba/members-api';
 import { enqueueNotification } from '@nba/notifications-api';
 import { getClubSettings } from '@nba/club/settings';
-import { CHAMPIONSHIP_RULES, teamName, type Championship } from '../shared/championship';
+import { CHAMPIONSHIP_RULES, type Championship } from '../shared/championship';
+import { teamName } from '../shared/team-name';
 import { normalizeLicence } from '../shared/ranking';
 import { shiftIsoDate } from '../shared/ranking-resolution';
 import { publishedChampionships } from '../shared/rosters-publication';
@@ -72,7 +73,7 @@ export async function remindShuttles(db: Db, input: RemindShuttlesInput, now: Da
   );
   if (due.length === 0) return { reminded };
 
-  const [{ teamPrefix }, staffByTeam, members] = await Promise.all([
+  const [naming, staffByTeam, members] = await Promise.all([
     getClubSettings(db),
     repo.staff(db, due.map(({ team }) => team.id)),
     getMembersBySeason(db, input.seasonCode)
@@ -80,7 +81,7 @@ export async function remindShuttles(db: Db, input: RemindShuttlesInput, now: Da
   const byLicence = new Map(members.map((m) => [normalizeLicence(m.licence), m]));
 
   for (const { team, day, matchDay } of due) {
-    const name = teamName(teamPrefix, team.number);
+    const name = teamName(naming, team);
     const { emails } = staffContacts(byLicence, staffByTeam.get(team.id) ?? []);
     if (emails.length === 0) {
       console.log(`[push] volants : ${name} sans capitaine joignable, ignorée`);

@@ -104,8 +104,8 @@ describe('prévenir le capitaine', () => {
     const result = await notifyCaptain(db, { teamId: two.id, dayNumber: 1 }, NOW);
 
     expect(result.skipped).toBe(false);
-    expect(result.title).toContain('NBA91-2');
-    expect(result.body).toContain('NBA91-1');
+    expect(result.title).toContain('NBA-2');
+    expect(result.body).toContain('NBA-1');
 
     const [message] = await db.select().from(pushMessagesTable).all();
     expect(message.category).toBe('interclubs');
@@ -128,14 +128,14 @@ describe('prévenir le capitaine', () => {
 
     const result = await notifyCaptain(db, { teamId: two.id, dayNumber: 1 }, NOW);
 
-    expect(result.counterpartTeamName).toBe('NBA91-1');
+    expect(result.counterpartTeamName).toBe('NBA-1');
     expect(result.counterpartRecipients).toBe(1);
 
     const messages = await db.select().from(pushMessagesTable).all();
-    const toUpper = messages.find((m) => m.title.includes('NBA91-1'))!;
+    const toUpper = messages.find((m) => m.title.includes('NBA-1'))!;
     // Chaque message nomme l'autre équipe : la correction peut venir des deux côtés.
-    expect(toUpper.body).toContain('NBA91-2');
-    expect(result.body).toContain('NBA91-1');
+    expect(toUpper.body).toContain('NBA-2');
+    expect(result.body).toContain('NBA-1');
     expect(toUpper.url).toContain(`/equipes/${one.id}/journee/1`);
   });
 

@@ -74,7 +74,7 @@ Fonctionnalité: La semaine relie les championnats
   Scénario: Deux journées de numéros différents tombent la même semaine
     Étant donné que la J3 du départemental mixte est la semaine du lundi 12/10/2026
     Et que la J5 du départemental masculin est la même semaine
-    Quand Camille est alignée en mixte NBA91-2 et en masculin NBA91-1
+    Quand Camille est alignée en mixte NBA-2 et en masculin NBA-1
     Alors une infraction est signalée
     Bien que les numéros de journée soient différents
 

@@ -137,12 +137,12 @@ export {
   CHAMPIONSHIP_RULES,
   getChampionship,
   getDivision,
-  teamName,
   type Championship,
   type ChampionshipRules,
   type DivisionRules,
   type MatchSlot
 } from './shared/championship';
+export { teamName, type TeamNaming } from './shared/team-name';
 
 export {
   RANKINGS,

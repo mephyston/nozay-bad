@@ -27,7 +27,7 @@ Une ligne par match du format de sa division, avec pour chacune le classement lu
 points correspondants, puis le total et la **valeur d'équipe**. Le tout se recalcule à
 chaque changement.
 
-Sous le total figure la phrase qui décide de tout : *« NBA91-2 est à 5,20 sur cette journée :
+Sous le total figure la phrase qui décide de tout : *« NBA-2 est à 5,20 sur cette journée :
 votre équipe doit rester inférieure ou égale. »* Le capitaine voit sa contrainte **avant**
 d'enregistrer. Si l'équipe du dessus n'a pas encore composé, l'écran le dit plutôt que
 d'afficher une contrainte fausse.
