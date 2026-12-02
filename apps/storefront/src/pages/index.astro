@@ -8,7 +8,8 @@ import AgendaCard from '../components/AgendaCard.astro';
 import IndivCard from '../components/IndivCard.astro';
 import NextFixtureCard from '../components/NextFixtureCard.astro';
 import BirthdayCard from '../components/BirthdayCard.astro';
-import ClubFixturesStrip from '../components/ClubFixturesStrip.astro';
+import MatchDayCard from '../components/MatchDayCard.astro';
+import { localClock } from '@nba/club-ui';
 import { env } from 'cloudflare:workers';
 import { getActiveMemberStatus } from '../lib/member-status';
 import { fetchPosts, fetchAnnouncements, ANNOUNCEMENT_LOOKUP_LIMIT, postAnchor } from '../lib/posts';
@@ -145,7 +146,12 @@ const nextSession = sessionComesFirst ? firstSession : null;
 
       {datedClubFixtures.length > 0 && (
         <div class="mb-6">
-          <ClubFixturesStrip fixtures={datedClubFixtures} weekend={fixturesWindow.weekend} today={fixturesWindow.from} />
+          <MatchDayCard
+            fixtures={datedClubFixtures}
+            weekend={fixturesWindow.weekend}
+            now={localClock(new Date(), Astro.locals.club?.settings.timezone).dateTime}
+            myTeamIds={fixtures.map((f) => f.teamId)}
+          />
         </div>
       )}
 

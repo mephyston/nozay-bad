@@ -24,7 +24,7 @@ Les adhérents ne voyaient que les rencontres de leurs propres équipes. Certain
 
 **La date.** Mêmes règles que pour les rencontres de l'adhérent : la date du capitaine fait foi, puis le jour commun fixé par le comité ; à défaut, seule la semaine est connue et la rencontre s'affiche « semaine du … ».
 
-**Accueil.** Le vendredi, le samedi et le dimanche, une bande qui défile à l'horizontale montre les rencontres **datées** du week-end, du jour jusqu'au dimanche ; les autres jours, celles du jour. Elle disparaît quand il n'y en a pas. Chaque vignette mène à la journée de l'équipe.
+**Accueil.** Un encart « Jour de match » (« Week-end de match » du vendredi au dimanche) montre les rencontres **datées** du jour, ou du week-end du jour jusqu'au dimanche, rangées par jour. C'est un tableau d'affichage : une ligne par rencontre, l'heure en gros, l'équipe et son adversaire, la ville, un trait à la couleur de l'équipe ; « Ton équipe » sur la ligne de l'adhérent. Une rencontre se grise deux heures après son coup d'envoi (« Terminée ») sans disparaître. Pas de compte à rebours. L'encart disparaît quand il n'y a pas de rencontre. Chaque ligne mène à la journée de l'équipe.
 
 **Calendrier.** La vue « Interclubs » montre par défaut **une grille du mois**, du lundi au dimanche ; flèches pour changer de mois, bascule « Liste » pour revenir à la liste des rencontres à venir. Le mois et l'affichage sont dans l'adresse. Sur la grille, chaque rencontre remplit sa case de la couleur de son équipe :
 - **datée par le capitaine** : case pleine, heure et équipe ;
@@ -53,12 +53,12 @@ Fonctionnalité: Les rencontres de toutes les équipes du club
   Scénario: Le week-end s'annonce dès le vendredi
     Étant donné une rencontre de l'équipe 2 le samedi à 20 h
     Quand un adhérent ouvre l'accueil le vendredi
-    Alors la bande « Ce week-end, nos équipes jouent » montre l'équipe 2, samedi à 20 h
+    Alors l'encart « Week-end de match » montre l'équipe 2 sous « Samedi », à 20h00
 
   Scénario: Une rencontre sans date ne s'annonce pas sur l'accueil
     Étant donné une rencontre dont seule la semaine est connue
     Quand un adhérent ouvre l'accueil pendant cette semaine
-    Alors elle n'apparaît pas dans la bande
+    Alors elle n'apparaît pas dans l'encart « Jour de match »
     Mais elle figure dans la vue « Interclubs », « semaine du … »
 
   Scénario: La grille du mois

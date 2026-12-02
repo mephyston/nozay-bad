@@ -1,0 +1,104 @@
+---
+import { teamColor, venueShort, type ClubFixture } from '../lib/club-fixtures';
+
+interface Props {
+  /** Les rencontres datées du jour, ou du week-end. */
+  fixtures: ClubFixture[];
+  weekend: boolean;
+  /** Date et heure locales du club, « 2026-12-12T18:40 » : ce qui est passé se grise. */
+  now: string;
+  /** Les équipes de l'adhérent : leur ligne porte « Ton équipe ». */
+  myTeamIds: number[];
+}
+
+const { fixtures, weekend, now, myTeamIds } = Astro.props;
+const mine = new Set(myTeamIds);
+const today = now.slice(0, 10);
+
+const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const dayTitle = (iso: string) => {
+  const label = `${DAYS[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${Number(iso.slice(8, 10))}`;
+  return iso === today ? `Aujourd'hui · ${label}` : label;
+};
+const hour = (f: ClubFixture) => {
+  const t = /T(\d{2}):(\d{2})/.exec(f.date ?? '');
+  return t ? `${t[1]}h${t[2]}` : '—';
+};
+/** Une rencontre est passée deux heures après son coup d'envoi : elle dure rarement plus. */
+const isPast = (f: ClubFixture) => {
+  if (!f.date) return false;
+  if (f.date.slice(0, 10) !== today) return f.date.slice(0, 10) < today;
+  const t = /T(\d{2}):(\d{2})/.exec(f.date);
+  if (!t) return false;
+  const end = `${String(Math.min(23, Number(t[1]) + 2)).padStart(2, '0')}:${t[2]}`;
+  return now.slice(11, 16) >= end;
+};
+
+const days = [...new Set(fixtures.map((f) => f.date!.slice(0, 10)))].sort().map((day) => ({
+  day,
+  fixtures: fixtures.filter((f) => f.date!.startsWith(day)).sort((a, b) => a.date!.localeCompare(b.date!) || a.colorIndex - b.colorIndex)
+}));
+const href = (f: ClubFixture) => `/equipes/${f.teamId}/journee/${f.dayNumber}${f.slot > 1 ? `?r=${f.slot}` : ''}`;
+---
+
+{/*
+  « Jour de match » : un tableau d'affichage, comme à l'entrée d'un gymnase.
+
+  Remplace la bande qui défilait à l'horizontale, où l'on ne voyait qu'une rencontre et demie
+  sans faire glisser. Ici tout se lit d'un coup d'œil : l'heure en gros, l'équipe et son
+  adversaire, la ville. Le week-end, les rencontres se rangent par jour. Une rencontre finie
+  se grise, sans disparaître : on peut encore aller voir la composition.
+*/}
+{days.length > 0 && (
+  <section class="overflow-hidden rounded-xl border border-primary/40 bg-card shadow-sm" aria-labelledby="jour-de-match-title">
+    <header class="flex items-center gap-2.5 bg-primary px-4 py-3 text-primary-foreground sm:px-5">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
+      <h2 id="jour-de-match-title" class="text-base font-bold uppercase tracking-wide">
+        {weekend ? 'Week-end de match' : 'Jour de match'}
+      </h2>
+      <span class="ml-auto text-sm font-semibold opacity-90">
+        {fixtures.length} rencontre{fixtures.length > 1 ? 's' : ''}
+      </span>
+    </header>
+
+    {days.map(({ day, fixtures: dayFixtures }) => (
+      <div>
+        {days.length > 1 && (
+          <p class="border-b border-border bg-muted/40 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:px-5">{dayTitle(day)}</p>
+        )}
+        <ul class="divide-y divide-border">
+          {dayFixtures.map((fixture) => {
+            const past = isPast(fixture);
+            const own = mine.has(fixture.teamId);
+            return (
+              <li>
+                <a href={href(fixture)} class:list={['flex items-center gap-3 py-3 pr-3 hover:bg-muted/50 sm:pr-4', past && 'opacity-50']}>
+                  <span class="w-1.5 self-stretch rounded-r" style={`background-color: ${teamColor(fixture.colorIndex)}`} aria-hidden="true"></span>
+                  <span class="w-14 shrink-0 text-lg font-bold tabular-nums text-foreground">{hour(fixture)}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate font-semibold text-foreground">
+                      {fixture.teamName}
+                      {fixture.opponent && <span class="font-normal text-muted-foreground"> vs </span>}
+                      {fixture.opponent}
+                    </span>
+                    <span class="block truncate text-xs text-muted-foreground">
+                      {past ? 'Terminée' : venueShort(fixture.venue) ?? 'Lieu à préciser'}
+                      {own && <span class="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">Ton équipe</span>}
+                    </span>
+                  </span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted-foreground" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+
+    <footer class="border-t border-border px-4 py-2 sm:px-5">
+      <a href="/agenda?vue=interclubs" class="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-primary hover:underline">
+        Toutes les rencontres du club &rarr;
+      </a>
+    </footer>
+  </section>
+)}
