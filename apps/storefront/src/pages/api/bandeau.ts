@@ -37,7 +37,9 @@ export const GET: APIRoute = async ({ locals }) => {
   const teams = featureOn(club, 'teams');
 
   const [myFixtures, orders, birthdays, clubFixtures] = await Promise.all([
-    teams ? fetchMyFixtures(env, seasonCode, normalizeLicence(active.licence)) : Promise.resolve([]),
+    // Les six prochaines suffisent : le bandeau ne regarde que les sept jours à venir, et chaque
+    // rencontre rendue coûte une lecture de sa composition.
+    teams ? fetchMyFixtures(env, seasonCode, normalizeLicence(active.licence), 6) : Promise.resolve([]),
     featureOn(club, 'shop') ? fetchOrdersToPay(env, active.id) : Promise.resolve([]),
     featureOn(club, 'birthdays') ? fetchTodayBirthdays(env) : Promise.resolve([]),
     teams ? fetchClubFixtures(env, seasonCode, { from: today, to: today }) : Promise.resolve({ fixtures: [], teams: [] })
