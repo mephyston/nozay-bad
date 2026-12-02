@@ -87,6 +87,16 @@ export function retirerMessage(id: string) {
   oublierCache();
 }
 
+/** Ce que la bannière peut montrer : ni fermé, ni réservé à la cloche. */
+export function messagesDeLaBanniere() {
+  return messagesDuJour.messages.filter((m) => m.inBanner !== false && !messagesDuJour.fermes.includes(m.id));
+}
+
+/** Ce qui allume le point rouge : jamais vu, ou persistant (le tournoi, tant qu'on ne s'y est pas inscrit). */
+export function nombreNonLus() {
+  return messagesDuJour.messages.filter((m) => m.persistent || !messagesDuJour.lus.includes(m.id)).length;
+}
+
 /** La cloche ouverte : tout ce qu'elle montre est lu. */
 export function marquerTousLus() {
   messagesDuJour.lus = ajouter(

@@ -35,6 +35,13 @@ export interface BannerMessage {
    * `#inscription:<id>` inscrit l'adhérent au rendez-vous sur place.
    */
   action?: { label: string; href: string };
+  /** `false` : la cloche seulement, pas la bannière. */
+  inBanner?: boolean;
+  /**
+   * Le point rouge de la cloche reste allumé tant que le message existe, même ouvert : un
+   * appel qui compte pour le club (le tournoi), et qui ne s'éteint qu'une fois traité ou passé.
+   */
+  persistent?: boolean;
 }
 
 export interface BannerInput {
@@ -131,14 +138,17 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
     });
   }
 
-  // 2 bis. Le tournoi du club a besoin de bras : deux appels, à deux semaines puis à une
-  // semaine. Chacun a son identifiant — fermer le premier n'éteint pas le second.
+  // 2 bis. Le tournoi du club a besoin de bras. Dans la bannière, deux appels, à deux
+  // semaines puis à une semaine — chacun son identifiant, fermer le premier n'éteint pas le
+  // second. Dans la cloche, l'appel reste, point rouge allumé, jusqu'au jour du tournoi.
   for (const t of input.tournaments ?? []) {
     const ahead = daysUntil(t.startsAt.slice(0, 10), today);
-    const wave = ahead >= 8 && ahead <= 14 ? 'J-14' : ahead >= 1 && ahead <= 7 ? 'J-7' : null;
-    if (!wave) continue;
+    if (ahead < 0 || ahead > 14) continue;
+    const wave = ahead >= 8 ? 'J-14' : 'J-7';
     messages.push({
       id: `volunteer:${t.id}:${wave}`,
+      inBanner: ahead >= 1,
+      persistent: true,
       kind: 'volunteer',
       title: 'Le tournoi a besoin de vous',
       text: `${t.title}, ${when(t.startsAt, today)} : buvette, installation et rangement des terrains… Inscrivez-vous pour donner un coup de main.`,

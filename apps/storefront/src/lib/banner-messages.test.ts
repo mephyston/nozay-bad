@@ -81,6 +81,12 @@ describe('bandeau de messages', () => {
     expect(deuxSemaines.text).toContain('Tournoi du club, samedi 12 décembre à 8 h');
     expect(buildBannerMessages(input({ today: '2026-12-07', tournaments: [tournoi] }))[0].id).toBe('volunteer:12:J-7');
     expect(buildBannerMessages(input({ today: '2026-11-20', tournaments: [tournoi] }))).toEqual([]);
-    expect(buildBannerMessages(input({ today: '2026-12-12', tournaments: [tournoi] }))).toEqual([]);
+    expect(deuxSemaines).toMatchObject({ inBanner: true, persistent: true });
+  });
+
+  it("garde l'appel dans la cloche, point rouge allumé, jusqu'au jour du tournoi", () => {
+    const tournoi = { id: 12, title: 'Tournoi du club', startsAt: '2026-12-12T08:00' };
+    expect(buildBannerMessages(input({ today: '2026-12-12', tournaments: [tournoi] }))[0]).toMatchObject({ inBanner: false, persistent: true });
+    expect(buildBannerMessages(input({ today: '2026-12-13', tournaments: [tournoi] }))).toEqual([]);
   });
 });

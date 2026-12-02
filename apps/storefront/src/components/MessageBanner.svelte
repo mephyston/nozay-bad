@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ICONES, chargerMessages, fermerMessage, inscrireAuRendezVous, messagesDuJour, oublierCache, retirerMessage } from '../lib/message-store.svelte';
+  import { ICONES, chargerMessages, fermerMessage, inscrireAuRendezVous, messagesDeLaBanniere, oublierCache, retirerMessage } from '../lib/message-store.svelte';
   import { fly } from 'svelte/transition';
   import { burstConfetti } from '../lib/confetti';
 
@@ -49,7 +49,7 @@
     }
   }
 
-  const restants = $derived(messagesDuJour.messages.filter((m) => !messagesDuJour.fermes.includes(m.id)));
+  const restants = $derived(messagesDeLaBanniere());
   /** Le message montré parmi ceux qui restent ; les flèches le font tourner. */
   let rang = $state(0);
   /** Le sens du dernier passage, pour faire glisser le message suivant du bon côté. */

@@ -6,6 +6,7 @@
     inscrireAuRendezVous,
     marquerTousLus,
     messagesDuJour,
+    nombreNonLus,
     oublierCache,
     retirerMessage
   } from '../lib/message-store.svelte';
@@ -28,7 +29,7 @@
   /** Les inscriptions faites d'ici : le message affiche le retour à la place du bouton. */
   let retours = $state<Record<string, string>>({});
 
-  const nonLus = $derived(messagesDuJour.messages.filter((m) => !messagesDuJour.lus.includes(m.id)).length);
+  const nonLus = $derived(nombreNonLus());
 
   onMount(() => {
     chargerMessages(profil);

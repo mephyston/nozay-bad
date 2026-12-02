@@ -27,7 +27,7 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 **L'ordre.**
 1. **Capitaine et vice-capitaine** : une rencontre sans date saisie dont la semaine commence dans les sept jours (« date à saisir », cf. RF-TEA-014) ; sinon, une rencontre datée dans les deux jours dont la composition n'est pas validée.
 2. **Joueur** : il est aligné sur une composition publiée, pour une rencontre dans les sept jours.
-   **Bénévoles du tournoi** : un tournoi du club, inscriptions ouvertes, auquel l'adhérent n'est pas inscrit — « Le tournoi a besoin de vous » (buvette, installation et rangement des terrains…). Deux appels : de J-14 à J-8, puis de J-7 à la veille ; fermer le premier n'éteint pas le second. « Je m'inscris » l'inscrit sur place au rendez-vous déjà au calendrier, sans quitter la page ; la bannière remercie puis le message disparaît, de la bannière comme de la cloche.
+   **Bénévoles du tournoi** : un tournoi du club, inscriptions ouvertes, auquel l'adhérent n'est pas inscrit — « Le tournoi a besoin de vous » (buvette, installation et rangement des terrains…). Dans la bannière, deux appels : de J-14 à J-8, puis de J-7 à la veille ; fermer le premier n'éteint pas le second. Dans la cloche, l'appel reste de J-14 au jour du tournoi inclus, et **son point rouge ne s'éteint pas à l'ouverture** : seuls l'inscription ou le tournoi passé le font disparaître. « Je m'inscris » l'inscrit sur place au rendez-vous déjà au calendrier, sans quitter la page ; la bannière remercie puis le message disparaît, de la bannière comme de la cloche.
 3. **Paiement** : le restant dû de la cotisation ; les commandes de la boutique en attente de paiement.
 4. **Club** : les anniversaires du jour, avec l'âge atteint et un gâteau — c'est le seul endroit de l'espace adhérent où ils paraissent, l'accueil n'a plus d'encart ; les rencontres des équipes du club datées du jour.
 
@@ -83,6 +83,12 @@ Fonctionnalité: Le bandeau de messages
     Alors la bannière titre « Le tournoi a besoin de vous » avec « Je m'inscris »
     Quand il appuie sur « Je m'inscris »
     Alors il est inscrit au tournoi, la bannière le remercie, puis le message disparaît
+
+  Scénario: Le tournoi insiste dans la cloche
+    Étant donné le tournoi du club dans cinq jours et un adhérent qui n'y est pas inscrit
+    Quand il ouvre la cloche puis la referme
+    Alors le point rouge reste allumé
+    Et il s'éteint quand l'adhérent s'inscrit, ou le lendemain du tournoi
 
   Scénario: Le joueur aligné
     Étant donné une composition publiée qui aligne l'adhérent en SH2 mercredi
