@@ -11,13 +11,13 @@ import type { MyFixture } from './my-fixtures';
  *
  * L'ordre est celui de l'urgence :
  *   1. le capitaine : une date de rencontre à saisir, une composition à valider ;
- *   2. le joueur : il est aligné ;
+ *   2. le joueur : il est aligné ; l'adhérent : le tournoi du club cherche des bénévoles ;
  *   3. l'argent : une cotisation, une commande à régler ;
  *   4. le club : les anniversaires (seul endroit où ils paraissent à l'écran), les
  *      rencontres du jour.
  */
 
-export type BannerKind = 'captain' | 'player' | 'payment' | 'birthday' | 'club';
+export type BannerKind = 'captain' | 'player' | 'volunteer' | 'payment' | 'birthday' | 'club';
 
 export interface BannerMessage {
   /**
@@ -30,7 +30,10 @@ export interface BannerMessage {
   title: string;
   /** Le détail, sans graisse. */
   text: string;
-  /** Le bouton d'action. `#confettis` relance la fête, sans quitter la page. */
+  /**
+   * Le bouton d'action. Deux adresses ne quittent pas la page : `#confettis` relance la fête,
+   * `#inscription:<id>` inscrit l'adhérent au rendez-vous sur place.
+   */
   action?: { label: string; href: string };
 }
 
@@ -47,6 +50,8 @@ export interface BannerInput {
   birthdays: Array<{ name: string; age: number }>;
   /** Nombre de rencontres datées des équipes du club aujourd'hui. */
   clubFixturesToday: number;
+  /** Les tournois à venir, inscriptions ouvertes, auxquels l'adhérent n'est pas inscrit. */
+  tournaments?: Array<{ id: number; title: string; startsAt: string }>;
 }
 
 /** Le capitaine est relancé une semaine avant la journée, comme par notification (RF-TEA-014). */
@@ -123,6 +128,21 @@ export function buildBannerMessages(input: BannerInput): BannerMessage[] {
       title: 'Vous êtes aligné',
       text: `${f.slotLabel ? `En ${f.slotLabel} a` : 'A'}vec ${f.teamName}${f.opponent ? ` contre ${f.opponent}` : ''}, ${moment}.`,
       action: { label: 'Voir', href: fixtureHref(f) }
+    });
+  }
+
+  // 2 bis. Le tournoi du club a besoin de bras : deux appels, à deux semaines puis à une
+  // semaine. Chacun a son identifiant — fermer le premier n'éteint pas le second.
+  for (const t of input.tournaments ?? []) {
+    const ahead = daysUntil(t.startsAt.slice(0, 10), today);
+    const wave = ahead >= 8 && ahead <= 14 ? 'J-14' : ahead >= 1 && ahead <= 7 ? 'J-7' : null;
+    if (!wave) continue;
+    messages.push({
+      id: `volunteer:${t.id}:${wave}`,
+      kind: 'volunteer',
+      title: 'Le tournoi a besoin de vous',
+      text: `${t.title}, ${when(t.startsAt, today)} : buvette, installation et rangement des terrains… Inscrivez-vous pour donner un coup de main.`,
+      action: { label: "Je m'inscris", href: `#inscription:${t.id}` }
     });
   }
 

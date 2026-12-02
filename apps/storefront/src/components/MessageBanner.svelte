@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ICONES, chargerMessages, fermerMessage, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
+  import { ICONES, chargerMessages, fermerMessage, inscrireAuRendezVous, messagesDuJour, oublierCache, retirerMessage } from '../lib/message-store.svelte';
   import { fly } from 'svelte/transition';
   import { burstConfetti } from '../lib/confetti';
 
@@ -111,14 +111,46 @@
     }, 400);
   }
 
+  /** Le retour d'une inscription faite depuis la bannière, à la place du texte. */
+  let retour = $state<{ id: string; texte: string } | null>(null);
+  let occupe = $state(false);
+
   /**
    * L'action suivie ne ferme pas le message : s'il reste à faire, il reste là. La page
    * suivante relit seulement l'état à jour — une date saisie entre-temps le fait disparaître.
+   * Deux actions ne quittent pas la page : les confettis, et l'inscription à un rendez-vous,
+   * faite sur place — c'est alors fait, le message remercie puis se retire.
    */
-  function agir(event: MouseEvent) {
-    if (courant?.action?.href === '#confettis') {
+  async function agir(event: MouseEvent) {
+    const href = courant?.action?.href ?? '';
+    if (href === '#confettis') {
       event.preventDefault();
       burstConfetti();
+      return;
+    }
+    if (href.startsWith('#inscription:') && courant) {
+      event.preventDefault();
+      if (occupe) return;
+      occupe = true;
+      const message = courant;
+      const erreur = await inscrireAuRendezVous(Number(href.slice('#inscription:'.length)));
+      occupe = false;
+      oublierCache();
+      if (erreur) {
+        retour = { id: message.id, texte: erreur };
+        return;
+      }
+      retour = { id: message.id, texte: 'Merci ! Vous êtes inscrit au tournoi.' };
+      setTimeout(() => {
+        visible = false;
+        memoriserAffiche(null);
+        setTimeout(() => {
+          retirerMessage(message.id);
+          retour = null;
+          rang = Math.min(rang, Math.max(0, restants.length - 1));
+          if (restants.length > 0) setTimeout(montrer, 250);
+        }, 400);
+      }, 3000);
       return;
     }
     oublierCache();
@@ -141,12 +173,13 @@
           <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div class="min-w-0 flex-1">
               <p class="text-base font-bold leading-tight">{courant.title}</p>
-              <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
+              <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{retour?.id === courant.id ? retour.texte : courant.text}</p>
             </div>
-            {#if courant.action}
+            {#if courant.action && retour?.id !== courant.id}
               <a
                 href={courant.action.href}
                 onclick={agir}
+                aria-busy={occupe}
                 class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-4 text-sm font-bold text-primary shadow-sm sm:px-5"
               >
                 {courant.action.label}
@@ -202,8 +235,10 @@
     border-radius: 1.25rem 1.25rem 0 0;
     padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px) + 1.25rem);
   }
+  /* À l'ordinateur, pas de barre d'onglets : une bande à angles droits, d'un bord à l'autre. */
   @media (min-width: 768px) {
     .banniere-corps {
+      border-radius: 0;
       padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     }
   }

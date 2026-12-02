@@ -7,6 +7,7 @@ import { getActiveMemberStatus } from '../../lib/member-status';
 import { fetchMyFixtures, normalizeLicence } from '../../lib/my-fixtures';
 import { fetchTodayBirthdays } from '../../lib/birthdays';
 import { fetchClubFixtures } from '../../lib/club-fixtures';
+import { fetchUpcomingEvents } from '../../lib/agenda';
 import { parisToday } from '../../lib/season';
 import { buildBannerMessages } from '../../lib/banner-messages';
 
@@ -36,13 +37,15 @@ export const GET: APIRoute = async ({ locals }) => {
   const seasonCode = status.seasonCode || null;
   const teams = featureOn(club, 'teams');
 
-  const [myFixtures, orders, birthdays, clubFixtures] = await Promise.all([
+  const [myFixtures, orders, birthdays, clubFixtures, events] = await Promise.all([
     // Les six prochaines suffisent : le bandeau ne regarde que les sept jours à venir, et chaque
     // rencontre rendue coûte une lecture de sa composition.
     teams ? fetchMyFixtures(env, seasonCode, normalizeLicence(active.licence), 6) : Promise.resolve([]),
     featureOn(club, 'shop') ? fetchOrdersToPay(env, active.id) : Promise.resolve([]),
     featureOn(club, 'birthdays') ? fetchTodayBirthdays(env) : Promise.resolve([]),
-    teams ? fetchClubFixtures(env, seasonCode, { from: today, to: today }) : Promise.resolve({ fixtures: [], teams: [] })
+    teams ? fetchClubFixtures(env, seasonCode, { from: today, to: today }) : Promise.resolve({ fixtures: [], teams: [] }),
+    // Au nom du profil actif : `myGuests` dit s'il est déjà inscrit.
+    featureOn(club, 'events') ? fetchUpcomingEvents(env, 20, active.id) : Promise.resolve([])
   ]);
 
   return json({
@@ -53,7 +56,10 @@ export const GET: APIRoute = async ({ locals }) => {
       membershipRemainingCents: status.paid ? 0 : status.amountRemainingCents,
       ordersToPay: orders,
       birthdays: birthdays.map((b) => ({ name: `${b.firstName} ${b.lastName}`.trim(), age: b.age })),
-      clubFixturesToday: clubFixtures.fixtures.filter((f) => f.date?.startsWith(today)).length
+      clubFixturesToday: clubFixtures.fixtures.filter((f) => f.date?.startsWith(today)).length,
+      tournaments: events
+        .filter((e) => e.category === 'tournoi' && e.registration === 'open' && e.myGuests === null)
+        .map((e) => ({ id: e.id, title: e.title, startsAt: e.startsAt }))
     })
   });
 };

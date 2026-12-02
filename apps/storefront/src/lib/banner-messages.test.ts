@@ -68,4 +68,19 @@ describe('bandeau de messages', () => {
     expect(buildBannerMessages(input({ birthdays: [{ name: 'Léa Martin', age: 1 }] }))[0].text).toBe("Léa Martin fête ses 1 an aujourd'hui.");
     expect(messages.map((m) => m.id)).toEqual(['birthdays:2026-12-03', 'match-day:2026-12-03']);
   });
+
+  it('appelle les bénévoles du tournoi deux fois, à deux semaines puis à une semaine', () => {
+    const tournoi = { id: 12, title: 'Tournoi du club', startsAt: '2026-12-12T08:00' };
+    const [deuxSemaines] = buildBannerMessages(input({ today: '2026-11-30', tournaments: [tournoi] }));
+    expect(deuxSemaines).toMatchObject({
+      id: 'volunteer:12:J-14',
+      kind: 'volunteer',
+      title: 'Le tournoi a besoin de vous',
+      action: { label: "Je m'inscris", href: '#inscription:12' }
+    });
+    expect(deuxSemaines.text).toContain('Tournoi du club, samedi 12 décembre à 8 h');
+    expect(buildBannerMessages(input({ today: '2026-12-07', tournaments: [tournoi] }))[0].id).toBe('volunteer:12:J-7');
+    expect(buildBannerMessages(input({ today: '2026-11-20', tournaments: [tournoi] }))).toEqual([]);
+    expect(buildBannerMessages(input({ today: '2026-12-12', tournaments: [tournoi] }))).toEqual([]);
+  });
 });
