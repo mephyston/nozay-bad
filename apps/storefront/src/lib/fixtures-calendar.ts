@@ -128,7 +128,9 @@ export function fixturesOfMonth(month: string, fixtures: ClubFixture[]): ClubFix
 export interface FixturesWeek {
   /** Lundi de la semaine, AAAA-MM-JJ : la clé. */
   weekStart: string;
-  /** « Semaine du 7 au 13 décembre ». */
+  /** « Journée 5 ». */
+  journeys: string;
+  /** « semaine du 07/12/26 au 13/12/26 ». */
   label: string;
   /** Datées par le capitaine ou par le comité, dans l'ordre du temps : le détail. */
   dated: ClubFixture[];
@@ -136,14 +138,23 @@ export interface FixturesWeek {
   undated: ClubFixture[];
 }
 
-const LOWER_MONTHS = MONTHS.map((m) => m.toLowerCase());
-const dayMonth = (iso: string) => `${Number(iso.slice(8, 10))}${iso.slice(8, 10) === '01' ? 'er' : ''} ${LOWER_MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 
+/** « semaine du 30/11/26 au 06/12/26 ». */
 export function weekLabel(weekStart: string): string {
-  const end = addDays(weekStart, 6);
-  const sameMonth = weekStart.slice(0, 7) === end.slice(0, 7);
-  const start = sameMonth ? `${Number(weekStart.slice(8, 10))}${weekStart.slice(8, 10) === '01' ? 'er' : ''}` : dayMonth(weekStart);
-  return `Semaine du ${start} au ${dayMonth(end)}`;
+  return `semaine du ${shortDate(weekStart)} au ${shortDate(addDays(weekStart, 6))}`;
+}
+
+/**
+ * Les journées de la semaine, en tête du groupe : « Journée 5 », « Journées 2 et 5 » quand deux
+ * championnats n'en sont pas au même point, ou le nom d'une journée particulière (« Barrages »).
+ */
+export function journeysLabel(fixtures: ClubFixture[]): string {
+  const named = [...new Set(fixtures.filter((f) => f.dayLabel).map((f) => f.dayLabel!))];
+  const numbers = [...new Set(fixtures.filter((f) => !f.dayLabel).map((f) => f.dayNumber))].sort((a, b) => a - b);
+  const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}` : items[0]);
+  const parts = [...(numbers.length > 0 ? [`${numbers.length > 1 ? 'Journées' : 'Journée'} ${list(numbers.map(String))}`] : []), ...named];
+  return parts.join(' · ');
 }
 
 /**
@@ -158,7 +169,7 @@ export function groupFixturesByWeek(fixtures: ClubFixture[]): FixturesWeek[] {
     const weekStart = day ? addDays(day, 1 - isoWeekday(day)) : fixture.weekStart;
     let week = weeks.get(weekStart);
     if (!week) {
-      week = { weekStart, label: weekLabel(weekStart), dated: [], undated: [] };
+      week = { weekStart, journeys: '', label: weekLabel(weekStart), dated: [], undated: [] };
       weeks.set(weekStart, week);
     }
     (day ? week.dated : week.undated).push(fixture);
@@ -166,6 +177,7 @@ export function groupFixturesByWeek(fixtures: ClubFixture[]): FixturesWeek[] {
   for (const week of weeks.values()) {
     week.dated.sort((a, b) => a.date!.localeCompare(b.date!) || a.colorIndex - b.colorIndex);
     week.undated.sort((a, b) => a.colorIndex - b.colorIndex || a.slot - b.slot);
+    week.journeys = journeysLabel([...week.dated, ...week.undated]);
   }
   return [...weeks.values()].sort((a, b) => a.weekStart.localeCompare(b.weekStart));
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClubFixture } from './club-fixtures';
-import { buildCalendar, calendarFrame, fixturesOfMonth, groupFixturesByWeek, placeFixture, resolveMonth, shiftMonth } from './fixtures-calendar';
+import { buildCalendar, calendarFrame, fixturesOfMonth, groupFixturesByWeek, journeysLabel, placeFixture, resolveMonth, shiftMonth } from './fixtures-calendar';
 
 const fixture = (extra: Partial<ClubFixture> = {}): ClubFixture => ({
   teamId: 1, teamNumber: 1, colorIndex: 0, teamName: 'XYZ-1', championshipLabel: 'Mixte', championshipShortLabel: 'ICD Mixte',
@@ -70,7 +70,8 @@ describe('liste groupée par semaine', () => {
       fixture({ teamId: 1, date: '2026-12-08T20:30', dateSource: 'captain' }),
       fixture({ teamId: 4, weekStart: '2026-11-30', weekEnd: '2026-12-06' })
     ]);
-    expect(weeks.map((w) => w.label)).toEqual(['Semaine du 30 novembre au 6 décembre', 'Semaine du 7 au 13 décembre']);
+    expect(weeks.map((w) => w.label)).toEqual(['semaine du 30/11/26 au 06/12/26', 'semaine du 07/12/26 au 13/12/26']);
+    expect(weeks[1].journeys).toBe('Journée 3');
     expect(weeks[1].dated.map((f) => f.teamId)).toEqual([1, 2]);
     expect(weeks[1].undated.map((f) => f.teamId)).toEqual([3]);
   });
@@ -78,5 +79,13 @@ describe('liste groupée par semaine', () => {
   it('une rencontre reportée hors de sa semaine suit sa date', () => {
     const [week] = groupFixturesByWeek([fixture({ date: '2026-12-15T20:00', dateSource: 'captain' })]);
     expect(week.weekStart).toBe('2026-12-14');
+  });
+});
+
+describe('journées en tête de semaine', () => {
+  it('nomme la journée, plusieurs quand les championnats diffèrent, et les journées particulières', () => {
+    expect(journeysLabel([fixture({ dayNumber: 5 }), fixture({ dayNumber: 5, slot: 2 })])).toBe('Journée 5');
+    expect(journeysLabel([fixture({ dayNumber: 5 }), fixture({ dayNumber: 2 })])).toBe('Journées 2 et 5');
+    expect(journeysLabel([fixture({ dayNumber: 5 }), fixture({ dayNumber: 9, dayLabel: 'Barrages aller' })])).toBe('Journée 5 · Barrages aller');
   });
 });

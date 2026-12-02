@@ -45,8 +45,8 @@ const journee = (f: ClubFixture) => `${f.championshipShortLabel} · ${f.dayLabel
   <div class="space-y-6">
     {weeks.map((week) => (
       <section aria-labelledby={`semaine-${week.weekStart}`} class="space-y-2">
-        <h3 id={`semaine-${week.weekStart}`} class="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {week.label}
+        <h3 id={`semaine-${week.weekStart}`} class="px-1 text-sm text-muted-foreground">
+          <span class="font-semibold text-foreground">{week.journeys}</span> · {week.label}
         </h3>
 
         {week.dated.length > 0 && (
@@ -107,7 +107,6 @@ const journee = (f: ClubFixture) => `${f.championshipShortLabel} · ${f.dayLabel
                   >
                     <span class="size-2.5 shrink-0 rounded-full" style={`background-color: ${teamColor(fixture.colorIndex)}`} aria-hidden="true"></span>
                     <span class="text-foreground">{fixture.teamName}</span>
-                    <span class="text-xs font-normal text-muted-foreground">{journee(fixture)}</span>
                   </a>
                 </li>
               ))}
