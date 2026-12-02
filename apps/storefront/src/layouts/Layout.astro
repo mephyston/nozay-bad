@@ -188,7 +188,7 @@ const ICON_SUFFIX = APP_ENV === 'development' ? '-dev' : APP_ENV === 'staging' ?
     <slot />
 
     <!-- Le bandeau de messages (date à saisir, sélection, paiement, anniversaires) : pour tout adhérent connecté. -->
-    {Astro.locals.session && <MessageBanner client:idle profil={Astro.locals.session.activeMemberId} />}
+    {Astro.locals.session && <MessageBanner client:load profil={Astro.locals.session.activeMemberId} />}
 
     <!--
       Posé au-dessus de la barre d'onglets flottante en petite largeur (hauteur + décollement + zone sûre), qui

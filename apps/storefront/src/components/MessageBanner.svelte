@@ -18,14 +18,34 @@
    *   dit : une autre date, un autre montant le font revenir. La cloche le garde pour la journée.
    * - Suivre son action ne le ferme pas — s'il reste à faire, il reviendra —, mais vide la
    *   mémoire de la session : la page suivante relira l'état à jour.
+   * - Restée ouverte, elle suit l'adhérent de page en page sans réapparaître : déjà en place
+   *   sur la page suivante, sans délai ni glissement.
    * - Un anniversaire fait exploser des confettis sur tout l'écran, une fois par jour et par
    *   appareil ; « Fêter » les relance.
    */
   let { profil }: { profil: number } = $props();
 
   const FETE = 'nba:confettis';
+  /** Le message à l'écran quand on a quitté la page : il reprend sa place sur la suivante. */
+  const AFFICHE = 'nba:bandeau-affiche';
 
   let visible = $state(false);
+  /** Le temps d'une image : posée d'emblée, sans glisser depuis le bas. */
+  let instant = $state(false);
+
+  function memoriserAffiche(id: string | null) {
+    try {
+      if (id) sessionStorage.setItem(AFFICHE, id);
+      else sessionStorage.removeItem(AFFICHE);
+    } catch {}
+  }
+  function dejaAffiche(): string | null {
+    try {
+      return sessionStorage.getItem(AFFICHE);
+    } catch {
+      return null;
+    }
+  }
 
   const restants = $derived(messagesDuJour.messages.filter((m) => !messagesDuJour.fermes.includes(m.id)));
   const courant = $derived(restants[0] ?? null);
@@ -42,12 +62,20 @@
 
   function montrer() {
     visible = true;
+    memoriserAffiche(courant?.id ?? null);
     feterSiNouveau();
   }
 
   onMount(() => {
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     chargerMessages(profil).then(() => {
+      if (courant && dejaAffiche() === courant.id) {
+        // Restée ouverte sur la page précédente : elle est déjà là, elle ne réapparaît pas.
+        instant = true;
+        visible = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => (instant = false)));
+        return;
+      }
       // Un temps pour que la page se pose : la bannière arrive, elle ne s'impose pas au chargement.
       minuteur = setTimeout(montrer, 1200);
     });
@@ -58,6 +86,7 @@
     if (!courant) return;
     const id = courant.id;
     visible = false;
+    memoriserAffiche(null);
     setTimeout(() => {
       fermerMessage(id);
       if (restants.length > 0) setTimeout(montrer, 250);
@@ -75,17 +104,17 @@
 </script>
 
 {#if courant}
-  <div class="banniere fixed inset-x-0 bottom-0 z-40" class:visible role="status" aria-live="polite" aria-hidden={!visible}>
+  <div class="banniere fixed inset-x-0 bottom-0 z-40" class:visible class:instant role="status" aria-live="polite" aria-hidden={!visible}>
     <div class="banniere-corps bg-primary text-primary-foreground shadow-[0_-8px_24px_rgba(0,0,0,0.25)]">
       <!--
-        Icône, texte, bouton, croix — chacun à sa place, rien en superposition. Au téléphone,
-        le bouton passe sous le texte : à côté, il écrasait le message et chevauchait la croix.
+        Icône, texte, bouton, croix — sur une seule ligne, chacun à sa place, rien en
+        superposition : le texte passe à la ligne plutôt que le bouton.
       -->
-      <div class="mx-auto flex max-w-3xl items-start gap-3 px-4 pt-4 sm:items-center sm:gap-4 sm:px-6">
+      <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 pt-4 sm:gap-4 sm:px-6">
         <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[courant.kind]} /></svg>
         </span>
-        <div class="flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+        <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
           <div class="min-w-0 flex-1">
             <p class="text-base font-bold leading-tight">{courant.title}</p>
             <p class="mt-0.5 text-sm font-normal leading-snug opacity-95">{courant.text}</p>
@@ -97,7 +126,7 @@
             <a
               href={courant.action.href}
               onclick={agir}
-              class="inline-flex min-h-[44px] shrink-0 items-center self-start rounded-full bg-primary-foreground px-5 text-sm font-bold text-primary shadow-sm sm:self-auto"
+              class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary-foreground px-4 text-sm font-bold text-primary shadow-sm sm:px-5"
             >
               {courant.action.label}
             </a>
@@ -106,7 +135,7 @@
         <button
           type="button"
           onclick={fermer}
-          class="-mr-2 -mt-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/10 sm:mt-0"
+          class="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/10"
           aria-label="Fermer ce message"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
@@ -125,6 +154,9 @@
   .banniere.visible {
     transform: translateY(0);
     pointer-events: auto;
+  }
+  .banniere.instant {
+    transition: none;
   }
   /*
     Les angles du haut arrondis, le bas collé au bord. Au téléphone, la barre d'onglets
