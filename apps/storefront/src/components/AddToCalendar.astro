@@ -4,6 +4,8 @@ import { calendarItemQuery, type CalendarItemRef } from '../lib/calendar-feed';
 
 interface Props {
   item: CalendarItemRef;
+  /** Sur la ligne d'actions du calendrier : une icône seule, le choix s'ouvre en bulle au-dessus. */
+  compact?: boolean;
 }
 
 /**
@@ -15,7 +17,23 @@ interface Props {
 const href = `/api/agenda/evenement.ics?${calendarItemQuery(Astro.props.item)}`;
 ---
 
-{featureOn(Astro.locals.club, 'calendar_feed') && (
+{featureOn(Astro.locals.club, 'calendar_feed') && Astro.props.compact && (
+  <details class="relative text-sm">
+    <summary
+      class="inline-flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-border text-primary hover:bg-muted [&::-webkit-details-marker]:hidden"
+      aria-label="Ajouter à mon agenda"
+      title="Ajouter à mon agenda"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M12 13v5"/><path d="M9.5 15.5h5"/></svg>
+    </summary>
+    <div class="absolute bottom-full right-0 z-20 mb-2 flex w-56 flex-col rounded-lg border border-border bg-popover p-1 shadow-lg">
+      <a href={`${href}&cible=google`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center rounded px-3 text-foreground hover:bg-muted">Google Agenda</a>
+      <a href={href} class="inline-flex min-h-[44px] items-center rounded px-3 text-foreground hover:bg-muted">Apple, Outlook et autres</a>
+    </div>
+  </details>
+)}
+
+{featureOn(Astro.locals.club, 'calendar_feed') && !Astro.props.compact && (
   <details class="mt-2 text-sm">
     <summary class="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M12 13v5"/><path d="M9.5 15.5h5"/></svg>

@@ -16,10 +16,12 @@
   interface GuestName { firstName: string; lastName: string }
   interface Attendee { firstName: string; lastName: string; guests: GuestName[] }
 
-  let { sessionId, playerCount = 0, endpoint = '' } = $props<{
+  let { sessionId, playerCount = 0, endpoint = '', compact = false } = $props<{
     sessionId: number;
     playerCount?: number;
     endpoint?: string;
+    /** Sur la ligne d'actions du calendrier : une pastille « 7 » avec l'icône, sans phrase. */
+    compact?: boolean;
   }>();
 
   let open = $state(false);
@@ -64,17 +66,30 @@
 </script>
 
 {#if playerCount > 0}
-  <div class="mt-2">
+  {#if compact}
     <Button
       variant="outline"
       onclick={toggle}
       disabled={busy}
-      class="min-h-[44px] w-full gap-2 sm:w-auto"
+      class="min-h-[40px] gap-1.5 rounded-full px-3"
+      aria-label={`Voir qui vient : ${playerCount} joueur${playerCount > 1 ? 's' : ''}`}
     >
       <Users class="size-4" />
-      Voir qui vient ({playerCount})
+      {playerCount}
     </Button>
-  </div>
+  {:else}
+    <div class="mt-2">
+      <Button
+        variant="outline"
+        onclick={toggle}
+        disabled={busy}
+        class="min-h-[44px] w-full gap-2 sm:w-auto"
+      >
+        <Users class="size-4" />
+        Voir qui vient ({playerCount})
+      </Button>
+    </div>
+  {/if}
 
   <ResponsiveSheet
     bind:open

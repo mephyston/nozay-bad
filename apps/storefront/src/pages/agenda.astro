@@ -476,9 +476,14 @@ const today = new Date().toISOString().slice(0, 10);
           {rows.map((row) => row.kind === 'openPlay' ? (
             <li class="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
               <OpenPlayRow session={row.session}>
-                <div class="mt-3">
+                {/*
+                  Une seule ligne d'actions : s'inscrire, voir qui vient, ajouter à son agenda.
+                  Trois boutons pleine largeur empilés prenaient cinq lignes au téléphone.
+                */}
+                <div class="mt-3 flex flex-wrap items-center gap-2">
                   <OpenPlaySignup
                     client:load
+                    compact
                     sessionId={row.session.id}
                     myGuests={row.session.myGuests}
                     open={row.session.status !== 'cancelled' && row.session.date >= today}
@@ -487,13 +492,16 @@ const today = new Date().toISOString().slice(0, 10);
                     titre={row.session.label ?? 'Jeu libre'}
                     sousTitre={`${formatSessionDate(row.session.date)} · ${row.session.startTime} – ${row.session.endTime}${row.session.venue ? ` · ${row.session.venue.name}` : ''}`}
                   />
+                  <OpenPlayAttendees
+                    client:visible
+                    compact
+                    sessionId={row.session.id}
+                    playerCount={row.session.playerCount}
+                  />
+                  {row.session.status !== 'cancelled' && row.session.date >= today && (
+                    <AddToCalendar compact item={{ kind: 'open-play', id: row.session.id }} />
+                  )}
                 </div>
-
-                <OpenPlayAttendees
-                  client:visible
-                  sessionId={row.session.id}
-                  playerCount={row.session.playerCount}
-                />
 
                 {openPlay.canOpen && row.session.status !== 'cancelled' && row.session.date >= today && (
                   <OpenPlayOpenerButton
@@ -507,9 +515,6 @@ const today = new Date().toISOString().slice(0, 10);
                   />
                 )}
 
-                {row.session.status !== 'cancelled' && row.session.date >= today && (
-                  <AddToCalendar item={{ kind: 'open-play', id: row.session.id }} />
-                )}
               </OpenPlayRow>
             </li>
           ) : (() => { const { event, entry } = row; return (
@@ -519,9 +524,10 @@ const today = new Date().toISOString().slice(0, 10);
             >
               <EventRow event={event} announcement={announcements.get(event.id) ?? null}>
                 {event.registration !== 'none' && (
-                  <div class="mt-3">
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
                     <EventSignup
                       client:load
+                      compact
                       eventId={event.id}
                       myGuests={event.myGuests}
                       open={event.registration === 'open'}
@@ -530,11 +536,13 @@ const today = new Date().toISOString().slice(0, 10);
                     />
                     <EventAttendees
                       client:visible
+                      compact
                       eventId={event.id}
                       attendeeCount={event.attendeeCount}
                       titre={event.title}
                       endpoint="/agenda"
                     />
+                    {!entry && <AddToCalendar compact item={{ kind: 'event', id: event.id }} />}
                   </div>
                 )}
 
@@ -567,7 +575,7 @@ const today = new Date().toISOString().slice(0, 10);
                 {/* Une rencontre sans date ne s'ajoute pas : il n'y aurait rien de juste à inscrire. */}
                 {entry
                   ? !entry.provisional && <AddToCalendar item={{ kind: 'fixture', teamId: entry.fixture.teamId, dayNumber: entry.fixture.dayNumber, slot: entry.fixture.slot }} />
-                  : <AddToCalendar item={{ kind: 'event', id: event.id }} />}
+                  : event.registration === 'none' && <AddToCalendar item={{ kind: 'event', id: event.id }} />}
               </EventRow>
             </li>
           ); })())}

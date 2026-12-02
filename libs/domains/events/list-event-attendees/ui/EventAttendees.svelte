@@ -17,13 +17,15 @@
 
   interface Attendee { firstName: string; lastName: string; guests: number }
 
-  let { eventId, attendeeCount = 0, titre = '', endpoint = '' } = $props<{
+  let { eventId, attendeeCount = 0, titre = '', endpoint = '', compact = false } = $props<{
     eventId: number;
     /** Personnes attendues, accompagnants compris : le chiffre que l'encart affiche déjà. */
     attendeeCount?: number;
     /** Le rendez-vous, rappelé en tête de la feuille. */
     titre?: string;
     endpoint?: string;
+    /** Sur la ligne d'actions du calendrier : une pastille « 7 » avec l'icône, sans phrase. */
+    compact?: boolean;
   }>();
 
   let open = $state(false);
@@ -56,12 +58,25 @@
 </script>
 
 {#if attendeeCount > 0}
-  <div class="mt-2">
-    <Button variant="outline" onclick={ouvrir} disabled={busy} class="w-full gap-2 sm:w-auto">
+  {#if compact}
+    <Button
+      variant="outline"
+      onclick={ouvrir}
+      disabled={busy}
+      class="min-h-[40px] gap-1.5 rounded-full px-3"
+      aria-label={`Voir qui vient : ${attendeeCount} personne${attendeeCount > 1 ? 's' : ''}`}
+    >
       <Users class="size-4" />
-      Voir qui vient ({attendeeCount})
+      {attendeeCount}
     </Button>
-  </div>
+  {:else}
+    <div class="mt-2">
+      <Button variant="outline" onclick={ouvrir} disabled={busy} class="w-full gap-2 sm:w-auto">
+        <Users class="size-4" />
+        Voir qui vient ({attendeeCount})
+      </Button>
+    </div>
+  {/if}
 
   <ResponsiveSheet
     bind:open

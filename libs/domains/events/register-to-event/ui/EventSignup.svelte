@@ -19,7 +19,8 @@
     open = true,
     endpoint = '',
     titre = 'Inscription',
-    sousTitre = ''
+    sousTitre = '',
+    compact = false
   } = $props<{
     eventId: number;
     myGuests?: number | null;
@@ -29,6 +30,11 @@
     /** De quel rendez-vous parle le tiroir : sans lui, la feuille s'ouvre sur « Inscription » et rien d'autre. */
     titre?: string;
     sousTitre?: string;
+    /**
+     * Sur la ligne d'actions du calendrier : un bouton à la largeur de son texte, qui dit
+     * l'état (« Inscrit ✓ · +2 ») au lieu d'une phrase en dessous.
+     */
+    compact?: boolean;
   }>();
 
   const registered = $derived(myGuests !== null);
@@ -99,7 +105,18 @@
   }
 </script>
 
-{#if !open || (errorMsg && !ouvert)}
+{#if compact}
+  {#if open}
+    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'outline' : 'default'} class="min-h-[40px] font-bold">
+      {registered ? `Inscrit ✓${myGuests > 0 ? ` · +${myGuests}` : ''}` : "Je m'inscris"}
+    </Button>
+  {:else}
+    <span class="text-sm text-muted-foreground">{registered ? 'Inscrit ✓ · inscriptions closes' : 'Inscriptions closes'}</span>
+  {/if}
+  {#if errorMsg && !ouvert}
+    <p class="w-full text-xs font-medium text-destructive" role="alert">{errorMsg}</p>
+  {/if}
+{:else if !open || (errorMsg && !ouvert)}
   <!--
     L'encart gris dit un **état** : les inscriptions sont closes. Une commande posée
     dedans se lit comme une étiquette de plus.
@@ -122,7 +139,7 @@
   </div>
 {/if}
 
-{#if open}
+{#if open && !compact}
   <div class="mt-2">
     <!-- Une seule commande sur la ligne, et elle dit où elle mène. -->
     <Button onclick={ouvrir} disabled={busy} class="min-h-[44px] w-full font-bold sm:w-auto">

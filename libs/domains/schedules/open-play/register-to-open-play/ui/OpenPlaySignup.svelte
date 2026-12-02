@@ -27,7 +27,8 @@
     minPlayers = 4,
     endpoint = '',
     titre = 'Jeu libre',
-    sousTitre = ''
+    sousTitre = '',
+    compact = false
   } = $props<{
     sessionId: number;
     myGuests?: GuestName[] | null;
@@ -39,6 +40,8 @@
     /** De quelle séance parle le tiroir : sans elle, la feuille s'ouvre sur « Jeu libre » et rien d'autre. */
     titre?: string;
     sousTitre?: string;
+    /** Sur la ligne d'actions du calendrier : un bouton à la largeur de son texte, qui dit l'état. */
+    compact?: boolean;
   }>();
 
   const registered = $derived(myGuests !== null);
@@ -120,7 +123,18 @@
   }
 </script>
 
-{#if !open || (errorMsg && !ouvert)}
+{#if compact}
+  {#if open}
+    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'outline' : 'default'} class="min-h-[40px] font-bold">
+      {registered ? `Inscrit ✓${guests.length > 0 ? ` · +${guests.length}` : ''}` : 'Je viens'}
+    </Button>
+  {:else}
+    <span class="text-sm text-muted-foreground">{registered ? 'Vous étiez inscrit·e' : 'Inscriptions closes'}</span>
+  {/if}
+  {#if errorMsg && !ouvert}
+    <p class="w-full text-xs font-medium text-destructive" role="alert">{errorMsg}</p>
+  {/if}
+{:else if !open || (errorMsg && !ouvert)}
   <!--
     L'encart gris ne dit plus qu'une chose : les inscriptions sont closes, ou le refus
     du serveur. Le remplissage — « il manque deux joueurs pour ouvrir » — est dit une
@@ -140,7 +154,7 @@
   </div>
 {/if}
 
-{#if open}
+{#if open && !compact}
   <div class="mt-2">
     <!-- Une seule commande sur la ligne, et elle dit où elle mène. -->
     <Button onclick={ouvrir} disabled={busy} class="w-full font-bold sm:w-auto">
