@@ -1,7 +1,6 @@
 <script lang="ts">
   import DiscoveryBubble from './DiscoveryBubble.svelte';
-  import { User, IdCard, Wallet, FileText, Bell, Receipt, LogOut, Check, ChevronDown, ChevronRight, ScanLine } from '@lucide/svelte';
-  import { Sheet } from '@nba/ui';
+  import { User, IdCard, Wallet, FileText, Bell, Receipt, LogOut, Check, ChevronDown, ChevronRight, ScanLine, X } from '@lucide/svelte';
 
   interface Member {
     id: number;
@@ -22,10 +21,10 @@
     sélecteur, sous le nom de qui est connecté, ne peut plus sembler suivre le profil
     qu'on vient de choisir.
 
-    Deux habillages pour une seule liste : un menu déroulant à la souris, un panneau
-    latéral plein écran au doigt — celui du menu de l'administration —, aux lignes assez
-    hautes pour être visées sans précision. Un déroulant de 64 px de large à lignes de
-    32 px ne se manipule pas au pouce.
+    Il s'ouvre comme la cloche et la recherche : un panneau pleine largeur qui descend du
+    haut de l'écran, sur un voile sombre — angles du bas arrondis au téléphone, droits à
+    l'ordinateur —, aux lignes assez hautes pour être visées au pouce. Trois menus dans
+    l'en-tête, une seule façon de s'ouvrir.
   */
   let {
     members = [],
@@ -42,8 +41,6 @@
 
   let open = $state(false);
   let busy = $state(false);
-  /** Sous 640 px (le point de rupture `sm`) : panneau plein écran plutôt que déroulant. */
-  let mobile = $state(false);
   /** Le portrait a répondu 404 : on reste sur les initiales. */
   let photoMissing = $state(false);
   /** Bulle de première visite, montrée une fois par appareil. */
@@ -92,13 +89,23 @@
   });
 
   $effect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia('(max-width: 639px)');
-    const apply = () => (mobile = query.matches);
-    apply();
-    query.addEventListener('change', apply);
-    return () => query.removeEventListener('change', apply);
+    if (!open) return;
+    const echap = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') open = false;
+    };
+    document.addEventListener('keydown', echap);
+    return () => document.removeEventListener('keydown', echap);
   });
+
+  /**
+   * L'en-tête est collant et fait son propre empilement : laissés dedans, le voile et le
+   * panneau passeraient sous la barre d'onglets et sous la bannière. Ils sont donc déplacés
+   * en fin de page.
+   */
+  function enFinDePage(node: HTMLElement) {
+    document.body.appendChild(node);
+    return { destroy: () => node.remove() };
+  }
 
   function dismissHint() {
     hint = false;
@@ -273,40 +280,57 @@
     />
   {/if}
 
-  {#if open && mobile}
-    <Sheet.Root bind:open>
-      <!-- Sur téléphone, le panneau descend du haut de l'écran — comme les menus mobiles
-           d'apple.com — et le remplit ; à la souris, il reste un volet à droite. -->
-      <Sheet.Content side={mobile ? 'top' : 'right'} class="w-full gap-0 p-0 sm:max-w-sm data-[side=top]:h-dvh data-[side=top]:border-b-0" data-testid="account-sheet">
-        <Sheet.Header class="flex-row items-center gap-3 border-b border-border p-4 pr-14">
+  {#if open}
+    <button use:enFinDePage type="button" class="voile fixed inset-0 z-[55] cursor-default bg-black/40" aria-label="Fermer" onclick={() => (open = false)}></button>
+    <div use:enFinDePage role="menu" data-testid="account-menu" class="panneau fixed inset-x-0 top-0 z-[60] rounded-b-[1.25rem] bg-card text-foreground shadow-xl md:rounded-none">
+      <div class="mx-auto max-w-3xl pb-3">
+        <!-- L'identité d'abord : tout ce qui suit est à elle. -->
+        <div class="flex items-center gap-3 border-b border-border px-4 py-3">
           {@render avatar('size-11')}
-          <div class="min-w-0">
-            <Sheet.Title class="truncate text-base font-semibold">{active?.firstName} {active?.lastName}</Sheet.Title>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-base font-semibold text-foreground">{active?.firstName} {active?.lastName}</p>
             {#if active?.licence}
-              <Sheet.Description class="text-xs text-muted-foreground">Licence {active.licence}</Sheet.Description>
+              <p class="text-xs text-muted-foreground">Licence {active.licence}</p>
             {/if}
           </div>
-        </Sheet.Header>
-        <nav class="flex-1 overflow-y-auto py-2" aria-label="Mon compte">
+          <button type="button" class="-mr-2 inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Fermer le menu" onclick={() => (open = false)}>
+            <X class="h-5 w-5" />
+          </button>
+        </div>
+        <nav class="max-h-[75dvh] overflow-y-auto py-2" aria-label="Mon compte">
           {@render items(true)}
         </nav>
-      </Sheet.Content>
-    </Sheet.Root>
-  {:else if open}
-    <button type="button" class="fixed inset-0 z-40 cursor-default" aria-label="Fermer" onclick={() => (open = false)}></button>
-    <div role="menu" data-testid="account-menu" class="absolute right-0 z-50 mt-1 w-64 rounded-md border border-border bg-popover p-1 shadow-lg">
-      <!-- L'identité d'abord : tout ce qui suit est à elle. -->
-      <div class="flex items-center gap-2.5 px-2 py-2">
-        {@render avatar('size-8')}
-        <div class="min-w-0">
-          <p class="truncate text-xs font-semibold text-foreground">{active?.firstName} {active?.lastName}</p>
-          {#if active?.licence}
-            <p class="text-[10px] text-muted-foreground">Licence {active.licence}</p>
-          {/if}
-        </div>
       </div>
-      <div class="my-1 border-t border-border"></div>
-      {@render items(false)}
     </div>
   {/if}
 </div>
+
+<style>
+  /* La descente des panneaux de l'en-tête : depuis le haut de l'écran, sur toute sa course. */
+  .panneau {
+    padding-top: env(safe-area-inset-top, 0px);
+    animation: panneau-descend 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+  }
+  .voile {
+    animation: voile-parait 0.3s ease;
+  }
+  @keyframes panneau-descend {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes voile-parait {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panneau,
+    .voile {
+      animation: none;
+    }
+  }
+</style>

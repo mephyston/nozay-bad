@@ -18,8 +18,9 @@ function render(props: Partial<{ members: typeof members; activeMemberId: number
   return { target, app };
 }
 
-const labels = (target: HTMLElement) =>
-  Array.from(target.querySelectorAll('[data-testid="account-menu"] a')).map((a) => a.textContent?.trim());
+// Le panneau est déplacé en fin de page : on le cherche dans le document.
+const labels = (_target: HTMLElement) =>
+  Array.from(document.querySelectorAll('[data-testid="account-menu"] a')).map((a) => a.textContent?.trim());
 
 /** jsdom n'a pas matchMedia : on le pose, en simulant une largeur donnée. */
 function viewport(mobile: boolean) {
@@ -62,8 +63,8 @@ describe('UserMenu', () => {
       'Notifications',
       'Notes de frais'
     ]);
-    expect(target.querySelector('[data-testid="account-menu"]')?.textContent).toContain('Tom Martin');
-    expect(target.querySelector('a[href="/adherents/01000002"]')).not.toBeNull();
+    expect(document.querySelector('[data-testid="account-menu"]')?.textContent).toContain('Tom Martin');
+    expect(document.querySelector('a[href="/adherents/01000002"]')).not.toBeNull();
   });
 
   it("tait les notes de frais à qui n'y est pas autorisé", () => {
@@ -77,10 +78,10 @@ describe('UserMenu', () => {
     const { target } = render({ currentPath: '/mon-compte' });
     (target.querySelector('[data-testid="account-button"]') as HTMLButtonElement).click();
     flushSync();
-    expect(target.querySelector('a[href="/mon-compte"]')?.getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('a[href="/mon-compte"]')?.getAttribute('aria-current')).toBe('page');
     // La cotisation a sa page : depuis le compte, elle n'est pas l'écran courant.
-    expect(target.querySelector('a[href="/mon-compte/cotisation"]')?.getAttribute('aria-current')).toBeNull();
-    expect(target.querySelector('a[href="/attestation"]')?.getAttribute('aria-current')).toBeNull();
+    expect(document.querySelector('a[href="/mon-compte/cotisation"]')?.getAttribute('aria-current')).toBeNull();
+    expect(document.querySelector('a[href="/attestation"]')?.getAttribute('aria-current')).toBeNull();
   });
 
   it("ne marque que la rubrique la plus précise, jamais aussi son parent", () => {
@@ -88,8 +89,8 @@ describe('UserMenu', () => {
     const { target } = render({ currentPath: '/mon-compte/cotisation' });
     (target.querySelector('[data-testid="account-button"]') as HTMLButtonElement).click();
     flushSync();
-    expect(target.querySelector('a[href="/mon-compte/cotisation"]')?.getAttribute('aria-current')).toBe('page');
-    expect(target.querySelector('a[href="/mon-compte"]')?.getAttribute('aria-current')).toBeNull();
+    expect(document.querySelector('a[href="/mon-compte/cotisation"]')?.getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('a[href="/mon-compte"]')?.getAttribute('aria-current')).toBeNull();
   });
 
   /*
@@ -118,29 +119,19 @@ describe('UserMenu', () => {
   });
 
   /*
-    Au doigt, le déroulant de 64 px de large ne se manipule pas : sous 640 px le menu
-    s'ouvre en panneau plein écran, aux lignes hautes, avec la même liste.
+    Au doigt comme à la souris, le menu s'ouvre en panneau pleine largeur, aux lignes
+    hautes, comme la cloche et la recherche.
   */
-  it('ouvre un panneau plein écran sur mobile, avec la même liste', async () => {
-    viewport(true);
+  it.each([true, false])('ouvre le même panneau aux grandes lignes (téléphone : %s)', (mobile) => {
+    viewport(mobile);
     const { target } = render({ activeMemberId: 2 });
     (target.querySelector('[data-testid="account-button"]') as HTMLButtonElement).click();
     flushSync();
-    await vi.waitFor(() => {
-      expect(document.querySelector('[data-testid="account-sheet"]')).not.toBeNull();
-    });
-    expect(target.querySelector('[data-testid="account-menu"]')).toBeNull();
-    const sheet = document.querySelector('[data-testid="account-sheet"]')!;
-    expect(sheet.textContent).toContain('Tom Martin');
-    expect(Array.from(sheet.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual([
-      'Mon compte',
-      'Ma fiche',
-      'Ma cotisation',
-      'Scanner un reçu',
-      'Mon attestation CSE',
-      'Notifications',
-      'Notes de frais'
-    ]);
-    expect(sheet.querySelector('a')?.className).toContain('min-h-[52px]');
+    const panel = document.querySelector('[data-testid="account-menu"]')!;
+    expect(panel.textContent).toContain('Tom Martin');
+    expect(panel.querySelector('a')?.className).toContain('min-h-[52px]');
+    (document.querySelector('button[aria-label="Fermer le menu"]') as HTMLButtonElement).click();
+    flushSync();
+    expect(document.querySelector('[data-testid="account-menu"]')).toBeNull();
   });
 });
