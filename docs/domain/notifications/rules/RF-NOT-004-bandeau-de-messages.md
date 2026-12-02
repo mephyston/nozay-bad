@@ -37,7 +37,7 @@ Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondant
 
 **La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris. Ouverte, elle reprend la bannière à l'envers : un panneau pleine largeur, aux couleurs de la recherche, qui descend du haut de l'écran, chaque message avec son icône, son titre, son détail et son bouton, sur un voile sombre qui referme au toucher : fermer la bannière ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bannière ; ouvrir la cloche les marque lus.
 
-**Fraîcheur.** Les messages sont relus au plus tous les quarts d'heure par session, et aussitôt après avoir suivi une action.
+**Fraîcheur.** Les messages sont relus au plus tous les quarts d'heure par session, et aussitôt après toute écriture faite depuis l'espace adhérent (inscription ou désinscription, date saisie, commande…) : se désinscrire du tournoi fait revenir l'appel dès la page suivante.
 
 ---
 

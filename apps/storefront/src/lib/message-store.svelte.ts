@@ -47,8 +47,31 @@ export const messagesDuJour = $state({
 
 let enCours: Promise<void> | null = null;
 
+let surveillance = false;
+
+/**
+ * Toute écriture faite depuis l'espace adhérent périme les messages : s'inscrire à un
+ * rendez-vous, s'en désinscrire, saisir une date, régler une commande… La liste gardée pour
+ * le quart d'heure est donc oubliée dès qu'une requête autre qu'une lecture part vers le
+ * site, et la page suivante relit l'état à jour.
+ */
+function surveillerLesEcritures() {
+  if (surveillance || typeof window === 'undefined') return;
+  surveillance = true;
+  const original = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      const url = new URL(input instanceof Request ? input.url : String(input), window.location.href);
+      if (url.origin === window.location.origin) oublierCache();
+    }
+    return original(input, init);
+  };
+}
+
 /** Charge une fois par page, quel que soit le nombre d'îlots qui le demandent. */
 export function chargerMessages(profil: number): Promise<void> {
+  surveillerLesEcritures();
   if (enCours) return enCours;
   messagesDuJour.fermes = lire<string[]>(local, FERMES) ?? [];
   messagesDuJour.lus = lire<string[]>(local, LUS) ?? [];
