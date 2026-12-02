@@ -32,7 +32,7 @@ Beaucoup d'adhérents n'activent pas les notifications, et ceux qui les ont acti
 
 Chaque rubrique ne paraît que si le club tient la fonctionnalité correspondante (interclubs, boutique, anniversaires).
 
-**Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action ne ferme pas le message : s'il reste à faire, il reviendra.
+**Fermé, il ne revient pas** sur cet appareil — tant qu'il dit la même chose. Une autre date, un autre montant, une autre composition en font un nouveau message, qui revient. Suivre l'action vaut lecture : le message est fermé et ne revient plus dans la bannière, la cloche le garde pour la journée. « Fêter », qui ne quitte pas la page, le marque lu sans le fermer.
 
 **La cloche.** Dans l'en-tête, une cloche garde tous les messages du jour, fermés compris : fermer la bannière ne fait pas perdre l'information. Un point rouge signale des messages ni ouverts dans la cloche ni fermés dans la bannière ; ouvrir la cloche les marque lus.
 

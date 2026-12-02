@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ICONES, chargerMessages, fermerMessage, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
+  import { ICONES, actionSuivie, chargerMessages, fermerMessage, marquerLu, messagesDuJour } from '../lib/message-store.svelte';
   import { burstConfetti } from '../lib/confetti';
 
   /**
@@ -16,8 +16,8 @@
    *   avec la cloche de l'en-tête) : changer de page ne relance pas l'API, donc pas D1.
    * - Fermé, un message ne revient pas sur cet appareil. Son identifiant change avec ce qu'il
    *   dit : une autre date, un autre montant le font revenir. La cloche le garde pour la journée.
-   * - Suivre son action ne le ferme pas — s'il reste à faire, il reviendra —, mais vide la
-   *   mémoire de la session : la page suivante relira l'état à jour.
+   * - Suivre son action vaut lecture : le message est fermé (la cloche le garde pour la
+   *   journée) et la page suivante relit l'état à jour.
    * - Restée ouverte, elle suit l'adhérent de page en page sans réapparaître : déjà en place
    *   sur la page suivante, sans délai ni glissement.
    * - Un anniversaire fait exploser des confettis sur tout l'écran, une fois par jour et par
@@ -94,12 +94,16 @@
   }
 
   function agir(event: MouseEvent) {
-    if (courant?.action?.href === '#confettis') {
+    if (!courant) return;
+    if (courant.action?.href === '#confettis') {
       event.preventDefault();
+      marquerLu(courant.id);
       burstConfetti();
       return;
     }
-    oublierCache();
+    // Suivre l'action vaut lecture : sur la page où elle mène, la bannière ne revient pas.
+    memoriserAffiche(null);
+    actionSuivie(courant.id);
   }
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ICONES, chargerMessages, marquerTousLus, messagesDuJour, oublierCache } from '../lib/message-store.svelte';
+  import { ICONES, actionSuivie, chargerMessages, marquerTousLus, messagesDuJour } from '../lib/message-store.svelte';
   import { burstConfetti } from '../lib/confetti';
 
   /**
@@ -33,13 +33,13 @@
     };
   });
 
-  function agir(event: MouseEvent, href: string) {
+  function agir(event: MouseEvent, id: string, href: string) {
     if (href === '#confettis') {
       event.preventDefault();
       burstConfetti();
       return;
     }
-    oublierCache();
+    actionSuivie(id);
   }
 
   function basculer() {
@@ -85,7 +85,7 @@
                 <span class="block text-sm font-semibold text-foreground">{message.title}</span>
                 <span class="block text-sm text-muted-foreground">{message.text}</span>
                 {#if message.action}
-                  <a href={message.action.href} onclick={(event) => agir(event, message.action!.href)} class="mt-1 inline-flex min-h-[32px] items-center text-sm font-semibold text-primary hover:underline">
+                  <a href={message.action.href} onclick={(event) => agir(event, message.id, message.action!.href)} class="mt-1 inline-flex min-h-[32px] items-center text-sm font-semibold text-primary hover:underline">
                     {message.action.label} &rarr;
                   </a>
                 {/if}

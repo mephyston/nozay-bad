@@ -81,6 +81,21 @@ export function fermerMessage(id: string) {
   ecrire(local, LUS, messagesDuJour.lus);
 }
 
+/** Un seul message lu, sans le fermer : « Fêter » ne quitte pas la page. */
+export function marquerLu(id: string) {
+  messagesDuJour.lus = ajouter(messagesDuJour.lus, [id]);
+  ecrire(local, LUS, messagesDuJour.lus);
+}
+
+/**
+ * L'action suivie vaut lecture : le message ne revient plus dans la bannière (la cloche le
+ * garde pour la journée), et la page suivante relira l'état à jour.
+ */
+export function actionSuivie(id: string) {
+  fermerMessage(id);
+  oublierCache();
+}
+
 /** La cloche ouverte : tout ce qu'elle montre est lu. */
 export function marquerTousLus() {
   messagesDuJour.lus = ajouter(
