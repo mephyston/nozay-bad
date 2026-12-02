@@ -93,6 +93,8 @@ export { notifyCaptain } from './notify-captain/handler';
 export { listMyFixtures } from './list-my-fixtures/handler';
 export { listClubFixtures } from './list-club-fixtures/handler';
 export { remindShuttles, isShuttlesReminderDue } from './remind-shuttles/handler';
+export { remindFixtureDates } from './remind-fixture-dates/handler';
+export type { RemindFixtureDatesInput, RemindFixtureDatesOutput } from './remind-fixture-dates/dto';
 export { notifyLineup } from './notify-lineup/handler';
 
 export type { ImportRankingsInput, ImportRankingsOutput, UnmatchedCompetitor } from './import-rankings/dto';

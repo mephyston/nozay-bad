@@ -11,7 +11,7 @@ import {
 } from '@nba/members-api';
 import { getOrdersAwaitingPaymentSince } from '@nba/shop-api';
 import { listOpenPlayOpeners, listOpenPlaySessions } from '@nba/schedules-api';
-import { findRankingReminderDays, isShuttlesReminderDue, remindMissingLineups, remindShuttles } from '@nba/teams-api';
+import { findRankingReminderDays, isShuttlesReminderDue, remindFixtureDates, remindMissingLineups, remindShuttles } from '@nba/teams-api';
 import {
   dispatchPendingNotifications,
   enqueueNotification,
@@ -404,6 +404,12 @@ export async function handleScheduled(
           );
           if (reminded.length > 0) {
             console.log(`[push] rappel compo : ${reminded.length} équipe(s) relancée(s)`);
+          }
+        }
+        if (on('reminder_fixture_dates')) {
+          const { reminded } = await remindFixtureDates(db, { seasonCode: season.code, today: clock.date }, now);
+          if (reminded.length > 0) {
+            console.log(`[push] date de rencontre : ${reminded.length} équipe(s) relancée(s)`);
           }
         }
       }

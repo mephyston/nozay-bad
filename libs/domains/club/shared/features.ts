@@ -51,6 +51,7 @@ export const FEATURES = [
   'reminder_rankings',
   'reminder_lineups',
   'reminder_shuttles',
+  'reminder_fixture_dates',
   'reminder_open_play',
   'reminder_open_play_board'
 ] as const;
@@ -203,6 +204,11 @@ export const FEATURE_CATALOG: Record<Feature, FeatureInfo> = {
     description: "Le jeudi à 19 h 30, au début de l'entraînement, au capitaine et au vice-capitaine d'une équipe de vétérans qui joue le week-end : récupérer les boîtes de volants pour la journée.",
     group: 'Envois programmés'
   },
+  reminder_fixture_dates: {
+    label: 'Relance des dates de rencontre',
+    description: "Chaque matin, au capitaine et au vice-capitaine d'une équipe dont la rencontre de la semaine suivante n'a pas encore de date : une seule fois par rencontre.",
+    group: 'Envois programmés'
+  },
   reminder_open_play: {
     label: 'Rappel des bénévoles',
     description: 'Chaque matin, aux bénévoles désignés, les séances de jeu libre des sept prochains jours sans personne pour ouvrir.',
@@ -232,6 +238,7 @@ export const FEATURE_PREREQUISITES: Partial<Record<Feature, readonly Feature[]>>
   reminder_rankings: ['push', 'teams'],
   reminder_lineups: ['push', 'teams'],
   reminder_shuttles: ['push', 'teams'],
+  reminder_fixture_dates: ['push', 'teams'],
   reminder_open_play: ['push', 'open_play'],
   reminder_open_play_board: ['push', 'open_play']
 };
