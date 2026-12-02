@@ -20,6 +20,7 @@ const { href, label } = Astro.props;
 
 <a
   {href}
+  data-back-link
   aria-label={label}
   class="border-border bg-card text-foreground hover:bg-muted inline-flex size-11 items-center justify-center rounded-full border no-underline transition-colors md:hidden"
 >
@@ -28,8 +29,13 @@ const { href, label } = Astro.props;
 
 <a
   {href}
+  data-back-link
   class="text-muted-foreground hover:text-foreground hidden items-center gap-2 text-sm no-underline transition-colors md:inline-flex"
 >
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-  {label}
+  <span data-back-label>{label}</span>
 </a>
+
+<script>
+  import '../lib/back-navigation';
+</script>
