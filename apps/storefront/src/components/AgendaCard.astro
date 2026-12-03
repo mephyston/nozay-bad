@@ -2,7 +2,6 @@
 import type { EventAnnouncement } from '@nba/cms/public';
 import type { AgendaEvent } from '../lib/agenda';
 import type { OpenPlaySession } from '../lib/open-play';
-import AddToCalendar from './AddToCalendar.astro';
 import EventRow from './EventRow.astro';
 import OpenPlayRow from './OpenPlayRow.astro';
 import { EventSignup, EventAttendees } from '@nba/events-ui';
@@ -80,9 +79,6 @@ const today = new Date().toISOString().slice(0, 10);
               playerCount={session.playerCount}
               endpoint="/agenda"
             />
-            {session.status !== 'cancelled' && session.date >= today && (
-              <AddToCalendar compact item={{ kind: 'open-play', id: session.id }} />
-            )}
           </div>
 
           {canOpen && session.status !== 'cancelled' && session.date >= today && (
@@ -100,7 +96,7 @@ const today = new Date().toISOString().slice(0, 10);
 
         </OpenPlayRow>
       ) : (
-      <EventRow event={rendezVous} {announcement}>
+      <EventRow event={rendezVous} {announcement} calendarItem={{ kind: 'event', id: rendezVous.id }}>
         {rendezVous.registration !== 'none' && (
           <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
             <EventSignup
@@ -121,13 +117,7 @@ const today = new Date().toISOString().slice(0, 10);
               titre={rendezVous.title}
               endpoint="/agenda"
             />
-            <AddToCalendar compact item={{ kind: 'event', id: rendezVous.id }} />
           </div>
-        )}
-        {rendezVous.registration === 'none' && (
-          <Fragment slot="aside">
-            <AddToCalendar compact item={{ kind: 'event', id: rendezVous.id }} />
-          </Fragment>
         )}
       </EventRow>
       )}

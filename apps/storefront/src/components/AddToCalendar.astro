@@ -4,44 +4,60 @@ import { calendarItemQuery, type CalendarItemRef } from '../lib/calendar-feed';
 
 interface Props {
   item: CalendarItemRef;
-  /** Sur la ligne d'actions du calendrier : une icône seule, le choix s'ouvre en bulle au-dessus. */
-  compact?: boolean;
+  /** Ce qu'on ajoute, pour le lecteur d'écran : « Tournoi Nozay ». */
+  label?: string;
 }
 
 /**
- * « Ajouter à mon agenda » sur un rendez-vous.
+ * « Ajouter à mon agenda » sur un rendez-vous, porté par **la pastille de date** qu'il
+ * enveloppe (`<AddToCalendar><DatePill /></AddToCalendar>`).
  *
- * Sans JavaScript : deux liens dans un dépliant, posés sur chaque ligne d'un agenda qui
- * peut en aligner cinquante. Rien n'est lu avant l'appui.
+ * Le bouton a d'abord vécu en lien sous chaque carte, puis en icône ronde sur la ligne
+ * d'actions ou sous le chevron : partout, il prenait une place que la carte n'avait pas.
+ * La pastille ressemble déjà à un feuillet de calendrier ; un « + » dans son coin suffit à
+ * dire qu'on peut l'y ajouter, sur toutes les cartes à l'identique et sans un pixel de plus.
+ *
+ * Sans JavaScript : deux liens dans un dépliant, qui s'ouvre sous la pastille. Rien n'est
+ * lu avant l'appui. Au-dessus du lien qui couvre la carte au téléphone (`z-10`).
+ *
+ * Le club qui n'a pas l'agenda en abonnement garde la pastille seule.
  */
 const href = `/api/agenda/evenement.ics?${calendarItemQuery(Astro.props.item)}`;
+const label = Astro.props.label ? `Ajouter « ${Astro.props.label} » à mon agenda` : 'Ajouter à mon agenda';
 ---
 
-{featureOn(Astro.locals.club, 'calendar_feed') && Astro.props.compact && (
-  <details class="relative text-sm">
+{featureOn(Astro.locals.club, 'calendar_feed') ? (
+  <details class="agenda-pastille relative z-10 shrink-0 self-start">
     <summary
-      class="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-border text-primary hover:bg-muted md:size-8 [&::-webkit-details-marker]:hidden"
-      aria-label="Ajouter à mon agenda"
+      class="relative block cursor-pointer list-none rounded-lg [&::-webkit-details-marker]:hidden"
+      aria-label={label}
       title="Ajouter à mon agenda"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M12 13v5"/><path d="M9.5 15.5h5"/></svg>
+      <slot />
+      <span
+        class="absolute -bottom-1.5 -right-1.5 inline-flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow ring-2 ring-card"
+        aria-hidden="true"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+      </span>
     </summary>
-    <div class="absolute bottom-full right-0 z-20 mb-2 flex w-56 flex-col rounded-lg border border-border bg-popover p-1 shadow-lg">
+    <div class="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-lg border border-border bg-popover p-1 text-sm shadow-lg">
+      <p class="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">Ajouter à mon agenda</p>
       <a href={`${href}&cible=google`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center rounded px-3 text-foreground hover:bg-muted">Google Agenda</a>
       <a href={href} class="inline-flex min-h-[44px] items-center rounded px-3 text-foreground hover:bg-muted">Apple, Outlook et autres</a>
     </div>
   </details>
+) : (
+  <slot />
 )}
 
-{featureOn(Astro.locals.club, 'calendar_feed') && !Astro.props.compact && (
-  <details class="mt-2 text-sm">
-    <summary class="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M12 13v5"/><path d="M9.5 15.5h5"/></svg>
-      Ajouter à mon agenda
-    </summary>
-    <div class="flex flex-wrap gap-x-4">
-      <a href={`${href}&cible=google`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-foreground underline">Google Agenda</a>
-      <a href={href} class="inline-flex min-h-[44px] items-center text-foreground underline">Apple, Outlook et autres</a>
-    </div>
-  </details>
-)}
+<style>
+  /* Ouverte, la pastille se distingue : on voit à quoi le choix se rapporte. */
+  .agenda-pastille[open] > summary {
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+  /* Ouverte, elle passe devant les boutons de la carte et devant la carte suivante. */
+  .agenda-pastille[open] {
+    z-index: 30;
+  }
+</style>

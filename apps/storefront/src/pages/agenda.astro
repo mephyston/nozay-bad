@@ -10,7 +10,6 @@ import InterclubsTabHint from '../components/InterclubsTabHint.svelte';
 import EventRow from '../components/EventRow.astro';
 import OpenPlayRow from '../components/OpenPlayRow.astro';
 import IndivCard from '../components/IndivCard.astro';
-import AddToCalendar from '../components/AddToCalendar.astro';
 import CalendarSubscribe from '../components/CalendarSubscribe.svelte';
 import { EventSignup, EventAttendees } from '@nba/events-ui';
 import { dateDuRendezVous } from '../lib/agenda';
@@ -498,9 +497,6 @@ const today = new Date().toISOString().slice(0, 10);
                     sessionId={row.session.id}
                     playerCount={row.session.playerCount}
                   />
-                  {row.session.status !== 'cancelled' && row.session.date >= today && (
-                    <AddToCalendar compact item={{ kind: 'open-play', id: row.session.id }} />
-                  )}
                 </div>
 
                 {openPlay.canOpen && row.session.status !== 'cancelled' && row.session.date >= today && (
@@ -525,6 +521,11 @@ const today = new Date().toISOString().slice(0, 10);
               <EventRow
                 event={event}
                 announcement={announcements.get(event.id) ?? null}
+                calendarItem={entry
+                  ? entry.provisional
+                    ? null
+                    : { kind: 'fixture', teamId: entry.fixture.teamId, dayNumber: entry.fixture.dayNumber, slot: entry.fixture.slot }
+                  : { kind: 'event', id: event.id }}
                 detail={entry
                   ? {
                       href: `/equipes/${entry.fixture.teamId}/journee/${entry.fixture.dayNumber}${entry.fixture.slot > 1 ? `?r=${entry.fixture.slot}` : ''}`,
@@ -551,7 +552,6 @@ const today = new Date().toISOString().slice(0, 10);
                       titre={event.title}
                       endpoint="/agenda"
                     />
-                    {!entry && <AddToCalendar compact item={{ kind: 'event', id: event.id }} />}
                   </div>
                 )}
 
@@ -585,21 +585,6 @@ const today = new Date().toISOString().slice(0, 10);
                 )}
 
                 {/* Une rencontre sans date ne s'ajoute pas : il n'y aurait rien de juste à inscrire. */}
-                {/*
-                  Sans ligne d'actions (pas d'inscription), le bouton d'agenda monte dans la
-                  colonne de droite, sous le chevron : il ne prend plus une ligne pour lui seul.
-                */}
-                {entry
-                  ? !entry.provisional && (
-                      <Fragment slot="aside">
-                        <AddToCalendar compact item={{ kind: 'fixture', teamId: entry.fixture.teamId, dayNumber: entry.fixture.dayNumber, slot: entry.fixture.slot }} />
-                      </Fragment>
-                    )
-                  : event.registration === 'none' && (
-                      <Fragment slot="aside">
-                        <AddToCalendar compact item={{ kind: 'event', id: event.id }} />
-                      </Fragment>
-                    )}
               </EventRow>
             </li>
           ); })())}
