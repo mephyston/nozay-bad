@@ -522,7 +522,16 @@ const today = new Date().toISOString().slice(0, 10);
               id={event.slug}
               class="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5"
             >
-              <EventRow event={event} announcement={announcements.get(event.id) ?? null}>
+              <EventRow
+                event={event}
+                announcement={announcements.get(event.id) ?? null}
+                detail={entry
+                  ? {
+                      href: `/equipes/${entry.fixture.teamId}/journee/${entry.fixture.dayNumber}${entry.fixture.slot > 1 ? `?r=${entry.fixture.slot}` : ''}`,
+                      label: `Voir la composition de ${entry.fixture.teamName}`
+                    }
+                  : null}
+              >
                 {event.registration !== 'none' && (
                   <div class="mt-3 flex flex-wrap items-center gap-2">
                     <EventSignup
@@ -561,21 +570,33 @@ const today = new Date().toISOString().slice(0, 10);
                         : entry.fixture.lineupExists
                           ? " vous n'êtes pas aligné sur cette journée"
                           : " composition pas encore saisie par votre capitaine"}
-                      {' · '}
-                      <a
-                        href={`/equipes/${entry.fixture.teamId}/journee/${entry.fixture.dayNumber}${entry.fixture.slot > 1 ? `?r=${entry.fixture.slot}` : ''}`}
-                        class="font-semibold text-primary hover:underline"
-                      >
-                        voir la composition
-                      </a>
+                      {/* Au téléphone, le chevron à droite du titre mène à la composition. */}
+                      <span class="hidden sm:inline">
+                        {' · '}
+                        <a
+                          href={`/equipes/${entry.fixture.teamId}/journee/${entry.fixture.dayNumber}${entry.fixture.slot > 1 ? `?r=${entry.fixture.slot}` : ''}`}
+                          class="font-semibold text-primary hover:underline"
+                        >
+                          voir la composition
+                        </a>
+                      </span>
                     </span>
                   </p>
                 )}
 
                 {/* Une rencontre sans date ne s'ajoute pas : il n'y aurait rien de juste à inscrire. */}
+                {/* Le même bouton rond que sur les cartes à inscription, à la même place : la ligne d'actions. */}
                 {entry
-                  ? !entry.provisional && <AddToCalendar item={{ kind: 'fixture', teamId: entry.fixture.teamId, dayNumber: entry.fixture.dayNumber, slot: entry.fixture.slot }} />
-                  : event.registration === 'none' && <AddToCalendar item={{ kind: 'event', id: event.id }} />}
+                  ? !entry.provisional && (
+                      <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <AddToCalendar compact item={{ kind: 'fixture', teamId: entry.fixture.teamId, dayNumber: entry.fixture.dayNumber, slot: entry.fixture.slot }} />
+                      </div>
+                    )
+                  : event.registration === 'none' && (
+                      <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <AddToCalendar compact item={{ kind: 'event', id: event.id }} />
+                      </div>
+                    )}
               </EventRow>
             </li>
           ); })())}
