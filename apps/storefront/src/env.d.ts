@@ -14,7 +14,7 @@ declare namespace App {
   interface Locals {
     session?: {
       email: string;
-      members: Array<{ id: number; firstName: string; lastName: string; licence: string; paid: boolean; expenseAuthorized: boolean }>;
+      members: Array<{ id: number; firstName: string; lastName: string; licence: string; paid: boolean; expenseAuthorized: boolean; accountHolder?: boolean }>;
       activeMemberId: number;
       /** Saison (code) au titre de laquelle l'accès a été accordé — voir `lib/season.ts`. */
       seasonCode: string;
