@@ -73,7 +73,7 @@ describe("abonnement à l'agenda", () => {
     expect(byId('calendar-address')?.textContent).toBe(LINKS.feed);
     const hrefs = Array.from(document.body.querySelectorAll('[data-testid="calendar-sheet"] a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual([LINKS.google, LINKS.webcal]);
-    expect(document.body.textContent).toContain('une fois leur date fixée par le capitaine');
+    expect(document.body.textContent).toContain('ne la partagez pas');
   });
 
   describe('sur Android', () => {
@@ -99,18 +99,7 @@ describe("abonnement à l'agenda", () => {
     });
   });
 
-  it("propose aussi l'adresse commune de toutes les rencontres, quand le club en a", async () => {
-    const target = document.createElement('div');
-    document.body.appendChild(target);
-    app = mount(CalendarSubscribe, { target, props: { firstName: 'Léo', clubFeedUrl: 'https://espace.example/calendrier/rencontres-du-club.ics' } });
-    flushSync();
-    byId('calendar-subscribe')!.click();
-    await settle();
-    const hrefs = Array.from(byId('calendar-club-feed')!.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('webcal://espace.example/calendrier/rencontres-du-club.ics');
-  });
-
-  it("sans équipes au club, pas d'adresse commune", async () => {
+  it("ne propose plus de suivre toutes les équipes : le panneau ne parle que de l'agenda de l'adhérent", async () => {
     app = await openSheet();
     expect(byId('calendar-club-feed')).toBeNull();
   });

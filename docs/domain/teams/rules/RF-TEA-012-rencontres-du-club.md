@@ -39,7 +39,7 @@ Chaque équipe a **sa** couleur, attribuée sur toutes les équipes de la saison
 
 **Notification « Rencontres du club ».** Le matin d'un jour de match, avec les anniversaires, un seul message annonce les rencontres **datées** du jour, trois au plus dans le corps. Elle part si le club tient la rubrique Interclubs, à tous ceux qui ont activé les notifications ; la catégorie est active par défaut et chacun s'en désabonne. Un joueur y lit aussi la ligne de sa propre équipe.
 
-**Abonnement d'agenda commun.** Une adresse unique, sans jeton, donne les rencontres datées de toutes les équipes. Elle ne porte rien de plus que la vue « Interclubs » et peut donc se partager. Elle se met à jour sous une heure.
+**Abonnement d'agenda commun.** Une adresse unique, sans jeton, donne les rencontres datées de toutes les équipes. Elle ne porte rien de plus que la vue « Interclubs » et peut donc se partager. Elle se met à jour sous une heure. **Elle n'est plus proposée dans le panneau d'abonnement du calendrier** (décembre 2026) : le panneau ne parle que de l'agenda de l'adhérent. L'adresse reste servie pour qui s'y est abonné.
 
 ---
 

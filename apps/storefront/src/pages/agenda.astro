@@ -386,11 +386,7 @@ const today = new Date().toISOString().slice(0, 10);
       <div class="mb-4 flex items-center gap-1">
         <h1 class="text-2xl font-bold text-foreground sm:text-3xl">Calendrier</h1>
         {featureOn(Astro.locals.club, 'calendar_feed') && active && (
-          <CalendarSubscribe
-            client:idle
-            firstName={active.firstName}
-            clubFeedUrl={teamsEnabled ? new URL('/calendrier/rencontres-du-club.ics', Astro.url.origin).toString() : null}
-          />
+          <CalendarSubscribe client:idle firstName={active.firstName} />
         )}
       </div>
 

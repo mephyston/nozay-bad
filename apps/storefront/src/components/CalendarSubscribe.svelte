@@ -3,7 +3,7 @@
   import { CalendarPlus } from '@lucide/svelte';
   import DiscoveryBubble from './DiscoveryBubble.svelte';
   import { Sheet } from '@nba/ui';
-  import { androidBrowserLink, calendarLinks, calendarMailLink, isAndroid, type CalendarLinks } from '../lib/calendar-feed';
+  import { androidBrowserLink, calendarMailLink, isAndroid, type CalendarLinks } from '../lib/calendar-feed';
 
   /**
    * L'abonnement du profil actif à son agenda.
@@ -15,23 +15,9 @@
    */
   interface Props {
     firstName: string;
-    /** L'adresse commune des rencontres de toutes les équipes, quand le club en a. */
-    clubFeedUrl?: string | null;
   }
 
-  let { firstName, clubFeedUrl = null }: Props = $props();
-  const clubLinks = $derived(clubFeedUrl ? calendarLinks(clubFeedUrl) : null);
-  let clubCopied = $state(false);
-
-  async function copyClub() {
-    if (!clubLinks) return;
-    try {
-      await navigator.clipboard.writeText(clubLinks.feed);
-      clubCopied = true;
-    } catch {
-      error = "La copie a échoué : sélectionnez l'adresse à la main.";
-    }
-  }
+  let { firstName }: Props = $props();
 
   const ENDPOINT = '/api/agenda/abonnement';
 
@@ -150,10 +136,12 @@
     }
   }
 
-  const button = 'inline-flex min-h-[44px] w-full items-center justify-center rounded-lg px-4 text-sm font-semibold disabled:opacity-50';
-  // Le panneau a l'orange de la bannière : la commande principale en blanc, les autres en contour.
+  // Le panneau a l'orange de la bannière, et ses boutons celui de la bannière : à la largeur
+  // de leur texte, rangés et centrés sur une ligne (`rangee`), qui passe à la suivante faute de place.
+  const button = 'inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-sm font-bold shadow-sm disabled:opacity-50';
   const primary = `${button} bg-primary-foreground text-primary`;
-  const secondary = `${button} border border-primary-foreground/50 text-primary-foreground hover:bg-black/10`;
+  const secondary = primary;
+  const rangee = 'flex flex-wrap justify-center gap-2';
 </script>
 
 <!-- Une simple icône à côté du titre : son nom passe par aria-label, et par title au survol. -->
@@ -197,10 +185,12 @@
   <Sheet.Content side="bottom" class="max-h-[90dvh] gap-0 overflow-y-auto rounded-t-[1.25rem] border-0 bg-primary p-0 text-primary-foreground md:rounded-none" data-testid="calendar-sheet">
     <div class="space-y-4 px-4 pt-6 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))] sm:px-6">
     <Sheet.Header class="p-0 pr-10">
-      <Sheet.Title>L'agenda de {firstName} dans votre calendrier</Sheet.Title>
+      <!-- Abonné, le titre le dit : plus besoin d'une phrase pour l'annoncer en dessous. -->
+      <Sheet.Title class="font-bold text-primary-foreground">
+        {subscribed === true && !links ? `L'agenda de ${firstName} est synchronisé` : `L'agenda de ${firstName} dans votre calendrier`}
+      </Sheet.Title>
       <Sheet.Description class="text-primary-foreground/90">
-        Les rendez-vous du club, ainsi que les rencontres d'interclubs et les inscriptions au jeu libre de
-        {firstName}, s'ajoutent à Google Agenda, Apple Calendrier ou Outlook, et suivent les changements.
+        Rendez-vous, rencontres et jeu libre de {firstName} dans votre agenda, toujours à jour.
       </Sheet.Description>
     </Sheet.Header>
 
@@ -219,16 +209,16 @@
         <ol class="list-decimal space-y-3 pl-5" data-testid="calendar-android-steps">
           <li class="space-y-2">
             <span>Copiez l'adresse.</span>
-            <button type="button" class={primary} onclick={copy} data-testid="calendar-copy">
+            <div class={rangee}><button type="button" class={primary} onclick={copy} data-testid="calendar-copy">
               {copied ? 'Adresse copiée' : "Copier l'adresse"}
-            </button>
+            </button></div>
           </li>
           <li class="space-y-2">
             <span>
               Ouvrez la page « Ajouter à partir de l'URL » de Google, collez l'adresse, puis touchez « Ajouter un agenda ».
               Si Google vous renvoie vers l'application ou n'affiche pas ce champ, cochez « Version pour ordinateur » dans le menu ⋮ de Chrome.
             </span>
-            <a href={androidBrowserLink()} class={secondary} data-testid="calendar-android-google">Ouvrir Google Agenda dans Chrome</a>
+            <div class={rangee}><a href={androidBrowserLink()} class={secondary} data-testid="calendar-android-google">Ouvrir Google Agenda dans Chrome</a></div>
           </li>
           <li>
             Dans l'application Google Agenda : menu ☰, Paramètres, touchez le nom du nouvel agenda, puis activez « Synchroniser ».
@@ -236,70 +226,50 @@
           </li>
         </ol>
         <p class="opacity-90">Plus simple depuis un ordinateur ? Envoyez-vous l'adresse : elle ne sera plus affichée ici.</p>
-        <a href={calendarMailLink(links.feed, firstName)} class={secondary} data-testid="calendar-mail">M'envoyer l'adresse par e-mail</a>
+        <div class={rangee}><a href={calendarMailLink(links.feed, firstName)} class={secondary} data-testid="calendar-mail">M'envoyer l'adresse par e-mail</a></div>
         <p class="break-all rounded-lg bg-black/15 p-3 font-mono text-xs opacity-90" data-testid="calendar-address">{links.feed}</p>
       {:else if links}
         <p class="font-medium">Votre adresse est prête : choisissez votre application.</p>
+        <div class={rangee}>
         <a href={links.google} target="_blank" rel="noopener noreferrer" class={primary}>Google Agenda</a>
         <a href={links.webcal} class={secondary}>Apple Calendrier, Outlook</a>
         <button type="button" class={secondary} onclick={copy} data-testid="calendar-copy">
           {copied ? 'Adresse copiée' : "Copier l'adresse"}
         </button>
+        </div>
         <p class="break-all rounded-lg bg-black/15 p-3 font-mono text-xs opacity-90" data-testid="calendar-address">{links.feed}</p>
         <p class="opacity-90">Cette adresse ne sera plus affichée.</p>
       {:else if subscribed === false}
-        <button type="button" class={primary} disabled={loading} onclick={create} data-testid="calendar-create">
+        <div class={rangee}><button type="button" class={primary} disabled={loading} onclick={create} data-testid="calendar-create">
           Créer mon adresse d'abonnement
-        </button>
+        </button></div>
       {:else if subscribed === true}
-        <p class="font-medium">L'abonnement de {firstName} est actif.</p>
         {#if confirming === 'replace'}
           <p class="opacity-90">L'ancienne adresse cessera de fonctionner d'ici une heure : il faudra vous réabonner avec la nouvelle.</p>
-          <button type="button" class={primary} disabled={loading} onclick={create} data-testid="calendar-confirm-replace">Remplacer l'adresse</button>
-          <button type="button" class={secondary} onclick={() => (confirming = null)}>Annuler</button>
+          <div class={rangee}>
+            <button type="button" class={primary} disabled={loading} onclick={create} data-testid="calendar-confirm-replace">Remplacer l'adresse</button>
+            <button type="button" class={secondary} onclick={() => (confirming = null)}>Annuler</button>
+          </div>
         {:else if confirming === 'stop'}
           <p class="opacity-90">Le calendrier cessera de se mettre à jour d'ici une heure.</p>
-          <button type="button" class={primary} disabled={loading} onclick={stop} data-testid="calendar-confirm-stop">Arrêter l'abonnement</button>
-          <button type="button" class={secondary} onclick={() => (confirming = null)}>Annuler</button>
+          <div class={rangee}>
+            <button type="button" class={primary} disabled={loading} onclick={stop} data-testid="calendar-confirm-stop">Arrêter l'abonnement</button>
+            <button type="button" class={secondary} onclick={() => (confirming = null)}>Annuler</button>
+          </div>
         {:else}
-          <button type="button" class={secondary} onclick={() => (confirming = 'replace')} data-testid="calendar-replace">Obtenir une nouvelle adresse</button>
-          <button type="button" class={secondary} onclick={() => (confirming = 'stop')} data-testid="calendar-stop">Arrêter l'abonnement</button>
+          <div class={rangee}>
+            <button type="button" class={secondary} onclick={() => (confirming = 'replace')} data-testid="calendar-replace">Obtenir une nouvelle adresse</button>
+            <button type="button" class={secondary} onclick={() => (confirming = 'stop')} data-testid="calendar-stop">Arrêter l'abonnement</button>
+          </div>
         {/if}
       {:else if loading}
         <p class="opacity-90">Chargement…</p>
       {/if}
 
       {#if subscribed !== null || links}
-        <ul class="list-disc space-y-1 pl-5 opacity-90">
-          <li>Les rencontres d'interclubs apparaissent une fois leur date fixée par le capitaine.</li>
-          <li>Les changements peuvent mettre plusieurs heures à arriver, parfois une journée avec Google : pour une annulation de dernière minute, fiez-vous aux notifications.</li>
-          <li>Cette adresse donne accès à l'agenda de {firstName} : ne la partagez pas.</li>
-        </ul>
+        <p class="opacity-90">Cette adresse donne accès à l'agenda de {firstName} : ne la partagez pas.</p>
       {/if}
 
-      {#if clubLinks}
-        <!--
-          Une adresse commune, sans jeton : elle ne porte que ce que tout adhérent voit déjà dans
-          le calendrier (quand, où, contre qui), et peut donc se partager.
-        -->
-        <section class="space-y-2 border-t border-primary-foreground/30 pt-3" data-testid="calendar-club-feed">
-          <p class="font-medium">Suivre toutes les équipes du club</p>
-          <p class="opacity-90">Les rencontres datées de toutes les équipes, sans les compositions. Une adresse commune, qui peut se partager.</p>
-          {#if android}
-            <button type="button" class={secondary} onclick={copyClub} data-testid="calendar-club-copy">
-              {clubCopied ? 'Adresse copiée' : "Copier l'adresse des rencontres"}
-            </button>
-            <p class="opacity-90">Puis ajoutez-la depuis la page de Google, comme ci-dessus, et activez « Synchroniser ».</p>
-            <a href={androidBrowserLink()} class={secondary}>Ouvrir Google Agenda dans Chrome</a>
-          {:else}
-            <a href={clubLinks.google} target="_blank" rel="noopener noreferrer" class={secondary}>Google Agenda</a>
-            <a href={clubLinks.webcal} class={secondary}>Apple Calendrier, Outlook</a>
-            <button type="button" class={secondary} onclick={copyClub} data-testid="calendar-club-copy">
-              {clubCopied ? 'Adresse copiée' : "Copier l'adresse des rencontres"}
-            </button>
-          {/if}
-        </section>
-      {/if}
     </div>
     </div>
   </Sheet.Content>
