@@ -41,10 +41,10 @@ const label = Astro.props.label ? `Ajouter « ${Astro.props.label} » à mon age
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
       </span>
     </summary>
-    <div class="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-lg border border-border bg-popover p-1 text-sm shadow-lg">
-      <p class="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">Ajouter à mon agenda</p>
-      <a href={`${href}&cible=google`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center rounded px-3 text-foreground hover:bg-muted">Google Agenda</a>
-      <a href={href} class="inline-flex min-h-[44px] items-center rounded px-3 text-foreground hover:bg-muted">Apple, Outlook et autres</a>
+    <div class="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-xl bg-primary p-1 text-sm text-primary-foreground shadow-xl ring-2 ring-card">
+      <p class="px-3 pb-1 pt-2 text-xs font-bold opacity-90">Ajouter à mon agenda</p>
+      <a href={`${href}&cible=google`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-black/10">Google Agenda</a>
+      <a href={href} class="inline-flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-black/10">Apple, Outlook et autres</a>
     </div>
   </details>
 ) : (
