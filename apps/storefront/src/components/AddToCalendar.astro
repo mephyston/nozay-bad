@@ -20,7 +20,7 @@ const href = `/api/agenda/evenement.ics?${calendarItemQuery(Astro.props.item)}`;
 {featureOn(Astro.locals.club, 'calendar_feed') && Astro.props.compact && (
   <details class="relative text-sm">
     <summary
-      class="inline-flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-border text-primary hover:bg-muted [&::-webkit-details-marker]:hidden"
+      class="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-border text-primary hover:bg-muted md:size-8 [&::-webkit-details-marker]:hidden"
       aria-label="Ajouter à mon agenda"
       title="Ajouter à mon agenda"
     >

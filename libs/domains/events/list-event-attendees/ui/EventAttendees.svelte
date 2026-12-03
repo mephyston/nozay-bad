@@ -63,7 +63,7 @@
       variant="outline"
       onclick={ouvrir}
       disabled={busy}
-      class="min-h-[40px] gap-1.5 rounded-full px-3"
+      class="gap-1.5 rounded-full px-3"
       aria-label={`Voir qui vient : ${attendeeCount} personne${attendeeCount > 1 ? 's' : ''}`}
     >
       <Users class="size-4" />

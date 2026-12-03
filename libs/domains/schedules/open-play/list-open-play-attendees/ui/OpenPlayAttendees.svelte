@@ -71,7 +71,7 @@
       variant="outline"
       onclick={toggle}
       disabled={busy}
-      class="min-h-[40px] gap-1.5 rounded-full px-3"
+      class="gap-1.5 rounded-full px-3"
       aria-label={`Voir qui vient : ${playerCount} joueur${playerCount > 1 ? 's' : ''}`}
     >
       <Users class="size-4" />

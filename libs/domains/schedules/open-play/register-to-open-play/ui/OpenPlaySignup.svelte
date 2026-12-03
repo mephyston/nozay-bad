@@ -125,7 +125,7 @@
 
 {#if compact}
   {#if open}
-    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'outline' : 'default'} class="min-h-[40px] font-bold">
+    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'outline' : 'default'} class="font-bold">
       {registered ? `Inscrit ✓${guests.length > 0 ? ` · +${guests.length}` : ''}` : 'Je viens'}
     </Button>
   {:else}
