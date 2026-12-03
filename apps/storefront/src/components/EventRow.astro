@@ -73,7 +73,7 @@ const end = event.endsAt ? parse(event.endsAt) : null;
 const sameDay = end !== null && end.toDateString() === start.toDateString();
 ---
 
-<div class="flex items-stretch gap-3 sm:gap-4">
+<div class="relative flex items-stretch gap-3 sm:gap-4">
   <DatePill date={start} family={FAMILY[event.category] ?? 'club'} />
 
   <div class="min-w-0 flex-1">
@@ -171,16 +171,28 @@ const sameDay = end !== null && end.toDateString() === start.toDateString();
     du titre dit la même chose, comme sur une liste iOS. Il mène à l'actualité, ou à
     défaut à la fiche externe — là où mène déjà le titre ; pour une rencontre, à la
     composition (`detail`).
+
+    Et ce n'est pas la seule cible : son lien s'étend à toute la ligne (`after:inset-0`),
+    comme une ligne de liste iOS. Les commandes de la carte — inscription, qui vient,
+    agenda — passent au-dessus (`relative z-10`) et gardent leur appui.
   */}
-  {chevron && (
-    <a
-      href={chevron.href}
-      target={chevron.external ? '_blank' : undefined}
-      rel={chevron.external ? 'noopener noreferrer' : undefined}
-      class="-mr-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center self-start rounded-full text-muted-foreground hover:bg-muted sm:hidden"
-      aria-label={chevron.label}
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-    </a>
+  {(chevron || Astro.slots.has('aside')) && (
+    <div class="-mr-2 -mt-2 flex shrink-0 flex-col items-center gap-1 self-start">
+    {chevron && (
+      <a
+        href={chevron.href}
+        target={chevron.external ? '_blank' : undefined}
+        rel={chevron.external ? 'noopener noreferrer' : undefined}
+        class="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground after:absolute after:inset-0 after:content-[''] hover:bg-muted sm:hidden"
+        aria-label={chevron.label}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </a>
+    )}
+      {/* Une action qui n'a pas sa ligne à elle : « Ajouter à mon agenda », sous le chevron. */}
+      <div class="relative z-10">
+        <slot name="aside" />
+      </div>
+    </div>
   )}
 </div>

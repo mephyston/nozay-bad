@@ -62,7 +62,7 @@ const today = new Date().toISOString().slice(0, 10);
       {session ? (
         <OpenPlayRow session={session}>
           {/* Une seule ligne d'actions, comme dans le calendrier. */}
-          <div class="mt-3 flex flex-wrap items-center gap-2">
+          <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
             <OpenPlaySignup
               client:load
               compact
@@ -102,7 +102,7 @@ const today = new Date().toISOString().slice(0, 10);
       ) : (
       <EventRow event={rendezVous} {announcement}>
         {rendezVous.registration !== 'none' && (
-          <div class="mt-3 flex flex-wrap items-center gap-2">
+          <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
             <EventSignup
               client:load
               compact
@@ -125,9 +125,9 @@ const today = new Date().toISOString().slice(0, 10);
           </div>
         )}
         {rendezVous.registration === 'none' && (
-          <div class="mt-3 flex flex-wrap items-center gap-2">
+          <Fragment slot="aside">
             <AddToCalendar compact item={{ kind: 'event', id: rendezVous.id }} />
-          </div>
+          </Fragment>
         )}
       </EventRow>
       )}

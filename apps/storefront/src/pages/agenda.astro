@@ -480,7 +480,7 @@ const today = new Date().toISOString().slice(0, 10);
                   Une seule ligne d'actions : s'inscrire, voir qui vient, ajouter à son agenda.
                   Trois boutons pleine largeur empilés prenaient cinq lignes au téléphone.
                 */}
-                <div class="mt-3 flex flex-wrap items-center gap-2">
+                <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
                   <OpenPlaySignup
                     client:load
                     compact
@@ -533,7 +533,7 @@ const today = new Date().toISOString().slice(0, 10);
                   : null}
               >
                 {event.registration !== 'none' && (
-                  <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
                     <EventSignup
                       client:load
                       compact
@@ -585,17 +585,20 @@ const today = new Date().toISOString().slice(0, 10);
                 )}
 
                 {/* Une rencontre sans date ne s'ajoute pas : il n'y aurait rien de juste à inscrire. */}
-                {/* Le même bouton rond que sur les cartes à inscription, à la même place : la ligne d'actions. */}
+                {/*
+                  Sans ligne d'actions (pas d'inscription), le bouton d'agenda monte dans la
+                  colonne de droite, sous le chevron : il ne prend plus une ligne pour lui seul.
+                */}
                 {entry
                   ? !entry.provisional && (
-                      <div class="mt-3 flex flex-wrap items-center gap-2">
+                      <Fragment slot="aside">
                         <AddToCalendar compact item={{ kind: 'fixture', teamId: entry.fixture.teamId, dayNumber: entry.fixture.dayNumber, slot: entry.fixture.slot }} />
-                      </div>
+                      </Fragment>
                     )
                   : event.registration === 'none' && (
-                      <div class="mt-3 flex flex-wrap items-center gap-2">
+                      <Fragment slot="aside">
                         <AddToCalendar compact item={{ kind: 'event', id: event.id }} />
-                      </div>
+                      </Fragment>
                     )}
               </EventRow>
             </li>
