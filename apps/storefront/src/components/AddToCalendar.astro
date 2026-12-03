@@ -27,7 +27,7 @@ const label = Astro.props.label ? `Ajouter « ${Astro.props.label} » à mon age
 ---
 
 {featureOn(Astro.locals.club, 'calendar_feed') ? (
-  <details class="agenda-pastille relative z-10 shrink-0 self-start">
+  <details name="agenda-pastille" class="agenda-pastille relative z-10 shrink-0 self-start">
     <summary
       class="relative block cursor-pointer list-none rounded-lg [&::-webkit-details-marker]:hidden"
       aria-label={label}
@@ -61,3 +61,28 @@ const label = Astro.props.label ? `Ajouter « ${Astro.props.label} » à mon age
     z-index: 30;
   }
 </style>
+
+<script>
+  /*
+    Une seule bulle à la fois : ouvrir une pastille ferme les autres (l'attribut `name`
+    le fait déjà dans les navigateurs récents, ceci couvre les autres). Un toucher ailleurs
+    ou Échap referme la bulle ouverte.
+  */
+  const pastilles = () => [...document.querySelectorAll<HTMLDetailsElement>('details.agenda-pastille')];
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const cible = event.target;
+      if (!(cible instanceof HTMLDetailsElement) || !cible.classList.contains('agenda-pastille') || !cible.open) return;
+      for (const autre of pastilles()) if (autre !== cible) autre.open = false;
+    },
+    true
+  );
+  document.addEventListener('click', (event) => {
+    const dedans = (event.target as Element | null)?.closest?.('details.agenda-pastille');
+    for (const pastille of pastilles()) if (pastille !== dedans) pastille.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') for (const pastille of pastilles()) pastille.open = false;
+  });
+</script>
