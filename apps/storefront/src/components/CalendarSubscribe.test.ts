@@ -151,4 +151,18 @@ describe("abonnement à l'agenda", () => {
     app = await openSheet();
     expect(document.body.textContent).toContain('Abonnement indisponible.');
   });
+
+  it("parle à la première personne au titulaire, et nomme l'enfant rattaché", async () => {
+    app = await openSheet();
+    expect(document.querySelector('[data-testid="calendar-sheet"]')?.textContent).toContain('Mon agenda');
+    unmount(app);
+    document.body.innerHTML = '';
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    app = mount(CalendarSubscribe, { target, props: { firstName: 'Léo', owner: false } });
+    flushSync();
+    byId('calendar-subscribe')!.click();
+    await settle();
+    expect(document.querySelector('[data-testid="calendar-sheet"]')?.textContent).toContain("L'agenda de Léo");
+  });
 });

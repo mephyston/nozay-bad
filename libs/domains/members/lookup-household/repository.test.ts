@@ -77,6 +77,12 @@ describe('LookupHouseholdRepository', () => {
       expect(res.members.find((m) => m.firstName === 'Léa')?.paid).toBe(false);
     });
 
+    it('distingue le titulaire du compte des enfants rattachés par l’adresse du parent', async () => {
+      const res = await lookup('parent@ex.fr');
+      expect(res.members.find((m) => m.firstName === 'Papa')?.accountHolder).toBe(true);
+      expect(res.members.find((m) => m.firstName === 'Léa')?.accountHolder).toBe(false);
+    });
+
     it('résout la licence d’un enfant vers l’email du foyer et débloque tout le foyer', async () => {
       const res = await lookup('1000001');
       expect(res.status).toBe('granted');

@@ -43,6 +43,11 @@ export interface SessionMember {
   licence: string;
   paid: boolean;
   expenseAuthorized: boolean;
+  /**
+   * Titulaire du compte (retrouvé par sa propre adresse) ou enfant rattaché à celui d'un
+   * parent. Absent d'une session ouverte avant son ajout : elle vaut alors « titulaire ».
+   */
+  accountHolder?: boolean;
 }
 
 export interface SessionPayload {

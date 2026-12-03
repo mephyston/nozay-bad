@@ -11,6 +11,12 @@ export interface HouseholdMember {
   licence: string;
   paid: boolean;
   expenseAuthorized: boolean;
+  /**
+   * Retrouvé par **sa propre** adresse, et non par celle d'un parent : c'est le titulaire du
+   * compte, et l'écran peut lui parler à la première personne (« mon agenda »). Un enfant
+   * rattaché au compte de son parent vaut `false`.
+   */
+  accountHolder: boolean;
 }
 
 /**
@@ -90,6 +96,7 @@ export class LookupHouseholdRepository {
         licence: personsTable.licence,
         paid: membershipsTable.paid,
         expenseAuthorized: membershipsTable.expenseAuthorized,
+        accountHolder: sql<number>`coalesce(lower(${personsTable.email}) = ${email}, 0)`,
         status: membershipsTable.status
       })
       .from(membershipsTable)
@@ -105,7 +112,7 @@ export class LookupHouseholdRepository {
         )
       )
       .all();
-    return rows as Array<HouseholdMember & { status: string }>;
+    return rows.map((row) => ({ ...row, accountHolder: Boolean(row.accountHolder) })) as Array<HouseholdMember & { status: string }>;
   }
 
   /** Le statut ne quitte pas le domaine : la session n'en a pas besoin, et il alourdirait le cookie. */

@@ -15,9 +15,22 @@
    */
   interface Props {
     firstName: string;
+    /**
+     * Le profil actif est-il celui du titulaire du compte ? Oui : l'écran parle à la première
+     * personne (« mon agenda »). Non — un enfant rattaché au compte de son parent — : il
+     * nomme l'enfant (« l'agenda de Léo »).
+     */
+    owner?: boolean;
   }
 
-  let { firstName }: Props = $props();
+  let { firstName, owner = true }: Props = $props();
+  const titreSynchro = $derived(owner ? 'Mon agenda est synchronisé' : `L'agenda de ${firstName} est synchronisé`);
+  const titreAbonner = $derived(owner ? 'Mon agenda dans mon calendrier' : `L'agenda de ${firstName} dans mon calendrier`);
+  const chapo = $derived(
+    owner
+      ? 'Mes rendez-vous, rencontres et séances de jeu libre dans mon calendrier, toujours à jour.'
+      : `Les rendez-vous, rencontres et séances de jeu libre de ${firstName} dans mon calendrier, toujours à jour.`
+  );
 
   const ENDPOINT = '/api/agenda/abonnement';
 
@@ -187,10 +200,10 @@
     <Sheet.Header class="p-0 pr-10">
       <!-- Abonné, le titre le dit : plus besoin d'une phrase pour l'annoncer en dessous. -->
       <Sheet.Title class="font-bold text-primary-foreground">
-        {subscribed === true && !links ? `L'agenda de ${firstName} est synchronisé` : `L'agenda de ${firstName} dans votre calendrier`}
+        {subscribed === true && !links ? titreSynchro : titreAbonner}
       </Sheet.Title>
       <Sheet.Description class="text-primary-foreground/90">
-        Rendez-vous, rencontres et jeu libre de {firstName} dans votre agenda, toujours à jour.
+        {chapo}
       </Sheet.Description>
     </Sheet.Header>
 
@@ -267,7 +280,7 @@
       {/if}
 
       {#if subscribed !== null || links}
-        <p class="opacity-90">Cette adresse donne accès à l'agenda de {firstName} : ne la partagez pas.</p>
+        <p class="opacity-90">Cette adresse est personnelle : ne la partagez pas.</p>
       {/if}
 
     </div>
