@@ -6,6 +6,7 @@ paths:
   - "vitest.aliases.ts"
   - "apps/*/astro.config.mjs"
   - ".storybook/**"
+  - ".github/workflows/**"
   - "libs/shared/ui/**"
   - "**/project.json"
   - "nx.json"
@@ -30,3 +31,4 @@ Il n'y a pas de workspaces npm : `libs/*` ne se résout que par alias, et chaque
 - Les builds inlinent l'environnement (`PUBLIC_APP_ENV`, VAPID, URLs, `VITE_APP_VERSION`) : toute variable lue au build est déclarée en `inputs` `{ "env": … }` de la cible `build`, sinon un cache staging peut être resservi en production.
 - `@lucide/svelte` n'exporte plus les logos de marques : seul le build le voit (« Missing export »).
 - Une dépendance découverte tard par Vite fait tomber `astro dev` (chunk périmé côté workerd) : la pré-déclarer dans `vite.optimizeDeps.include`, la liste se lit dans `apps/<app>/.astro/dev.log` (`dependency optimized:`).
+- Cache CI d'un outil téléchargé (navigateurs Playwright…) : clé sur **la version de l'outil**, jamais sur `hashFiles('package-lock.json')` — sinon chaque mise à jour de dépendance le jette (12 min de réinstallation sur le chemin du déploiement). Tout `apt` (`install-deps`) est borné par `timeout-minutes` et `continue-on-error`.
