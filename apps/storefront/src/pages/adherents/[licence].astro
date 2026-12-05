@@ -149,7 +149,8 @@ const fromCompte = Astro.url.searchParams.get('de') === 'compte';
   toutes les fiches vivent. Une page de détail sans sortie est un cul-de-sac.
 */
 const retour = fromTeam
-  ? { href: `/equipes/${fromTeam.id}`, label: `Retour à ${fromTeam.name ?? "l'équipe"}` }
+  ? // L'effectif a sa page : c'est de là qu'on ouvre une fiche, c'est là qu'on revient.
+    { href: `/equipes/${fromTeam.id}/effectif`, label: `Retour à l'effectif${fromTeam.name ? ` de ${fromTeam.name}` : ''}` }
   : fromDirectory
     ? { href: directoryHref, label: 'Retour aux joueurs' }
     : fromCompte || isMe

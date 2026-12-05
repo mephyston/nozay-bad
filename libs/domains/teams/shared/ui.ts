@@ -13,3 +13,4 @@ export { default as ChampionshipRulesPanel } from '../list-championship-settings
 export { default as ReferenceDatesPanel } from '../list-championship-settings/ui/ReferenceDatesPanel.svelte';
 export { default as RankingChip } from './ui/RankingChip.svelte';
 export { parMoyenneElo } from './elo';
+export { effectifAvecRoles, journeesParEpoque, type MembreDEffectif } from '../get-team/ui/team-page-model';

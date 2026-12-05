@@ -1,0 +1,75 @@
+---
+/**
+ * Une journée du calendrier d'une équipe : toute la ligne mène à la journée.
+ *
+ * Sortie de la page d'équipe quand le calendrier s'est scindé en « à venir » et
+ * « passées » : la même ligne s'y rend deux fois, la seconde estompée.
+ */
+interface Props {
+  day: any;
+  teamId: number;
+  /** Effectifs publiés : sans eux, les journées ne s'ouvrent pas encore. */
+  published: boolean;
+  canCompose: boolean;
+  /** Journée passée : estompée, et plus rien à composer. */
+  passee?: boolean;
+}
+
+const { day, teamId, published, canCompose, passee = false } = Astro.props;
+
+const Row = published ? 'a' : 'div';
+const href = published ? `/equipes/${teamId}/journee/${day.number}${day.slot > 1 ? `?r=${day.slot}` : ''}` : undefined;
+
+const frenchDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+---
+
+{/*
+  Toute la ligne mène à la journée, et le chevron le dit. « Composer » reste nommé :
+  il annonce qu'on va écrire, ce qu'un chevron ne promet pas.
+*/}
+<li class:list={[passee && 'text-muted-foreground']}>
+  <Row
+    href={href}
+    class="-mx-2 flex min-h-[3.25rem] items-center justify-between gap-3 rounded-lg px-2 py-2 no-underline transition-colors hover:bg-muted/40"
+  >
+    <div class="min-w-0">
+      <p class:list={['font-medium', passee && 'text-muted-foreground']}>
+        {day.label ?? `Journée ${day.number}`}
+        {/*
+          Le régional dispute deux rencontres par journée, donc deux compositions :
+          l'adversaire les distingue bien mieux qu'un rang.
+        */}
+        {day.fixtureLabel && <span class="ml-1 text-muted-foreground">· {day.fixtureLabel}</span>}
+        {day.kind === 'playoff' && <span class="ml-1 text-xs text-muted-foreground">(si qualifié)</span>}
+      </p>
+      {/*
+        La date réelle prime : c'est elle qui dit quand se présenter. La semaine
+        théorique reste rappelée en cas de report, parce qu'elle porte les règles.
+      */}
+      <p class="text-xs text-muted-foreground">
+        {day.playedAt
+          ? `${frenchDate(day.playedAt.slice(0, 10))}${day.playedAt.slice(11, 16) !== '00:00' ? ` à ${day.playedAt.slice(11, 16)}` : ''}`
+          : `semaine du ${frenchDate(day.weekStart)}`}
+        {day.venue ? ` · ${day.venue}` : ''}
+        {!day.fixtureLabel && day.opponent ? ` · ${day.opponent}` : ''}
+      </p>
+      {day.outsideTheoreticalWeek && !passee && (
+        <p class="text-xs text-warning">Reportée — journée du calendrier : semaine du {frenchDate(day.weekStart)}</p>
+      )}
+      {day.filledLines > 0 && (
+        <p class="text-xs text-muted-foreground">
+          {day.filledLines} ligne(s) composée(s)
+          {/* Seul le staff reçoit un brouillon : il doit savoir que l'équipe ne le voit pas. */}
+          {day.lineupStatus === 'draft' && ' · brouillon, non publié'}
+        </p>
+      )}
+    </div>
+    <span class="flex shrink-0 items-center gap-2">
+      {canCompose && !passee && <span class="whitespace-nowrap rounded-md border px-3 py-1.5 text-xs">Composer</span>}
+      {published && (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      )}
+    </span>
+  </Row>
+</li>

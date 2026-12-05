@@ -1,0 +1,129 @@
+---
+import { RankingChip, effectifAvecRoles } from '@nba/teams-ui';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import PageTitle from '../../../components/PageTitle.astro';
+import MobileNav from '../../../components/MobileNav.svelte';
+import { env as cfEnv } from 'cloudflare:workers';
+import { createApiClient } from '@nba/api-client';
+import { resolveEnv } from '../../../lib/request-context';
+import { Badge, MemberAvatar } from '@nba/ui';
+
+/**
+ * L'effectif d'une équipe, sur sa propre page.
+ *
+ * Il vivait sur la page d'équipe, entre un bloc « Staff » et le calendrier ; le
+ * capitaine devait le traverser chaque semaine pour atteindre la journée à composer.
+ * Capitaine et vice-capitaine sont désormais signalés en face de leur nom.
+ */
+const session = Astro.locals.session;
+const env = resolveEnv(Astro.locals) ?? cfEnv;
+
+const active = session?.members.find((m) => m.id === session.activeMemberId);
+const viewerLicence = String(active?.licence ?? '').replace(/\D/g, '').padStart(8, '0');
+
+const teamId = Number(Astro.params.id);
+if (!Number.isSafeInteger(teamId) || teamId < 1) return Astro.redirect('/equipes');
+
+const api = createApiClient(env);
+
+let team: any = null;
+let errorMsg: string | null = null;
+
+try {
+  const res = await api.fetch(`http://localhost/teams/${teamId}?licence=${encodeURIComponent(viewerLicence)}`);
+  if (!res.ok) return Astro.redirect('/equipes');
+  team = ((await res.json()) as any).data;
+} catch {
+  errorMsg = "Cette équipe n'est pas consultable pour le moment.";
+}
+
+// Effectifs non publiés : rien à montrer ici, la page d'équipe le dit déjà.
+if (team && !team.rostersPublished) return Astro.redirect(`/equipes/${teamId}`);
+
+const membres = team ? effectifAvecRoles(team.roster ?? [], team.captain, team.viceCaptain) : [];
+
+const name = (p: any) => (p ? `${p.firstName} ${p.lastName}`.trim() : '—');
+
+/**
+ * Portrait d'un joueur, ou `null` s'il n'en a pas.
+ *
+ * `/api/adherents/photo/…` et non une adresse de fichier : le middleware laisse passer
+ * sans session tout ce qui ressemble à une image, sauf sous `/api/`. Les portraits ne
+ * sortent du bucket privé que pour un adhérent connecté, et c'est ce préfixe qui le tient.
+ */
+const photoSrc = (p: any): string | null =>
+  p?.photoUpdatedAt
+    ? `/api/adherents/photo/${String(p.licence).replace(/\D/g, '').padStart(8, '0')}?size=128&v=${p.photoUpdatedAt}`
+    : null;
+const frenchDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+---
+
+<Layout title={`Effectif — ${team?.name ?? 'Équipe'}`}>
+  <Header currentPath="/equipes" />
+
+  <main class="flex-1 p-3 sm:p-6 w-full pb-nav md:pb-6 max-w-4xl mx-auto space-y-6">
+    {errorMsg && (
+      <div class="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        {errorMsg}
+      </div>
+    )}
+
+    {team && (
+      <>
+        <PageTitle title={`Effectif — ${team.name}`} retour={{ href: `/equipes/${teamId}`, label: "Retour à l'équipe" }}>
+          <p class="text-muted-foreground text-sm">
+            {team.championshipLabel} · {team.divisionLabel}
+            {team.poolLabel ? ` · poule ${team.poolLabel}` : ''}
+          </p>
+          {team.referenceEloDate && (
+            <p class="text-xs text-muted-foreground">Classements au {frenchDate(team.referenceEloDate)}</p>
+          )}
+        </PageTitle>
+
+        <section class="rounded-lg border p-4 space-y-3">
+          <h2 class="font-semibold text-sm">{team.roster.length} joueur{team.roster.length > 1 ? 's' : ''}</h2>
+          {membres.length === 0 ? (
+            <p class="text-sm text-muted-foreground">Aucun joueur déclaré dans l'effectif.</p>
+          ) : (
+            <ul class="divide-y text-sm" data-testid="team-roster">
+              {membres.map(({ joueur: p, role, horsEffectif }) => (
+                <li class="py-2 flex items-center justify-between gap-3">
+                  {/*
+                    Seule porte d'entrée vers la fiche d'un autre adhérent : il n'existe
+                    aucun annuaire, et `GET /members` reste fermé à l'espace adhérent.
+                  */}
+                  {/* Un capitaine hors effectif n'a pas forcément de fiche dans la saison : pas de lien. */}
+                  <a
+                    href={horsEffectif ? undefined : `/adherents/${p.licence}?equipe=${teamId}`}
+                    class:list={['flex min-w-0 items-center gap-2.5 text-foreground no-underline', !horsEffectif && 'hover:underline']}
+                  >
+                    <MemberAvatar src={photoSrc(p)} name={name(p)} size="sm" class="shrink-0" />
+                    <span class="truncate">{p.firstName} {p.lastName}</span>
+                    {role && (
+                      <Badge variant={role === 'Capitaine' ? 'default' : 'secondary'} class="shrink-0">{role}</Badge>
+                    )}
+                  </a>
+                  {horsEffectif ? (
+                    <span class="text-xs text-muted-foreground">hors effectif</span>
+                  ) : (p as any).hasRanking ? (
+                    <span class="flex shrink-0 items-center gap-1 text-xs" aria-label="Classements simple, double et mixte">
+                      <RankingChip ranking={(p as any).singles} />
+                      <RankingChip ranking={(p as any).doubles} />
+                      <RankingChip ranking={(p as any).mixed} />
+                    </span>
+                  ) : (
+                    <span class="text-xs text-muted-foreground">sans classement</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </>
+    )}
+  </main>
+
+  <MobileNav client:idle features={Astro.locals.club?.features ?? {}} currentPath="/equipes" />
+</Layout>
