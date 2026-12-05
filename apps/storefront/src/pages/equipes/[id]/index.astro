@@ -77,24 +77,6 @@ const effectifHref = `/equipes/${teamId}/effectif`;
           </p>
         </PageTitle>
 
-        {/*
-          Une ligne, pas un encadré : le règlement se télécharge, il n'a pas besoin d'être
-          présenté. Son intitulé complet reste au survol.
-        */}
-        {team.rulesUrl && (
-          <a
-            href={team.rulesUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={team.rulesLabel ?? undefined}
-            class="inline-flex items-center gap-2 text-sm font-medium text-primary no-underline hover:underline"
-            data-testid="team-rules-link"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
-            Télécharger le règlement du championnat
-          </a>
-        )}
-
         {!published && (
           <div class="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
             Le coach compose encore les équipes de ce championnat. L'effectif et les capitaines
@@ -103,22 +85,41 @@ const effectifHref = `/equipes/${teamId}/effectif`;
         )}
 
         {/*
-          L'effectif a sa page : la page d'équipe s'ouvre sur le calendrier, ce que le
-          capitaine vient chercher chaque semaine. Capitaine et vice-capitaine y sont
-          signalés en face de leur nom ; le bloc « Staff » a disparu.
+          L'effectif et le règlement, en lignes pleine largeur dans un même bloc : au doigt,
+          toute la ligne est la cible. L'effectif a sa page — la page d'équipe s'ouvre sur
+          le calendrier, que le capitaine vient chercher chaque semaine ; capitaine et
+          vice-capitaine y sont signalés en face de leur nom. Le règlement se télécharge,
+          son intitulé complet reste au survol.
         */}
-        {published && (
-          <a
-            href={effectifHref}
-            class="flex items-center justify-between gap-3 rounded-lg border p-4 no-underline transition-colors hover:bg-muted/40"
-            data-testid="team-roster-link"
-          >
-            <div>
-              <p class="font-semibold text-sm text-foreground">Effectif ({team.roster.length})</p>
-              <p class="text-xs text-muted-foreground">Joueurs, capitaines et classements</p>
-            </div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          </a>
+        {(published || team.rulesUrl) && (
+          <ul class="divide-y overflow-hidden rounded-lg border text-sm">
+            {published && (
+              <li>
+                <a href={effectifHref} class="flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-3 no-underline transition-colors hover:bg-muted/40" data-testid="team-roster-link">
+                  <span class="min-w-0">
+                    <span class="block font-medium text-foreground">Effectif ({team.roster.length})</span>
+                    <span class="block text-xs text-muted-foreground">Joueurs, capitaines et classements</span>
+                  </span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </a>
+              </li>
+            )}
+            {team.rulesUrl && (
+              <li>
+                <a
+                  href={team.rulesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={team.rulesLabel ?? undefined}
+                  class="flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-3 no-underline transition-colors hover:bg-muted/40"
+                  data-testid="team-rules-link"
+                >
+                  <span class="font-medium text-foreground">Règlement du championnat</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+                </a>
+              </li>
+            )}
+          </ul>
         )}
 
         <section class="rounded-lg border p-4 space-y-3">
