@@ -20,6 +20,7 @@
     etapeOuverte,
     type EtapeOuverte
   } from './orders-row-model';
+  import { categorieDeCommande, categoriesCommandees, moisDeRemise, moisDeRemiseConnus, totalDe } from './orders-filters';
   import { triDepuisUrl, triVersUrl, type Tri } from './orders-sort';
   import { oublierDefilement, rendreDefilement, retenirDefilement } from './orders-scroll';
   import OrdersOpenTable from './OrdersOpenTable.svelte';
@@ -84,6 +85,19 @@
   let searchTerm = $state(parametresInitiaux.get('q') ?? '');
   /** Identifiant du produit parent ; vide pour tous les articles. */
   let articleChoisi = $state(parametresInitiaux.get('article') ?? '');
+  /** Le libellé de la catégorie retenue (« Cordages ») ; vide pour toutes. */
+  let categorieChoisie = $state(parametresInitiaux.get('categorie') ?? '');
+  /** « 2026-11 » : le mois de remise retenu, pour pointer un relevé de prestataire. */
+  let moisChoisi = $state(parametresInitiaux.get('mois') ?? '');
+  /*
+    Seules les commandes livrées ont un mois de remise : le mois et la vue « Livrées »
+    vont ensemble. Un lien qui porte le mois ouvre cette vue ; quitter la vue efface le
+    mois, au lieu de laisser une liste vide sous un jeton qu'on ne comprendrait pas.
+  */
+  if (moisChoisi) activeTab = 'delivered';
+  $effect(() => {
+    if (moisChoisi && activeTab !== 'delivered') moisChoisi = '';
+  });
   /** Le tri des colonnes de la table ; la liste au doigt garde ses sections. */
   let tri = $state<Tri>(triDepuisUrl(parametresInitiaux.get('tri')));
 
@@ -95,6 +109,8 @@
     poser('vue', activeTab, 'open');
     poser('q', searchTerm.trim());
     poser('article', articleChoisi);
+    poser('categorie', categorieChoisie);
+    poser('mois', moisChoisi);
     poser('tri', triVersUrl(tri));
     const qs = params.toString();
     const cible = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -157,10 +173,14 @@
 
   /** Les articles commandés dans la saison, pour le choix du filtre. */
   const articles = $derived(articlesCommandes(ordersList));
+  const categories = $derived(categoriesCommandees(ordersList));
+  const mois = $derived(moisDeRemiseConnus(ordersList));
 
   let filteredOrders = $derived(
     ordersList.filter((item) =>
       (!articleChoisi || articleDeCommande(item)?.value === articleChoisi) &&
+      (!categorieChoisie || categorieDeCommande(item) === categorieChoisie) &&
+      (!moisChoisi || moisDeRemise(item) === moisChoisi) &&
       correspondA(
         searchTerm,
         `${item.member?.lastName || ''} ${item.member?.firstName || ''}`,
@@ -290,9 +310,10 @@
     const csv = commandesCsv(vueCourante);
     const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
     const article = articles.find((a) => a.value === articleChoisi)?.label;
-    const suffixe = article
-      ? `-${article.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
-      : '';
+    const suffixe = [categorieChoisie, article, moisChoisi]
+      .filter(Boolean)
+      .map((t) => `-${t!.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`)
+      .join('');
     const lien = document.createElement('a');
     lien.href = URL.createObjectURL(blob);
     lien.download = `commandes-${seasonId}${suffixe}.csv`;
@@ -314,7 +335,12 @@
     bind:selectedSeason
     bind:activeTab
     bind:articleChoisi
+    bind:categorieChoisie
+    bind:moisChoisi
     {articles}
+    {categories}
+    {mois}
+    total={totalDe(vueCourante)}
     {seasons}
     {counts}
     resultCount={vueCourante.length}

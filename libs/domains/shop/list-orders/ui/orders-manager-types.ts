@@ -54,6 +54,8 @@ export interface Product {
   parentId?: number | null;
   /** « L », « XL »… : déjà accolé au nom par l'API, qui sert « Maillot du club — L ». */
   variantLabel?: string | null;
+  /** La famille de l'article (« Cordages »), servie avec chaque commande. */
+  categoryLabel?: string | null;
 }
 
 export interface OrderItem {

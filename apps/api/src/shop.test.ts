@@ -201,6 +201,8 @@ describe('Orders API Endpoints', () => {
     expect(getJson.data[0].order.id).toBe(orderJson.data.id);
     expect(getJson.data[0].member.lastName).toBe('Dupont');
     expect(getJson.data[0].product.name).toBe('Yonex BG65');
+    // La famille de l'article : l'écran des commandes filtre par catégorie.
+    expect(getJson.data[0].product.categoryLabel).toBe('Volants (test)');
   });
 
   it('supports rejecting an order', async () => {

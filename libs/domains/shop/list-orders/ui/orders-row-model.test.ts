@@ -225,9 +225,20 @@ describe('commandesCsv — l\'export des commandes affichées', () => {
     } as unknown as OrderItem;
 
     const [entete, ligne] = commandesCsv([item]).trimEnd().split('\n');
-    expect(entete).toBe('Nom;Prénom;Email;Article;Quantité;Montant;Statut;Date');
+    expect(entete).toBe('Nom;Prénom;Email;Catégorie;Article;Quantité;Montant;Statut;Date;Remise');
     expect(ligne).toBe(
-      '"DA COSTA";"Dylan";"dylan@example.com";"Maillot du club — L ""homme""";"2";"50,00";"En attente de paiement";"12/09/2026"'
+      '"DA COSTA";"Dylan";"dylan@example.com";"";"Maillot du club — L ""homme""";"2";"50,00";"En attente de paiement";"12/09/2026";""'
     );
+  });
+
+  it('donne la catégorie et la date de remise, pour pointer un relevé de prestataire', () => {
+    const item = {
+      order: { id: 2, quantity: 1, totalAmount: 1500, status: 'delivered', createdAt: '2026-10-30T10:00:00.000Z', deliveredAt: '2026-11-13' },
+      member: { id: 11, lastName: 'THAI', firstName: 'Robert', licence: '2', email: null },
+      product: { id: 50, name: 'Pose BG65', categoryLabel: 'Cordages' }
+    } as unknown as OrderItem;
+
+    const ligne = commandesCsv([item]).trimEnd().split('\n')[1];
+    expect(ligne).toBe('"THAI";"Robert";"";"Cordages";"Pose BG65";"1";"15,00";"Livrée";"30/10/2026";"13/11/2026"');
   });
 });

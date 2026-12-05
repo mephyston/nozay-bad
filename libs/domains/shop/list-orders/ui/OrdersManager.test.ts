@@ -310,6 +310,48 @@ describe('OrdersManager Component', () => {
     unmount(app);
   });
 
+  it('pointe un relevé : les remises d’un mois dans une catégorie, avec leur total', () => {
+    vi.unstubAllGlobals();
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    window.history.replaceState(null, '', '/admin/shop/orders?season=25-26&categorie=Volants&mois=2026-07');
+
+    const livree = orders[1];
+    const avecCategorie = (o: typeof livree, id: number, nom: string, deliveredAt: string, categoryLabel: string) => ({
+      ...o,
+      order: { ...o.order, id, deliveredAt },
+      member: { ...o.member, id: 100 + id, lastName: nom },
+      product: { ...o.product, categoryLabel }
+    });
+    const commandes = [
+      avecCategorie(livree, 2, 'Martin', '2026-07-14', 'Volants'),
+      avecCategorie(livree, 20, 'Juin', '2026-06-30', 'Volants'),
+      avecCategorie(livree, 21, 'Cordeur', '2026-07-20', 'Cordages')
+    ];
+
+    const app = mount(OrdersManager, {
+      target,
+      props: { canApprove: true, canPay: true, seasons, orders: commandes, seasonId: '25-26' }
+    });
+    flushSync();
+
+    const texte = target.textContent ?? '';
+    expect(texte).toContain('Martin');
+    expect(texte).not.toContain('Juin');
+    expect(texte).not.toContain('Cordeur');
+    expect(texte).toContain('Remises de juillet 2026');
+    const total = target.querySelector('[data-testid="orders-total"]')?.textContent?.replace(/\s+/g, ' ');
+    expect(total).toContain('1 commande');
+    expect(total).toContain('15,50');
+
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('categorie')).toBe('Volants');
+    expect(params.get('mois')).toBe('2026-07');
+    // Le mois appelle la vue des livrées, même quand le lien ne la nomme pas.
+    expect(params.get('vue')).toBe('delivered');
+    unmount(app);
+  });
+
   it("signale le sexe de l'adhérent à côté de son nom", () => {
     const target = document.createElement('div');
     document.body.appendChild(target);

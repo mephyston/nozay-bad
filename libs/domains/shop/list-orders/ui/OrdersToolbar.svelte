@@ -2,15 +2,16 @@
   import { Download, Plus } from '@lucide/svelte';
   import {
     Button,
-    ChoiceField,
     DataTableToolbar,
     FilterSheet,
-    FormField,
     dockDePage,
+    formatAmount,
     toSeasonOptions,
     type SwipeAction
   } from '@nba/ui';
   import type { OrdersTab, Season } from './orders-manager-types';
+  import { libelleDeMois } from './orders-filters';
+  import OrdersCriteres from './OrdersCriteres.svelte';
 
   /**
    * La barre d'outils de l'écran des commandes, et ses critères.
@@ -19,8 +20,9 @@
    * réinstallant sa propre `DataTableToolbar` ; elle vit désormais ici, une fois.
    *
    * **Tout ce qui réduit la liste est derrière la loupe, et nulle part ailleurs** :
-   * la saison, qui fixe le périmètre, la vue, qui choisit l'étape, et l'article, qui
-   * isole une opération (les maillots) avec toutes ses tailles. Ce qui reste
+   * la saison, qui fixe le périmètre, la vue, qui choisit l'étape, la catégorie et
+   * l'article, qui isolent une famille (les cordages) ou une opération (les maillots),
+   * et le mois de remise, qui sert à pointer un relevé de prestataire. Ce qui reste
    * au-dessus de la liste ne règle rien — ce sont les jetons, qui disent ce qui est
    * appliqué et permettent de le défaire d'un appui.
    */
@@ -29,7 +31,12 @@
     selectedSeason = $bindable(''),
     activeTab = $bindable('open'),
     articleChoisi = $bindable(''),
+    categorieChoisie = $bindable(''),
+    moisChoisi = $bindable(''),
     articles = [],
+    categories = [],
+    mois = [],
+    total,
     seasons = [],
     counts,
     resultCount = 0,
@@ -42,7 +49,14 @@
     activeTab?: OrdersTab;
     /** Le produit parent retenu ; vide pour tous. Les tailles d'un maillot s'y rangent. */
     articleChoisi?: string;
+    categorieChoisie?: string;
+    /** « 2026-11 » : le mois de remise retenu ; vide pour tous. */
+    moisChoisi?: string;
     articles?: { value: string; label: string }[];
+    categories?: { value: string; label: string }[];
+    mois?: { value: string; label: string }[];
+    /** Ce que pèse la vue affichée, pour pointer un relevé d'un coup d'œil. */
+    total?: { commandes: number; articles: number; cents: number };
     seasons?: Season[];
     /** Le compte de chaque vue, affiché dans le choix comme dans les jetons. */
     counts: Record<OrdersTab, number>;
@@ -83,28 +97,29 @@
 
   const libelleDeVue = (vue: OrdersTab) => VUES.find((v) => v.value === vue)?.label ?? vue;
 
-  /*
-    `ChoiceField` travaille sur des chaînes libres ; la vue, elle, est une union
-    fermée. Le miroir évite de lier une union à un `string` — un aller-retour de
-    liaison y ferait rentrer n'importe quelle chaîne, et rien dans la chaîne d'outils
-    ne le dirait : `astro check` ne lit pas les .svelte des bibliothèques de domaine.
-  */
-  let vueChoisie = $state<string>(activeTab);
-  $effect(() => {
-    vueChoisie = activeTab;
-  });
-
-  const articleItems = $derived([{ value: '', label: 'Tous les articles' }, ...articles]);
   const libelleDArticle = $derived(articles.find((a) => a.value === articleChoisi)?.label ?? 'Article');
 
-  const isFilterActive = $derived(activeTab !== 'open' || articleChoisi !== '');
+  const isFilterActive = $derived(
+    activeTab !== 'open' || articleChoisi !== '' || categorieChoisie !== '' || moisChoisi !== ''
+  );
+  /** Le total ne se montre que sur une liste réduite : c'est un outil de contrôle. */
+  const afficherTotal = $derived(
+    total !== undefined && (articleChoisi !== '' || categorieChoisie !== '' || moisChoisi !== '' || searchTerm.trim() !== '')
+  );
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   const criteres = $derived([
     ...(activeTab !== 'open'
       ? [{ id: 'vue', label: libelleDeVue(activeTab), onRemove: () => (activeTab = 'open') }]
       : []),
+    ...(categorieChoisie
+      ? [{ id: 'categorie', label: categorieChoisie, onRemove: () => (categorieChoisie = '') }]
+      : []),
     ...(articleChoisi
       ? [{ id: 'article', label: libelleDArticle, onRemove: () => (articleChoisi = '') }]
+      : []),
+    ...(moisChoisi
+      ? [{ id: 'mois', label: `Remises de ${libelleDeMois(moisChoisi)}`, onRemove: () => (moisChoisi = '') }]
       : [])
   ]);
 
@@ -127,28 +142,18 @@
 </script>
 
 {#snippet criteresDeListe()}
-  <FormField id="filter-season" label="Saison">
-    <ChoiceField
-      id="filter-season"
-      label="Saison"
-      options={seasonItems.map((s) => ({ value: String(s.value), label: s.label }))}
-      bind:value={selectedSeason}
-    />
-  </FormField>
-
-  <FormField id="filter-view" label="Vue">
-    <ChoiceField
-      id="filter-view"
-      label="Vue"
-      options={vueItems}
-      bind:value={vueChoisie}
-      onChange={(v) => (activeTab = v as OrdersTab)}
-    />
-  </FormField>
-
-  <FormField id="filter-article" label="Article">
-    <ChoiceField id="filter-article" label="Article" options={articleItems} bind:value={articleChoisi} />
-  </FormField>
+  <OrdersCriteres
+    bind:selectedSeason
+    bind:activeTab
+    bind:articleChoisi
+    bind:categorieChoisie
+    bind:moisChoisi
+    saisons={seasonItems.map((s) => ({ value: String(s.value), label: s.label }))}
+    vues={vueItems}
+    {articles}
+    {categories}
+    {mois}
+  />
 {/snippet}
 
 <DataTableToolbar
@@ -184,6 +189,13 @@
   {/snippet}
 </DataTableToolbar>
 
+{#if afficherTotal && total}
+  <p class="text-sm text-muted-foreground" data-testid="orders-total">
+    {pluriel(total.commandes, 'commande')}{#if total.articles !== total.commandes}
+      · {pluriel(total.articles, 'article')}{/if} · <span class="font-medium text-foreground">{formatAmount(total.cents)}</span>
+  </p>
+{/if}
+
 <FilterSheet
   bind:open={filtresOuverts}
   description="Ces critères s'ajoutent à la recherche."
@@ -193,6 +205,8 @@
   onReset={() => {
     activeTab = 'open';
     articleChoisi = '';
+    categorieChoisie = '';
+    moisChoisi = '';
     filtresOuverts = false;
   }}
 >

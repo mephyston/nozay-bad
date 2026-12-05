@@ -315,18 +315,21 @@ const cellule = (valeur: string | number | null | undefined) =>
  * octets est ajouté au téléchargement.
  */
 export function commandesCsv(items: OrderItem[]): string {
-  const lignes = ['Nom;Prénom;Email;Article;Quantité;Montant;Statut;Date'];
+  // « Remise » à part de la date de commande : c'est elle qui se pointe face au relevé du cordeur.
+  const lignes = ['Nom;Prénom;Email;Catégorie;Article;Quantité;Montant;Statut;Date;Remise'];
   for (const item of items) {
     lignes.push(
       [
         cellule(item.member?.lastName),
         cellule(item.member?.firstName),
         cellule(item.member?.email?.trim()),
+        cellule(item.product?.categoryLabel),
         cellule(item.product?.name ?? 'Produit supprimé'),
         cellule(item.order.quantity),
         cellule((montantCents(item) / 100).toFixed(2).replace('.', ',')),
         cellule(STATUT_EXPORT[item.order.status] ?? item.order.status),
-        cellule(dateFr(item.order.createdAt))
+        cellule(dateFr(item.order.createdAt)),
+        cellule(item.order.deliveredAt ? dateFr(item.order.deliveredAt) : '')
       ].join(';')
     );
   }

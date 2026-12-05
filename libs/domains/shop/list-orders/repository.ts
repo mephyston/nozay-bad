@@ -1,6 +1,6 @@
 import { eq, and, inArray } from 'drizzle-orm';
 import { type DbOrTx } from '@nba/db';
-import { ordersTable, productsTable } from '../shared/schema';
+import { ordersTable, productCategoriesTable, productsTable } from '../shared/schema';
 import type { OrderStatus } from '../shared/order';
 import { getMembersByIds } from '@nba/members-api';
 import { listPaymentMethods } from '@nba/accounting-api';
@@ -37,8 +37,18 @@ export class ListOrdersRepository {
     }));
   }
 
-  async getProductsByIds(db: DbOrTx, ids: number[]): Promise<(typeof productsTable.$inferSelect)[]> {
+  /** Avec le libellé de leur catégorie : l'écran filtre les commandes par famille (Cordages…). */
+  async getProductsByIds(
+    db: DbOrTx,
+    ids: number[]
+  ): Promise<(typeof productsTable.$inferSelect & { categoryLabel: string | null })[]> {
     if (ids.length === 0) return [];
-    return db.select().from(productsTable).where(inArray(productsTable.id, ids)).all();
+    const rows = await db
+      .select({ product: productsTable, categoryLabel: productCategoriesTable.label })
+      .from(productsTable)
+      .leftJoin(productCategoriesTable, eq(productCategoriesTable.id, productsTable.productCategoryId))
+      .where(inArray(productsTable.id, ids))
+      .all();
+    return rows.map((r) => ({ ...r.product, categoryLabel: r.categoryLabel ?? null }));
   }
 }
