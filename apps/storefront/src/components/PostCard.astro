@@ -107,10 +107,16 @@ const coverSrc = post.cover ? mediaUrl(post.cover.key) : null;
       )}
     />
 
+    {/*
+      La même ligne d'actions que l'agenda et l'accueil : « Je m'inscris » et « Voir qui
+      vient » côte à côte, à la largeur de leur texte, le bouton disant l'état
+      (« Inscrit ✓ · +2 »). Ici seulement, ils s'empilaient en pleine largeur.
+    */}
     {linkedEvent && linkedEvent.registration !== 'none' && (
-      <div class="mt-4">
+      <div class="relative z-10 mt-4 flex flex-wrap items-center gap-2">
         <EventSignup
           client:load
+          compact
           eventId={linkedEvent.id}
           myGuests={linkedEvent.myGuests}
           open={linkedEvent.registration === 'open'}
@@ -120,6 +126,7 @@ const coverSrc = post.cover ? mediaUrl(post.cover.key) : null;
         />
         <EventAttendees
           client:visible
+          compact
           eventId={linkedEvent.id}
           attendeeCount={linkedEvent.attendeeCount}
           titre={linkedEvent.title}
