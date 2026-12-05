@@ -22,7 +22,7 @@
    * **Tout ce qui réduit la liste est derrière la loupe, et nulle part ailleurs** :
    * la saison, qui fixe le périmètre, la vue, qui choisit l'étape, la catégorie et
    * l'article, qui isolent une famille (les cordages) ou une opération (les maillots),
-   * et le mois de remise, qui sert à pointer un relevé de prestataire. Ce qui reste
+   * et le mois de commande, qui sert à pointer un relevé de prestataire. Ce qui reste
    * au-dessus de la liste ne règle rien — ce sont les jetons, qui disent ce qui est
    * appliqué et permettent de le défaire d'un appui.
    */
@@ -50,7 +50,7 @@
     /** Le produit parent retenu ; vide pour tous. Les tailles d'un maillot s'y rangent. */
     articleChoisi?: string;
     categorieChoisie?: string;
-    /** « 2026-11 » : le mois de remise retenu ; vide pour tous. */
+    /** « 2026-11 » : le mois de commande retenu ; vide pour tous. */
     moisChoisi?: string;
     articles?: { value: string; label: string }[];
     categories?: { value: string; label: string }[];
@@ -84,6 +84,7 @@
   */
   const VUES: { value: OrdersTab; label: string }[] = [
     { value: 'open', label: 'En cours' },
+    { value: 'all', label: 'Toutes les commandes' },
     { value: 'created', label: 'Nouvelles' },
     { value: 'awaiting_payment', label: 'Validées, en attente de paiement' },
     { value: 'paid', label: 'Payées' },
@@ -119,7 +120,7 @@
       ? [{ id: 'article', label: libelleDArticle, onRemove: () => (articleChoisi = '') }]
       : []),
     ...(moisChoisi
-      ? [{ id: 'mois', label: `Remises de ${libelleDeMois(moisChoisi)}`, onRemove: () => (moisChoisi = '') }]
+      ? [{ id: 'mois', label: `Commandes de ${libelleDeMois(moisChoisi)}`, onRemove: () => (moisChoisi = '') }]
       : [])
   ]);
 

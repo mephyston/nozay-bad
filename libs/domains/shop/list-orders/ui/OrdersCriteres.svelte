@@ -24,7 +24,7 @@
     activeTab?: OrdersTab;
     articleChoisi?: string;
     categorieChoisie?: string;
-    /** « 2026-11 » : le mois de remise retenu ; vide pour tous. */
+    /** « 2026-11 » : le mois de commande retenu ; vide pour tous. */
     moisChoisi?: string;
     saisons: Option[];
     /** Les vues, compte compris. */
@@ -46,12 +46,12 @@
   });
 
   /*
-    Le mois est celui de la **remise** : seules les commandes livrées en ont un. Le
-    choisir depuis les commandes en cours donnerait une liste vide ; on bascule donc
-    sur la vue des livrées, qui est ce que l'on pointe face au relevé d'un prestataire.
+    Pointer un relevé, c'est voir **toutes** les commandes du mois : la raquette cordée
+    attend parfois au club qu'on la paie ou qu'on la remette. Choisir un mois depuis la
+    vue par défaut (en cours) bascule donc sur « toutes » ; une vue choisie exprès reste.
   */
   function choisirMois(valeur: string) {
-    if (valeur && activeTab !== 'delivered') activeTab = 'delivered';
+    if (valeur && activeTab === 'open') activeTab = 'all';
   }
 </script>
 
@@ -87,10 +87,10 @@
   />
 </FormField>
 
-<FormField id="filter-month" label="Mois de remise">
+<FormField id="filter-month" label="Mois de commande">
   <ChoiceField
     id="filter-month"
-    label="Mois de remise"
+    label="Mois de commande"
     options={[{ value: '', label: 'Tous les mois' }, ...mois]}
     bind:value={moisChoisi}
     onChange={choisirMois}

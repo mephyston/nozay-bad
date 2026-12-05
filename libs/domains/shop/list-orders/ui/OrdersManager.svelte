@@ -20,7 +20,7 @@
     etapeOuverte,
     type EtapeOuverte
   } from './orders-row-model';
-  import { categorieDeCommande, categoriesCommandees, moisDeRemise, moisDeRemiseConnus, totalDe } from './orders-filters';
+  import { categorieDeCommande, categoriesCommandees, moisDeCommande, moisDeCommandeConnus, totalDe } from './orders-filters';
   import { triDepuisUrl, triVersUrl, type Tri } from './orders-sort';
   import { oublierDefilement, rendreDefilement, retenirDefilement } from './orders-scroll';
   import OrdersOpenTable from './OrdersOpenTable.svelte';
@@ -76,7 +76,7 @@
     l'on retombait sur toutes les commandes en cours. Lus au montage, réécrits à chaque
     changement, ils survivent au rechargement comme au partage du lien.
   */
-  const VUES_VALIDES: readonly OrdersTab[] = ['open', 'created', 'awaiting_payment', 'paid', 'delivered', 'closed'];
+  const VUES_VALIDES: readonly OrdersTab[] = ['open', 'all', 'created', 'awaiting_payment', 'paid', 'delivered', 'closed'];
   const parametresInitiaux =
     typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const vueInitiale = parametresInitiaux.get('vue') as OrdersTab | null;
@@ -87,17 +87,10 @@
   let articleChoisi = $state(parametresInitiaux.get('article') ?? '');
   /** Le libellé de la catégorie retenue (« Cordages ») ; vide pour toutes. */
   let categorieChoisie = $state(parametresInitiaux.get('categorie') ?? '');
-  /** « 2026-11 » : le mois de remise retenu, pour pointer un relevé de prestataire. */
+  /** « 2026-11 » : le mois de commande retenu, pour pointer un relevé de prestataire. */
   let moisChoisi = $state(parametresInitiaux.get('mois') ?? '');
-  /*
-    Seules les commandes livrées ont un mois de remise : le mois et la vue « Livrées »
-    vont ensemble. Un lien qui porte le mois ouvre cette vue ; quitter la vue efface le
-    mois, au lieu de laisser une liste vide sous un jeton qu'on ne comprendrait pas.
-  */
-  if (moisChoisi) activeTab = 'delivered';
-  $effect(() => {
-    if (moisChoisi && activeTab !== 'delivered') moisChoisi = '';
-  });
+  // Un lien qui porte le mois sans nommer de vue ouvre toutes les commandes : c'est le contrôle.
+  if (moisChoisi && !vueInitiale) activeTab = 'all';
   /** Le tri des colonnes de la table ; la liste au doigt garde ses sections. */
   let tri = $state<Tri>(triDepuisUrl(parametresInitiaux.get('tri')));
 
@@ -174,13 +167,13 @@
   /** Les articles commandés dans la saison, pour le choix du filtre. */
   const articles = $derived(articlesCommandes(ordersList));
   const categories = $derived(categoriesCommandees(ordersList));
-  const mois = $derived(moisDeRemiseConnus(ordersList));
+  const mois = $derived(moisDeCommandeConnus(ordersList));
 
   let filteredOrders = $derived(
     ordersList.filter((item) =>
       (!articleChoisi || articleDeCommande(item)?.value === articleChoisi) &&
       (!categorieChoisie || categorieDeCommande(item) === categorieChoisie) &&
-      (!moisChoisi || moisDeRemise(item) === moisChoisi) &&
+      (!moisChoisi || moisDeCommande(item) === moisChoisi) &&
       correspondA(
         searchTerm,
         `${item.member?.lastName || ''} ${item.member?.firstName || ''}`,
@@ -207,6 +200,7 @@
 
   const counts = $derived({
     open: openOrders.length,
+    all: filteredOrders.length,
     created: createdOrders.length,
     awaiting_payment: awaitingPaymentOrders.length,
     paid: paidOrders.length,
@@ -225,7 +219,9 @@
             ? deliveredOrders
             : activeTab === 'closed'
               ? closedOrders
-              : openOrders
+              : activeTab === 'all'
+                ? filteredOrders
+                : openOrders
   );
 
   /**

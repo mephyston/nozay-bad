@@ -2,12 +2,13 @@ import type { OrderItem } from './orders-manager-types';
 import { montantCents } from './orders-row-model';
 
 /**
- * Les critères de contrôle de l'écran des commandes : la catégorie et le mois de remise.
+ * Les critères de contrôle de l'écran des commandes : la catégorie et le mois.
  *
  * Ils servent d'abord à pointer le relevé d'un prestataire — le cordeur envoie chaque
- * mois la liste des raquettes cordées. Sa date est celle de la pose ; la nôtre qui s'en
- * approche le plus est la **remise** (`deliveredAt`), et non la commande : une raquette
- * commandée le 30 octobre et cordée le 3 novembre est facturée en novembre.
+ * mois la liste des raquettes cordées. Le mois est celui de la **commande**, la seule
+ * date que toutes portent : une raquette cordée peut attendre au club que l'adhérent
+ * paie, ou que le bureau la passe en « Livrée », et le cordeur la facture quand même.
+ * S'en tenir aux livrées en faisait disparaître du contrôle.
  */
 
 type Option = { value: string; label: string };
@@ -26,10 +27,11 @@ export function categoriesCommandees(items: OrderItem[]): Option[] {
   return [...vues].sort((a, b) => a.localeCompare(b, 'fr')).map((c) => ({ value: c, label: c }));
 }
 
-/** « 2026-11 » : le mois où l'article a été remis ; `null` tant qu'il ne l'est pas. */
-export function moisDeRemise(item: OrderItem): string | null {
-  const d = item.order.deliveredAt;
-  return d && /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : null;
+/** « 2026-11 » : le mois de la commande, à l'heure du navigateur — celle du bureau. */
+export function moisDeCommande(item: OrderItem): string | null {
+  const d = new Date(item.order.createdAt);
+  if (isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /** « novembre 2026 ». */
@@ -39,11 +41,11 @@ export function libelleDeMois(mois: string): string {
   return `${nom} ${annee}`;
 }
 
-/** Les mois où une remise a eu lieu, du plus récent au plus ancien. */
-export function moisDeRemiseConnus(items: OrderItem[]): Option[] {
+/** Les mois où une commande a été passée, du plus récent au plus ancien. */
+export function moisDeCommandeConnus(items: OrderItem[]): Option[] {
   const vus = new Set<string>();
   for (const item of items) {
-    const m = moisDeRemise(item);
+    const m = moisDeCommande(item);
     if (m) vus.add(m);
   }
   return [...vus].sort().reverse().map((m) => ({ value: m, label: libelleDeMois(m) }));

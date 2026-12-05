@@ -25,13 +25,17 @@ export interface Order {
 
 /**
  * Vues de la page commandes : tout ce qui est en cours (les trois étapes ouvertes
- * ensemble, la vue par défaut), puis une vue par état du workflow — nouvelle,
- * validée en attente de paiement, payée, livrée —, et les issues refusées ou annulées.
+ * ensemble, la vue par défaut), toutes les commandes quel que soit leur statut, puis
+ * une vue par état du workflow — nouvelle, validée en attente de paiement, payée,
+ * livrée —, et les issues refusées ou annulées.
  */
-export type OrdersTab = 'open' | 'created' | 'awaiting_payment' | 'paid' | 'delivered' | 'closed';
+export type OrdersTab = 'open' | 'all' | 'created' | 'awaiting_payment' | 'paid' | 'delivered' | 'closed';
 
-/** Les vues des commandes closes : elles se rendent dans la table d'historique. */
-export const VUES_CLOSES: readonly OrdersTab[] = ['delivered', 'closed'];
+/**
+ * Les vues qui se rendent dans la table d'historique, sans les actions du parcours :
+ * les issues closes, et « toutes », qui sert à contrôler (un relevé de prestataire).
+ */
+export const VUES_CLOSES: readonly OrdersTab[] = ['all', 'delivered', 'closed'];
 
 export interface Member {
   id: number;

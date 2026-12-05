@@ -15,7 +15,17 @@
   import type { OrderItem, OrdersTab } from './orders-manager-types';
   import OrdersList from './OrdersList.svelte';
   import { basculerTri, sensDe, trierCommandes, type ColonneTri, type Tri } from './orders-sort';
-  import { actionsDeCommande, AUCUN_DROIT, dateFr, montantCents, type DroitsCommande } from './orders-row-model';
+  import {
+    actionsDeCommande,
+    AUCUN_DROIT,
+    dateFr,
+    estOuverte,
+    etapeOuverte,
+    ETAPE_LABELS,
+    ETAPE_VARIANTS,
+    montantCents,
+    type DroitsCommande
+  } from './orders-row-model';
 
   /**
    * Une seule action ici, et sur les seules commandes livrées : annuler la remise.
@@ -37,7 +47,7 @@
     tri = $bindable(null)
   }: {
     historyOrders?: OrderItem[];
-    /** `delivered` ou `closed` : la vue d'issues que la table montre. */
+    /** `delivered` ou `closed` : la vue d'issues que la table montre ; `all` : toutes, pour contrôler. */
     vue?: OrdersTab;
     isClosed?: boolean;
     /** La barre d'outils, commune aux deux tables et rendue par l'écran. */
@@ -64,7 +74,9 @@
   const copy = $derived(
     vue === 'closed'
       ? { emptyTitle: 'Aucune commande refusée ou annulée', emptyDescription: 'Aucune demande refusée ni commande annulée sur la saison.' }
-      : { emptyTitle: 'Aucune commande livrée', emptyDescription: "Aucun article n'a encore été remis sur la saison." }
+      : vue === 'all'
+        ? { emptyTitle: 'Aucune commande', emptyDescription: 'Aucune commande ne correspond à ces critères.' }
+        : { emptyTitle: 'Aucune commande livrée', emptyDescription: "Aucun article n'a encore été remis sur la saison." }
   );
 </script>
 
@@ -148,7 +160,12 @@
         <Amount cents={montantCents(item)} />
       </Table.Cell>
       <Table.Cell class="text-center">
-        {#if item.order.status === 'delivered'}
+        {#if estOuverte(item)}
+          <!-- Vue « toutes » : une commande encore en cours dit à quelle étape elle en est. -->
+          <Badge variant={ETAPE_VARIANTS[etapeOuverte(item)] as 'warning'}>
+            {ETAPE_LABELS[etapeOuverte(item)]}
+          </Badge>
+        {:else if item.order.status === 'delivered'}
           <Badge variant="success">
             <PackageCheck class="w-3 h-3" />
             Livrée

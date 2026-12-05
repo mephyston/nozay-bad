@@ -310,23 +310,25 @@ describe('OrdersManager Component', () => {
     unmount(app);
   });
 
-  it('pointe un relevé : les remises d’un mois dans une catégorie, avec leur total', () => {
+  it('pointe un relevé : toutes les commandes d’un mois dans une catégorie, quel que soit leur statut', () => {
     vi.unstubAllGlobals();
     const target = document.createElement('div');
     document.body.appendChild(target);
     window.history.replaceState(null, '', '/admin/shop/orders?season=25-26&categorie=Volants&mois=2026-07');
 
     const livree = orders[1];
-    const avecCategorie = (o: typeof livree, id: number, nom: string, deliveredAt: string, categoryLabel: string) => ({
+    const avecCategorie = (o: typeof livree, id: number, nom: string, createdAt: string, categoryLabel: string, status: string = 'delivered') => ({
       ...o,
-      order: { ...o.order, id, deliveredAt },
+      order: { ...o.order, id, createdAt, status: status as 'delivered' },
       member: { ...o.member, id: 100 + id, lastName: nom },
       product: { ...o.product, categoryLabel }
     });
     const commandes = [
-      avecCategorie(livree, 2, 'Martin', '2026-07-14', 'Volants'),
-      avecCategorie(livree, 20, 'Juin', '2026-06-30', 'Volants'),
-      avecCategorie(livree, 21, 'Cordeur', '2026-07-20', 'Cordages')
+      avecCategorie(livree, 2, 'Martin', '2026-07-14T10:00:00', 'Volants'),
+      // Payée mais pas encore remise : le prestataire la facture quand même.
+      avecCategorie(livree, 22, 'Attente', '2026-07-18T10:00:00', 'Volants', 'awaiting_payment'),
+      avecCategorie(livree, 20, 'Juin', '2026-06-30T10:00:00', 'Volants'),
+      avecCategorie(livree, 21, 'Cordeur', '2026-07-20T10:00:00', 'Cordages')
     ];
 
     const app = mount(OrdersManager, {
@@ -337,18 +339,19 @@ describe('OrdersManager Component', () => {
 
     const texte = target.textContent ?? '';
     expect(texte).toContain('Martin');
+    expect(texte).toContain('Attente');
     expect(texte).not.toContain('Juin');
     expect(texte).not.toContain('Cordeur');
-    expect(texte).toContain('Remises de juillet 2026');
+    expect(texte).toContain('Commandes de juillet 2026');
     const total = target.querySelector('[data-testid="orders-total"]')?.textContent?.replace(/\s+/g, ' ');
-    expect(total).toContain('1 commande');
-    expect(total).toContain('15,50');
+    expect(total).toContain('2 commandes');
+    expect(total).toContain('31,00');
 
     const params = new URLSearchParams(window.location.search);
     expect(params.get('categorie')).toBe('Volants');
     expect(params.get('mois')).toBe('2026-07');
-    // Le mois appelle la vue des livrées, même quand le lien ne la nomme pas.
-    expect(params.get('vue')).toBe('delivered');
+    // Le mois ouvre toutes les commandes quand le lien ne nomme pas de vue.
+    expect(params.get('vue')).toBe('all');
     unmount(app);
   });
 

@@ -7,8 +7,10 @@
     AUCUN_DROIT,
     ETAPES_OUVERTES,
     ETAPE_LABELS,
+    ETAPE_VARIANTS,
     actionsDeCommande,
     enRetard,
+    estOuverte,
     etapeOuverte,
     issueCommande,
     ligneCommande
@@ -98,6 +100,9 @@
         <GenreAdherent gender={item.member?.gender} />
         {#if issue}
           <Badge variant={issue.variant as 'success'} size="xs">{issue.label}</Badge>
+        {:else if vue === 'all' && estOuverte(item)}
+          <!-- Toutes les commandes mêlées : l'étape se lit sur la ligne, faute de section. -->
+          <Badge variant={ETAPE_VARIANTS[etapeOuverte(item)] as 'warning'} size="xs">{ETAPE_LABELS[etapeOuverte(item)]}</Badge>
         {:else if retard !== null}
           <!-- Au-delà d'une semaine, la commande est dans le périmètre de la relance. -->
           <Badge variant="warning" size="xs">{retard} j</Badge>

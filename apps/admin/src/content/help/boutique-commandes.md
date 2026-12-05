@@ -5,11 +5,11 @@ category: "boutique"
 order: 2
 ---
 
-**Boutique → Commandes** s'ouvre sur les commandes **en cours** : les **nouvelles**, celles **en attente de paiement** et celles **payées** dont l'article reste à remettre, ensemble, chacune avec son statut et ses actions. Le sélecteur de vue suit les états du parcours — **Nouvelles**, **Validées, en attente de paiement**, **Payées**, **Livrées** — et réunit à part les **refusées ou annulées**. La recherche porte sur l'adhérent, sa licence, le produit, le moyen de paiement et le montant.
+**Boutique → Commandes** s'ouvre sur les commandes **en cours** : les **nouvelles**, celles **en attente de paiement** et celles **payées** dont l'article reste à remettre, ensemble, chacune avec son statut et ses actions. La vue **Toutes les commandes** les montre toutes, chacune avec son statut. Le sélecteur de vue suit aussi les états du parcours — **Nouvelles**, **Validées, en attente de paiement**, **Payées**, **Livrées** — et réunit à part les **refusées ou annulées**. La recherche porte sur l'adhérent, sa licence, le produit, le moyen de paiement et le montant.
 
 Le filtre **Article** isole un produit avec toutes ses déclinaisons : choisir « Maillot du club » montre les commandes de toutes les tailles, pour suivre une opération d'un bout à l'autre. Le filtre **Catégorie** retient toute une famille d'articles, « Cordages » par exemple, quel que soit le produit.
 
-Le filtre **Mois de remise** retient les commandes **livrées** dans le mois choisi, et bascule pour cela sur la vue **Livrées**. C'est lui qui sert à contrôler le relevé d'un prestataire : pour payer le cordeur, choisissez la catégorie « Cordages » et le mois, puis comparez à son mail. La date retenue est celle où vous avez passé la commande en **Livrée** : pour que le contrôle tombe juste, livrez la commande le jour où la raquette revient.
+Le filtre **Mois de commande** retient les commandes passées dans le mois choisi, **quel que soit leur statut**, et bascule pour cela sur la vue **Toutes les commandes**. C'est lui qui sert à contrôler le relevé d'un prestataire : pour payer le cordeur, choisissez la catégorie « Cordages » et le mois, puis comparez à son mail. Une raquette cordée compte même si l'adhérent ne l'a pas encore payée ou si elle n'est pas encore passée en **Livrée** : le cordeur la facture quand même. Attention aux bords de mois : une raquette commandée le 30 octobre et cordée le 3 novembre est dans octobre chez nous.
 
 Dès qu'un filtre ou une recherche réduit la liste, son **total** s'affiche sous la barre d'outils : nombre de commandes (et d'articles, si une commande en compte plusieurs) et montant.
 

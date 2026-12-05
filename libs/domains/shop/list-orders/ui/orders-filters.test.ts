@@ -4,8 +4,8 @@ import {
   categorieDeCommande,
   categoriesCommandees,
   libelleDeMois,
-  moisDeRemise,
-  moisDeRemiseConnus,
+  moisDeCommande,
+  moisDeCommandeConnus,
   totalDe
 } from './orders-filters';
 
@@ -31,17 +31,17 @@ function commande(order: Partial<OrderItem['order']> = {}, categoryLabel: string
 }
 
 describe('critères de contrôle des commandes', () => {
-  it('range une commande dans le mois de sa remise, pas de sa création', () => {
-    expect(moisDeRemise(commande())).toBe('2026-11');
-    expect(moisDeRemise(commande({ deliveredAt: null, status: 'paid' }))).toBeNull();
+  it('range une commande dans le mois où elle a été passée, quel que soit son statut', () => {
+    expect(moisDeCommande(commande({ createdAt: '2026-11-13T10:00:00' }))).toBe('2026-11');
+    expect(moisDeCommande(commande({ createdAt: '2026-11-20T10:00:00', deliveredAt: null, status: 'paid' }))).toBe('2026-11');
+    expect(moisDeCommande(commande({ createdAt: 'pas une date' }))).toBeNull();
   });
 
-  it('propose les mois de remise du plus récent au plus ancien, en toutes lettres', () => {
-    const mois = moisDeRemiseConnus([
-      commande({ deliveredAt: '2026-10-02' }),
-      commande({ deliveredAt: '2026-11-20' }),
-      commande({ deliveredAt: '2026-11-13' }),
-      commande({ deliveredAt: null })
+  it('propose les mois de commande du plus récent au plus ancien, en toutes lettres', () => {
+    const mois = moisDeCommandeConnus([
+      commande({ createdAt: '2026-10-02T10:00:00' }),
+      commande({ createdAt: '2026-11-20T10:00:00', status: 'awaiting_payment' }),
+      commande({ createdAt: '2026-11-13T10:00:00' })
     ]);
     expect(mois).toEqual([
       { value: '2026-11', label: 'novembre 2026' },
