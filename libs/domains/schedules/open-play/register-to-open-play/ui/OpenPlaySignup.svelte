@@ -137,7 +137,7 @@
 {#if compact}
   {#if open}
     <!-- Comme l'inscription à un rendez-vous : pleine largeur au téléphone, à côté de la pastille. -->
-    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'outline' : 'default'} class="flex-1 font-bold sm:flex-none">
+    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'info' : 'default'} class="flex-1 font-bold sm:flex-none">
       {registered ? `Inscrit ✓${guests.length > 0 ? ` · +${guests.length}` : ''}` : 'Je viens'}
     </Button>
   {:else}

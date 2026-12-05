@@ -162,8 +162,11 @@
 {/if}
 
 {#if status !== 'announced' && open}
-  <!-- Une seule commande, hors de l'encart, et elle dit où elle mène. -->
-  <Button onclick={ouvrir} disabled={busy} class="w-full font-bold sm:w-auto">
+  <!--
+    Une seule commande, hors de l'encart, et elle dit où elle mène. Candidature envoyée,
+    elle passe au bleu d'information, comme « Inscrit ✓ » sur un rendez-vous.
+  -->
+  <Button onclick={ouvrir} disabled={busy} variant={requested ? 'info' : 'default'} class="w-full font-bold sm:w-auto">
     {requested ? 'Gérer ma candidature' : 'Je candidate'}
   </Button>
 

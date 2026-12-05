@@ -9,7 +9,7 @@
     argTypes: {
       variant: {
         control: 'select',
-        options: ['default', 'outline', 'secondary', 'ghost', 'ghost-muted', 'ghost-danger', 'destructive', 'destructive-outline', 'link', 'ai', 'ai-ghost'],
+        options: ['default', 'outline', 'info', 'secondary', 'ghost', 'ghost-muted', 'ghost-danger', 'destructive', 'destructive-outline', 'link', 'ai', 'ai-ghost'],
       },
       size: {
         control: 'select',
@@ -34,6 +34,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <Button variant="default">Default</Button>
       <Button variant="outline">Outline</Button>
+      <Button variant="info">Info</Button>
       <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="ghost-muted">Ghost muted</Button>

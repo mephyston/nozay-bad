@@ -123,7 +123,7 @@
       vient » : une cible pleine largeur au doigt, sur la même ligne. À l'ordinateur, la
       largeur de son texte.
     -->
-    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'outline' : 'default'} class="flex-1 font-bold sm:flex-none">
+    <Button onclick={ouvrir} disabled={busy} variant={registered ? 'info' : 'default'} class="flex-1 font-bold sm:flex-none">
       {registered ? `Inscrit ✓${myGuests > 0 ? ` · +${myGuests}` : ''}` : "Je m'inscris"}
     </Button>
   {:else}

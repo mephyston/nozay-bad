@@ -10,6 +10,12 @@
 			variant: {
 				default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
 				outline: "border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground",
+				/*
+				  Un état plutôt qu'une commande (« Inscrit ✓ ») : le ton info d'Alert, fond
+				  léger et texte mêlé à celui du texte courant pour tenir 4,5:1. Le bleu plein
+				  sous du blanc plafonnait à 3,7:1.
+				*/
+				info: "border-info/40 bg-info/10 text-[color-mix(in_srgb,var(--color-info)_45%,var(--color-foreground))] hover:bg-info/20 dark:bg-info/15 dark:hover:bg-info/25 aria-expanded:bg-info/20",
 				secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
 				ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
 				destructive: "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30",
