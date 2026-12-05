@@ -77,23 +77,21 @@ const effectifHref = `/equipes/${teamId}/effectif`;
           </p>
         </PageTitle>
 
+        {/*
+          Une ligne, pas un encadré : le règlement se télécharge, il n'a pas besoin d'être
+          présenté. Son intitulé complet reste au survol.
+        */}
         {team.rulesUrl && (
           <a
             href={team.rulesUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="flex items-center justify-between gap-3 rounded-lg border p-4 hover:bg-muted/40 transition-colors"
+            title={team.rulesLabel ?? undefined}
+            class="inline-flex items-center gap-2 text-sm font-medium text-primary no-underline hover:underline"
+            data-testid="team-rules-link"
           >
-            <div>
-              <p class="font-semibold text-sm">
-                {team.rulesLabel ?? `Règlement — ${team.championshipLabel}`}
-              </p>
-              <p class="text-xs text-muted-foreground">
-                Le texte qui fait foi le soir de la rencontre : composition, ordre des
-                joueurs, valeurs d'équipe.
-              </p>
-            </div>
-            <span class="text-xs rounded-md border px-3 py-1.5 whitespace-nowrap">Télécharger</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+            Télécharger le règlement du championnat
           </a>
         )}
 
