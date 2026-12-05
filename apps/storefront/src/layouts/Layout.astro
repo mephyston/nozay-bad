@@ -4,6 +4,7 @@ import { PwaInstallBanner } from '@nba/ui';
 import { EnvBanner } from '@nba/ui';
 import PwaSplash from '../components/PwaSplash.astro';
 import MessageBanner from '../components/MessageBanner.svelte';
+import AnnonceBanner from '../components/AnnonceBanner.svelte';
 import '@fontsource-variable/outfit';
 import '../styles/global.css';
 
@@ -189,6 +190,13 @@ const ICON_SUFFIX = APP_ENV === 'development' ? '-dev' : APP_ENV === 'staging' ?
 
     <!-- Le bandeau de messages (date à saisir, sélection, paiement, anniversaires) : pour tout adhérent connecté. -->
     {Astro.locals.session && <MessageBanner client:load profil={Astro.locals.session.activeMemberId} />}
+
+    <!--
+      Le résultat d'une action (« Composition publiée », « Enregistrement impossible »), émis par
+      `annoncer()` de @nba/ui : même forme que les messages, couleur du ton. Hydratée au repos,
+      bien avant que l'adhérent n'ait pu presser un bouton.
+    -->
+    <AnnonceBanner client:idle />
 
     <!--
       Posé au-dessus de la barre d'onglets flottante en petite largeur (hauteur + décollement + zone sûre), qui

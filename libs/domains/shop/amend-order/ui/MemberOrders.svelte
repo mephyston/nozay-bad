@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { Pencil, X } from '@lucide/svelte';
-  import { Button, GlobalConfirm, Toaster, consumeFlash, flashAndReload, uiAlert, uiConfirm } from '@nba/ui';
+  import { Button, GlobalConfirm, annoncer, annoncerEtRecharger, uiAlert, uiConfirm } from '@nba/ui';
   import type { Member, PaymentMethodOption, Product } from '../../list-products/ui/catalog-types';
   import { groupFamilies, formatEuros, type ProductFamily } from '../../list-products/ui/catalog-families';
   import ShopOrderDialog from '../../list-products/ui/ShopOrderDialog.svelte';
@@ -46,8 +45,6 @@
   let famille = $state<ProductFamily | null>(null);
   let occupe = $state(false);
 
-  onMount(() => consumeFlash());
-
   function imageUrl(key: string | null | undefined): string | null {
     return key ? `${mediaOrigin}/media/${key.replace(/^media\//, '')}` : null;
   }
@@ -70,8 +67,13 @@
     occupe = true;
     const res = await annulerCommande(row);
     occupe = false;
-    if (res.success) flashAndReload('Commande annulée.');
-    else await uiAlert(res.error ?? "L'annulation de la commande a échoué.");
+    if (res.success) {
+      annoncerEtRecharger({ ton: 'succes', titre: 'Commande annulée', texte: `${row.productName} × ${row.quantity}.` });
+      return;
+    }
+    const message = res.error ?? "L'annulation de la commande a échoué.";
+    // La bannière de l'espace adhérent d'abord ; la boîte d'alerte, faute d'elle.
+    if (!annoncer({ ton: 'erreur', titre: 'Commande non annulée', texte: message })) await uiAlert(message);
   }
 
   const dateFr = (v: string | null) => {
@@ -158,9 +160,9 @@
     {imageUrl}
     editing={{ productId: enCours.productId, quantity: enCours.quantity, paymentMethod: enCours.paymentMethod }}
     submit={modifierCommande(enCours)}
-    onOrdered={() => flashAndReload('Commande modifiée.')}
+    onOrdered={() => annoncerEtRecharger({ ton: 'succes', titre: 'Commande modifiée', texte: 'Elle reste en attente de validation par le bureau.' })}
   />
 {/if}
 
+<!-- La demande de confirmation avant d'annuler : l'espace adhérent ne monte pas d'hôte commun. -->
 <GlobalConfirm />
-<Toaster position="top-center" richColors />

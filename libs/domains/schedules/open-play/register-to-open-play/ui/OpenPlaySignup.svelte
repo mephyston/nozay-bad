@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Input, Label, FormSheet } from '@nba/ui';
+  import { Button, Input, Label, FormSheet, annoncer, annoncerEtRecharger } from '@nba/ui';
   import { MAX_OPEN_PLAY_GUESTS } from '../../../shared/open-play';
 
   type GuestName = { firstName: string; lastName: string };
@@ -114,10 +114,21 @@
 
       // Rechargement plutôt qu'une mise à jour locale : le compteur affiché à côté a bougé
       // pour tout le monde, et le seuil a pu être franchi entre-temps — auquel cas la
-      // carte doit changer d'allure, pas seulement de chiffre.
-      window.location.reload();
+      // carte doit changer d'allure, pas seulement de chiffre. La bannière le confirme ensuite.
+      const n = guests.length;
+      annoncerEtRecharger(
+        action === 'unregister'
+          ? { ton: 'succes', titre: 'Désinscription enregistrée', texte: "Merci d'avoir prévenu : le bénévole qui ouvre compte sur le nombre annoncé." }
+          : {
+              ton: 'succes',
+              titre: registered ? 'Inscription mise à jour' : 'Vous êtes inscrit·e',
+              texte: `${sousTitre || titre}${n > 0 ? ` — avec ${n} invité${n > 1 ? 's' : ''}` : ''}.`
+            }
+      );
     } catch (error) {
-      errorMsg = error instanceof Error ? error.message : "L'opération a échoué.";
+      const message = error instanceof Error ? error.message : "L'opération a échoué.";
+      // Tiroir ouvert : le refus s'y lit, à côté du formulaire. Fermé : la bannière.
+      if (ouvert || !annoncer({ ton: 'erreur', titre: 'Action impossible', texte: message })) errorMsg = message;
       busy = false;
     }
   }

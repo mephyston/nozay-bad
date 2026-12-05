@@ -35,6 +35,7 @@ export { Amount } from './components/ui/amount';
 export { AmountInput } from './components/ui/amount-input';
 export { Toaster, toast } from './components/ui/sonner';
 export { flash, flashAndReload, consumeFlash, type FlashType } from './lib/flash';
+export { annoncer, annoncerEtRecharger, reprendreAnnonceDifferee, dureeAnnonce, EVENEMENT_ANNONCE, type Annonce, type TonAnnonce } from './lib/annonce';
 export { softNavigate, hasClientRouter } from './lib/navigation';
 export { correspondA } from './lib/recherche';
 export { searchNav, normalize as normalizeSearchText, type NavSearchHit, type SearchableNavGroup, type SearchableNavItem, type SearchableAction } from './lib/nav-search';

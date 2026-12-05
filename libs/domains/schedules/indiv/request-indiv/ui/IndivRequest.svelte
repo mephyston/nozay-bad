@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Input, FormField, ChoiceField, FormSheet } from '@nba/ui';
+  import { Button, Input, FormField, ChoiceField, FormSheet, annoncer, annoncerEtRecharger } from '@nba/ui';
 
   type SlotWindow = { index: number; startTime: string; endTime: string };
   type MyRequest = { preferredSlot: number | null; note: string | null; selectedSlot: number | null };
@@ -16,7 +16,8 @@
    * retire), les retenus sont annoncés (je lis ma réponse, et je peux encore me retirer
    * si je suis retenu·e), ou tout est clos.
    *
-   * Les retours s'affichent dans l'îlot : l'espace adhérent ne monte pas de Toaster.
+   * Les retours passent par la bannière d'annonce de l'espace adhérent ; un refus reçu
+   * tiroir ouvert reste dans le tiroir, à côté du formulaire.
    */
   let {
     sessionId,
@@ -106,9 +107,15 @@
         throw new Error(message);
       }
       // Rechargement plutôt qu'une mise à jour locale : le compteur de la carte a bougé.
-      window.location.reload();
+      annoncerEtRecharger(
+        action === 'withdraw'
+          ? { ton: 'succes', titre: 'Candidature retirée', texte: `${sousTitre || titre}.` }
+          : { ton: 'succes', titre: requested ? 'Candidature mise à jour' : 'Candidature envoyée', texte: "L'entraîneur annoncera les retenus." }
+      );
     } catch (error) {
-      errorMsg = error instanceof Error ? error.message : "L'opération a échoué.";
+      const message = error instanceof Error ? error.message : "L'opération a échoué.";
+      // Tiroir ouvert : le refus s'y lit, à côté du formulaire. Fermé : la bannière.
+      if (ouvert || !annoncer({ ton: 'erreur', titre: 'Action impossible', texte: message })) errorMsg = message;
       busy = false;
     }
   }

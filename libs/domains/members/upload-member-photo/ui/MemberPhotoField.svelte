@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { Avatar, Button, ErrorAlert } from '@nba/ui';
+  import { Avatar, Button, ErrorAlert, annoncer } from '@nba/ui';
   import { Camera, Trash2 } from '@lucide/svelte';
   import { preparePhoto } from './member-photo-prepare';
 
@@ -71,6 +71,15 @@
     currentVersion ? photoUrl(baseSrc, { size: '512', v: String(currentVersion) }) : null
   );
 
+  /**
+   * Un refus part dans la bannière d'annonce de l'espace adhérent ; dans l'admin, qui
+   * n'en monte pas, il reste sous la photo. Pas d'annonce de succès : le portrait
+   * change à l'écran, ça suffit.
+   */
+  function fail(message: string) {
+    if (!annoncer({ ton: 'erreur', titre: 'Photo non enregistrée', texte: message })) error = message;
+  }
+
   async function send(form: FormData): Promise<void> {
     busy = true;
     error = null;
@@ -82,12 +91,12 @@
         data?: { photoUpdatedAt?: number | null };
       };
       if (!response.ok || !payload.success) {
-        error = payload.error ?? "La photo n'a pas pu être enregistrée.";
+        fail(payload.error ?? "La photo n'a pas pu être enregistrée.");
         return;
       }
       currentVersion = payload.data?.photoUpdatedAt ?? null;
     } catch {
-      error = 'Envoi impossible. Vérifiez votre connexion et réessayez.';
+      fail('Envoi impossible. Vérifiez votre connexion et réessayez.');
     } finally {
       busy = false;
     }
@@ -107,7 +116,7 @@
     try {
       prepared = await preparePhoto(file);
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : "Ce fichier n'est pas une image lisible.";
+      fail(cause instanceof Error ? cause.message : "Ce fichier n'est pas une image lisible.");
       busy = false;
       return;
     }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SwitchField } from '@nba/ui';
+  import { SwitchField, annoncer } from '@nba/ui';
   import { onMount } from 'svelte';
 
   /**
@@ -57,7 +57,9 @@
       // Retour à l'état précédent : laisser la case cochée laisserait croire que
       // le réglage est pris en compte alors qu'il ne l'est pas.
       preferences = previous;
-      error = e instanceof Error ? e.message : "Le réglage n'a pas pu être enregistré.";
+      // Le motif dans la bannière ; l'interrupteur revenu en place dit déjà l'échec.
+      const message = e instanceof Error ? e.message : "Le réglage n'a pas pu être enregistré.";
+      if (!annoncer({ ton: 'erreur', titre: 'Réglage non enregistré', texte: message })) error = message;
     } finally {
       savingId = null;
     }

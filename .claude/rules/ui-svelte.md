@@ -28,6 +28,13 @@ paths:
 - `Sheet.Content` pose en style en ligne `padding-top`/`padding-bottom` (zones sûres) : un tiroir `side="bottom"`/`"top"` y perd tout `p-*`/`pt-*`/`pb-*` passé en classe. Mettre `p-0` sur `Sheet.Content` et les marges sur un conteneur intérieur.
 - Un calque qui peut s'ouvrir depuis une feuille (visionneuse, aperçu) est un `Dialog`, jamais un `<div class="fixed … z-50">` rendu dans la page : la feuille est téléportée en fin de document et garde le focus, le calque passe derrière elle.
 
+## Retours de l'espace adhérent
+
+- Ni `Toaster` ni `GlobalConfirm` ne sont montés : `uiAlert`, `uiConfirm` et `toast` n'y affichent rien. Le résultat d'une action passe par `annoncer()` (`@nba/ui`), que reçoit `AnnonceBanner` ; avant un `location.reload()`, `annoncerEtRecharger()`.
+- `annoncer()` rend `false` sans bannière à l'écoute (admin, test) : garder alors le retour dans la page.
+- Un refus reçu tiroir (`FormSheet`) ouvert reste dans le tiroir. Un succès ne s'annonce que si rien à l'écran ne le montre.
+- Tons = couleurs de référence : erreur `destructive`, avertissement `warning`, info `info`, succès `success`. L'orange `primary` est celui des messages (`MessageBanner`), jamais d'une annonce.
+
 ## Navigation et documents
 
 - Navigation de l'admin : `softNavigate()`, jamais `window.location.href`. Pas de `transition:persist` sur un layout qui enveloppe le contenu (l'ancienne page persiste). Une page `client:only` est inatteignable par le `<ClientRouter />` : `client:load`.

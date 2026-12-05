@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, ChoiceField, FormField, FormSheet } from '@nba/ui';
+  import { Button, ChoiceField, FormField, FormSheet, annoncer, annoncerEtRecharger } from '@nba/ui';
   import { MAX_GUESTS } from '../../shared/event';
 
   /**
@@ -96,10 +96,21 @@
 
       // Rechargement plutôt qu'une mise à jour locale : les compteurs affichés à côté
       // ont bougé pour tout le monde, et rien ne garantit qu'ils n'aient bougé que de
-      // notre fait pendant que la page était ouverte.
-      window.location.reload();
+      // notre fait pendant que la page était ouverte. La bannière le confirme ensuite.
+      const n = Number(accompagnants);
+      annoncerEtRecharger(
+        action === 'unregister'
+          ? { ton: 'succes', titre: 'Désinscription enregistrée', texte: 'Votre place et celles de vos accompagnants sont rendues au groupe.' }
+          : {
+              ton: 'succes',
+              titre: registered ? 'Inscription mise à jour' : 'Inscription enregistrée',
+              texte: `${titre}${n > 0 ? ` — avec ${n} accompagnant${n > 1 ? 's' : ''}` : ''}.`
+            }
+      );
     } catch (error) {
-      errorMsg = error instanceof Error ? error.message : "L'opération a échoué.";
+      const message = error instanceof Error ? error.message : "L'opération a échoué.";
+      // Tiroir ouvert : le refus s'y lit, à côté du formulaire. Fermé : la bannière.
+      if (ouvert || !annoncer({ ton: 'erreur', titre: 'Action impossible', texte: message })) errorMsg = message;
       busy = false;
     }
   }

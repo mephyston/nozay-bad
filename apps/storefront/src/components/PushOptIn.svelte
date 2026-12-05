@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { annoncer } from '@nba/ui';
 
   /**
    * Activation des notifications push pour l'appareil courant.
@@ -26,6 +27,11 @@
   let state = $state<State>('loading');
   let busy = $state(false);
   let error = $state('');
+
+  /** Un refus dans la bannière d'annonce, à défaut sous le bouton. */
+  function fail(titre: string, message: string) {
+    if (!annoncer({ ton: 'erreur', titre, texte: message })) error = message;
+  }
 
   /** La clé applicative doit être passée en octets bruts à `subscribe()`. */
   function urlBase64ToUint8Array(value: string): Uint8Array {
@@ -101,8 +107,13 @@
         throw new Error("L'activation a échoué. Réessayez plus tard.");
       }
       state = 'on';
+      // Sur l'accueil, l'encart s'efface une fois tout en ordre : sans annonce, le
+      // succès ne laisserait aucune trace.
+      if (variant === 'banner') {
+        annoncer({ ton: 'succes', titre: 'Notifications activées', texte: 'Vous serez prévenu·e sur cet appareil.' });
+      }
     } catch (e) {
-      error = e instanceof Error ? e.message : "L'activation a échoué.";
+      fail('Notifications non activées', e instanceof Error ? e.message : "L'activation a échoué.");
     } finally {
       busy = false;
     }
@@ -124,7 +135,7 @@
       }
       state = 'off';
     } catch (e) {
-      error = e instanceof Error ? e.message : 'La désactivation a échoué.';
+      fail('Notifications toujours actives', e instanceof Error ? e.message : 'La désactivation a échoué.');
     } finally {
       busy = false;
     }

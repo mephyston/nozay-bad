@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, SearchableCombobox, Alert, uiAlert, correspondA } from '@nba/ui';
+  import { Button, SearchableCombobox, Alert, annoncer, correspondA } from '@nba/ui';
   import { TriangleAlert, CircleCheck, Info } from '@lucide/svelte';
   import type { GetLineupOutput, LineupSlotView, LineupCandidate } from '../../get-lineup/dto';
   import { DISCIPLINE_RANKING } from '../../shared/ranking';
@@ -16,14 +16,24 @@
   let saving = $state(false);
 
   /**
-   * Retour affiché **dans la page**, et non par une notification.
+   * Retour dans la page, en repli seulement (voir `signaler()`).
    *
-   * L'espace adhérent ne monte aucun `Toaster` : un `uiAlert()` y disparaît sans
-   * laisser de trace, et le capitaine voyait son enregistrement échouer en silence —
-   * y compris quand le serveur donnait un motif précis. Le message se lit ici, à côté
-   * de ce qu'il concerne.
+   * L'espace adhérent ne monte ni `Toaster` ni `GlobalConfirm` : un `uiAlert()` y
+   * disparaissait sans trace, et le capitaine voyait son enregistrement échouer en
+   * silence. Le résultat part dans la bannière d'annonce ; cet encadré ne sert que si
+   * aucune bannière ne l'a pris en charge.
    */
   let feedback = $state<{ kind: 'success' | 'error'; message: string } | null>(null);
+
+  /**
+   * Le résultat part dans la bannière d'annonce de l'espace adhérent, au bas de l'écran,
+   * là où le capitaine vient de presser le bouton. Faute de bannière à l'écoute, il
+   * reste dans la page.
+   */
+  function signaler(kind: 'success' | 'error', titre: string, texte: string) {
+    if (annoncer({ ton: kind === 'success' ? 'succes' : 'erreur', titre, texte })) return;
+    feedback = { kind, message: `${titre}. ${texte}` };
+  }
 
   /** Sélection en cours, indexée « SH2 ». */
   let picks = $state<Record<string, { l1: string; l2: string }>>(
@@ -149,20 +159,12 @@
       if (!response.ok) throw new Error(payload.error || "L'enregistrement a échoué.");
 
       if (payload.data) view = payload.data;
-      feedback = {
-        kind: 'success',
-        message:
-          geste === 'unpublish'
-            ? "Composition retirée : l'équipe ne la voit plus et a été prévenue."
-            : geste === 'publish'
-              ? wasPublished ? "Modifications enregistrées, l'équipe a été prévenue." : "Composition publiée, l'équipe a été prévenue."
-              : 'Brouillon enregistré, visible de vous et de votre adjoint seulement.'
-      };
+      if (geste === 'unpublish') signaler('success', 'Composition retirée', "L'équipe ne la voit plus et a été prévenue.");
+      else if (geste === 'draft') signaler('success', 'Brouillon enregistré', 'Visible de vous et de votre adjoint seulement.');
+      else if (wasPublished) signaler('success', 'Modifications enregistrées', "L'équipe a été prévenue à nouveau.");
+      else signaler('success', 'Composition publiée', "L'équipe a été prévenue.");
     } catch (error) {
-      feedback = {
-        kind: 'error',
-        message: error instanceof Error ? error.message : "L'enregistrement a échoué."
-      };
+      signaler('error', 'Composition non enregistrée', error instanceof Error ? error.message : "L'enregistrement a échoué.");
     } finally {
       saving = false;
     }

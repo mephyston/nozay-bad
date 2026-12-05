@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from '@nba/ui';
+  import { Button, annoncer, annoncerEtRecharger } from '@nba/ui';
 
   /**
    * Le geste qui remplace la recherche de bénévole par SMS.
@@ -61,10 +61,15 @@
       }
 
       // Rechargement : l'état de la séance a changé pour tout le monde, pas seulement
-      // pour le bouton.
-      window.location.reload();
+      // pour le bouton. La bannière le confirme ensuite.
+      annoncerEtRecharger(
+        action === 'claim'
+          ? { ton: 'succes', titre: 'Merci, vous ouvrez cette séance', texte: 'Votre nom apparaît désormais sur la séance.' }
+          : { ton: 'succes', titre: 'Séance libérée', texte: "Elle repart à la recherche d'un bénévole." }
+      );
     } catch (error) {
-      errorMsg = error instanceof Error ? error.message : "L'opération a échoué.";
+      const message = error instanceof Error ? error.message : "L'opération a échoué.";
+      if (!annoncer({ ton: 'erreur', titre: 'Action impossible', texte: message })) errorMsg = message;
       busy = false;
       confirmingRelease = false;
     }

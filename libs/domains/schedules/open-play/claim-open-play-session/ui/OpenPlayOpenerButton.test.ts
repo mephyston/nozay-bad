@@ -99,4 +99,42 @@ describe('OpenPlayOpenerButton', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(host.textContent).toContain('Je ne peux plus ouvrir');
   });
+
+  it('confirme l’engagement par une annonce qui survit au rechargement', async () => {
+    render({ openerName: null });
+    host.querySelector('button')!.click();
+    await vi.waitFor(() => expect(window.location.reload).toHaveBeenCalled());
+
+    const enAttente = JSON.parse(sessionStorage.getItem('nba:annonce') ?? 'null');
+    expect(enAttente).toMatchObject({ ton: 'succes', titre: 'Merci, vous ouvrez cette séance' });
+    sessionStorage.clear();
+  });
+
+  it('confie le refus à la bannière quand elle écoute, sans le répéter dans la carte', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: 'Séance annulée.' }), { status: 409 }));
+    const recues: unknown[] = [];
+    const ecouteur = (e: Event) => {
+      e.preventDefault();
+      recues.push((e as CustomEvent).detail);
+    };
+    window.addEventListener('nba:annonce', ecouteur);
+    try {
+      render({ openerName: null });
+      host.querySelector('button')!.click();
+      await vi.waitFor(() => expect(recues).toHaveLength(1));
+      flushSync();
+
+      expect(recues[0]).toEqual({ ton: 'erreur', titre: 'Action impossible', texte: 'Séance annulée.' });
+      expect(host.textContent).not.toContain('Séance annulée.');
+    } finally {
+      window.removeEventListener('nba:annonce', ecouteur);
+    }
+  });
+
+  it('garde le refus dans la carte quand aucune bannière n’écoute', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: 'Séance annulée.' }), { status: 409 }));
+    render({ openerName: null });
+    host.querySelector('button')!.click();
+    await vi.waitFor(() => expect(host.textContent).toContain('Séance annulée.'));
+  });
 });

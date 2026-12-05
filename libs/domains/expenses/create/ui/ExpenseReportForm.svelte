@@ -1,6 +1,6 @@
 <script lang="ts">
   import { CheckCircle, AlertCircle, Coins } from '@lucide/svelte';
-  import { Button, Card, Alert, correspondA } from '@nba/ui';
+  import { Button, Card, Alert, correspondA, annoncer } from '@nba/ui';
   import type { Member, Props } from './expense-form-types';
   import { formatMemberName, scrollOptionIntoView } from './expense-form-utils';
   import { submitExpenseReport } from './expense-form-submit';
@@ -113,6 +113,15 @@
     } else if (e.key === 'Escape') { isMemberDropdownOpen = false; e.preventDefault(); }
   }
 
+  /**
+   * Un refus part dans la bannière, au bas de l'écran, près du bouton qu'on vient de
+   * presser : affiché en tête d'un formulaire de cette longueur, il restait hors de vue
+   * au téléphone. Faute de bannière, il reprend sa place en tête.
+   */
+  function signalerErreur(message: string) {
+    if (!annoncer({ ton: 'erreur', titre: 'Note de frais non envoyée', texte: message })) errorMsg = message;
+  }
+
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     errorMsg = null; envoi = null; submitting = true;
@@ -131,7 +140,7 @@
       category = visibleCategories[0]?.value || 'fonctionnement_administratif';
       description = ''; amountStr = ''; pieces = [];
     } else {
-      errorMsg = res.error || null;
+      signalerErreur(res.error || 'Une erreur est survenue.');
     }
   }
 </script>
@@ -179,7 +188,7 @@
 
       <ExpenseFormDetails bind:category bind:amountStr bind:description {visibleCategories} />
 
-      <ExpenseFormAttachments bind:pieces onError={(msg) => { errorMsg = msg; }} />
+      <ExpenseFormAttachments bind:pieces onError={(msg) => { if (!annoncer({ ton: 'erreur', titre: 'Pièce refusée', texte: msg })) errorMsg = msg; }} />
 
       <Button
         type="submit"
