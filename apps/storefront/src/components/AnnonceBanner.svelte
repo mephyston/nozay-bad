@@ -6,11 +6,14 @@
   /**
    * La bannière du résultat d'une action, émise par `annoncer()` depuis n'importe quelle île.
    *
-   * Même forme que celle des messages (`MessageBanner`) : collée au bas de l'écran, la barre
-   * d'onglets flottant par-dessus. Elle s'en distingue par la couleur, celle du ton :
-   * les messages gardent l'orange du club, une annonce prend le rouge, l'ambre, le bleu ou
-   * le vert de référence du design system. Elle passe devant les messages le temps de
-   * s'afficher.
+   * Elle descend du haut de l'écran, comme la cloche et la recherche de l'en-tête, et non
+   * du bas comme les messages (`MessageBanner`) : collée au bas, elle devait réserver la
+   * hauteur de la barre d'onglets sous une ligne de texte, et recouvrait les boutons de bas
+   * de page — ceux de la composition, justement pressés. Sa hauteur suit son contenu ; elle
+   * se ferme à la croix ou d'un glissé vers le haut.
+   *
+   * Sa couleur est celle du ton : les messages gardent l'orange du club, une annonce prend
+   * le rouge, l'ambre, le bleu ou le vert de référence du design system.
    *
    * Un succès ou une information s'efface seul ; une erreur ou un avertissement reste
    * jusqu'à la croix. Une nouvelle annonce remplace la précédente. Une annonce faite
@@ -35,6 +38,8 @@
    * `alert` encore `aria-hidden` risquait de n'être jamais lue.
    */
   let fermee = $state(false);
+  /** Début d'un glissé sur la bannière : vers le haut, il la ferme. */
+  let departY: number | null = null;
   let minuteur: ReturnType<typeof setTimeout> | undefined;
   let compteur = 0;
 
@@ -81,16 +86,21 @@
 {#if courante && ton}
   {@const Icone = ton.icone}
   <div
-    class="annonce fixed inset-x-0 bottom-0 z-50"
+    class="annonce fixed inset-x-0 top-0 z-50"
     class:visible
     role={courante.ton === 'erreur' ? 'alert' : 'status'}
     aria-live={courante.ton === 'erreur' ? 'assertive' : 'polite'}
     aria-hidden={fermee}
     data-testid="annonce"
     data-ton={courante.ton}
+    onpointerdown={(e) => (departY = e.clientY)}
+    onpointerup={(e) => {
+      if (departY !== null && e.clientY - departY < -30) fermer();
+      departY = null;
+    }}
   >
-    <div class="annonce-corps shadow-[0_-8px_24px_rgba(0,0,0,0.25)] {ton.fond}">
-      <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 pt-4 sm:gap-4 sm:px-6">
+    <div class="annonce-corps shadow-[0_8px_24px_rgba(0,0,0,0.25)] {ton.fond}">
+      <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
         <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-black/10">
           <Icone class="size-[22px]" aria-hidden="true" />
         </span>
@@ -114,9 +124,9 @@
 {/if}
 
 <style>
-  /* Les mêmes mesures que `MessageBanner`, pour qu'on y lise la même famille. */
   .annonce {
-    transform: translateY(100%);
+    transform: translateY(-100%);
+    touch-action: pan-x;
     pointer-events: none;
     transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.05);
   }
@@ -124,14 +134,18 @@
     transform: translateY(0);
     pointer-events: auto;
   }
+  /*
+    Le haut sous l'encoche (zone sûre), les angles du bas arrondis au téléphone. À
+    l'ordinateur, une bande à angles droits, d'un bord à l'autre.
+  */
   .annonce-corps {
-    border-radius: 1.25rem 1.25rem 0 0;
-    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px) + 1.25rem);
+    border-radius: 0 0 1.25rem 1.25rem;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    padding-bottom: 0.75rem;
   }
   @media (min-width: 768px) {
     .annonce-corps {
       border-radius: 0;
-      padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     }
   }
   @media (prefers-reduced-motion: reduce) {

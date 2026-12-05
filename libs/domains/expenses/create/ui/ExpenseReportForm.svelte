@@ -114,9 +114,9 @@
   }
 
   /**
-   * Un refus part dans la bannière, au bas de l'écran, près du bouton qu'on vient de
-   * presser : affiché en tête d'un formulaire de cette longueur, il restait hors de vue
-   * au téléphone. Faute de bannière, il reprend sa place en tête.
+   * Un refus part dans la bannière d'annonce, qui descend par-dessus l'écran où qu'on
+   * soit : affiché en tête d'un formulaire de cette longueur, il restait hors de vue
+   * au téléphone, le pouce sur le bouton du bas. Faute de bannière, il reprend sa place en tête.
    */
   function signalerErreur(message: string) {
     if (!annoncer({ ton: 'erreur', titre: 'Note de frais non envoyée', texte: message })) errorMsg = message;

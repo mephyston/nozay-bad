@@ -26,9 +26,9 @@
   let feedback = $state<{ kind: 'success' | 'error'; message: string } | null>(null);
 
   /**
-   * Le résultat part dans la bannière d'annonce de l'espace adhérent, au bas de l'écran,
-   * là où le capitaine vient de presser le bouton. Faute de bannière à l'écoute, il
-   * reste dans la page.
+   * Le résultat part dans la bannière d'annonce de l'espace adhérent, qui descend
+   * par-dessus l'écran sans masquer les boutons du bas. Faute de bannière à l'écoute,
+   * il reste dans la page.
    */
   function signaler(kind: 'success' | 'error', titre: string, texte: string) {
     if (annoncer({ ton: kind === 'success' ? 'succes' : 'erreur', titre, texte })) return;
