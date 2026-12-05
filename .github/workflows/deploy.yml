@@ -59,11 +59,15 @@ jobs:
   # nécessaire pour que le job survive à un `visual` *ignoré* — sans lui, un job sauté
   # en amont saute aussi tout ce qui en dépend —, et chaque dépendance est donc
   # réexaminée à la main, en distinguant « réussi » de « sauté ».
+  #
+  # Une relance manuelle depuis `main` publie aussi : elle sert justement à rattraper un
+  # push resté rouge (références visuelles à régénérer). Sautée, elle redéployait le bon
+  # code sous l'étiquette du tag précédent, et les nouveautés n'avaient jamais de version.
   release:
     name: Version, changelog et release GitHub
     runs-on: ubuntu-latest
     needs: [static-checks, test, visual, security]
-    if: always() && github.event_name == 'push' && needs.static-checks.result == 'success' && needs.security.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped') && (needs.visual.result == 'success' || needs.visual.result == 'skipped')
+    if: always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && needs.static-checks.result == 'success' && needs.security.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped') && (needs.visual.result == 'success' || needs.visual.result == 'skipped')
     permissions:
       contents: write
     outputs:
@@ -789,7 +793,7 @@ jobs:
           app: ${{ matrix.app }}
           env: staging
           # Simple indice, souvent vide : `release` ne coupe rien sur un `chore:` ou un
-          # `docs:`, et il est carrément ignoré sur un `workflow_dispatch`. L'action
+          # `docs:`, ni sur un `workflow_dispatch` hors de `main`. L'action
           # retombe alors sur le dernier tag atteignable — la version qui tourne
           # réellement — plutôt que sur un « 0.0.0 » qui ressemblait à une panne.
           app-version: ${{ needs.release.outputs.version }}
