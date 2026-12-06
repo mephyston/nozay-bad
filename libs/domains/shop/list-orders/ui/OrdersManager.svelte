@@ -89,8 +89,8 @@
   let categorieChoisie = $state(parametresInitiaux.get('categorie') ?? '');
   /** « 2026-11 » : le mois de commande retenu, pour pointer un relevé de prestataire. */
   let moisChoisi = $state(parametresInitiaux.get('mois') ?? '');
-  // Un lien qui porte le mois sans nommer de vue ouvre toutes les commandes : c'est le contrôle.
-  if (moisChoisi && !vueInitiale) activeTab = 'all';
+  // Un lien qui porte le mois ou la catégorie sans nommer de vue ouvre toutes les commandes : c'est le contrôle.
+  if ((moisChoisi || categorieChoisie) && !vueInitiale) activeTab = 'all';
   /** Le tri des colonnes de la table ; la liste au doigt garde ses sections. */
   let tri = $state<Tri>(triDepuisUrl(parametresInitiaux.get('tri')));
 

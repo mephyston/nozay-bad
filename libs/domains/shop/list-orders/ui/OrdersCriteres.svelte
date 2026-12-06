@@ -47,10 +47,12 @@
 
   /*
     Pointer un relevé, c'est voir **toutes** les commandes du mois : la raquette cordée
-    attend parfois au club qu'on la paie ou qu'on la remette. Choisir un mois depuis la
-    vue par défaut (en cours) bascule donc sur « toutes » ; une vue choisie exprès reste.
+    attend parfois au club qu'on la paie ou qu'on la remette. Choisir un mois ou une
+    catégorie depuis la vue par défaut (en cours) bascule donc sur « toutes » ; une vue
+    choisie exprès reste. Laissée « en cours », la catégorie des volants, tous livrés,
+    ne montrait rien.
   */
-  function choisirMois(valeur: string) {
+  function elargirVue(valeur: string) {
     if (valeur && activeTab === 'open') activeTab = 'all';
   }
 </script>
@@ -75,6 +77,7 @@
     label="Catégorie"
     options={[{ value: '', label: 'Toutes les catégories' }, ...categories]}
     bind:value={categorieChoisie}
+    onChange={elargirVue}
   />
 </FormField>
 
@@ -93,6 +96,6 @@
     label="Mois de commande"
     options={[{ value: '', label: 'Tous les mois' }, ...mois]}
     bind:value={moisChoisi}
-    onChange={choisirMois}
+    onChange={elargirVue}
   />
 </FormField>

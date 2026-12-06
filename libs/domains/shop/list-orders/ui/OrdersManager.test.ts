@@ -310,6 +310,26 @@ describe('OrdersManager Component', () => {
     unmount(app);
   });
 
+  it('une catégorie choisie seule montre aussi ses commandes livrées : « en cours » les cachait toutes', () => {
+    vi.unstubAllGlobals();
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    window.history.replaceState(null, '', '/admin/shop/orders?season=25-26&categorie=Volants');
+
+    const livree = orders[1];
+    const commandes = [
+      { ...livree, order: { ...livree.order, id: 30, status: 'delivered' as const }, member: { ...livree.member, id: 130, lastName: 'Livre' }, product: { ...livree.product, categoryLabel: 'Volants' } }
+    ];
+    const app = mount(OrdersManager, {
+      target,
+      props: { canApprove: true, canPay: true, seasons, orders: commandes, seasonId: '25-26' }
+    });
+    flushSync();
+
+    expect(target.textContent).toContain('Livre');
+    unmount(app);
+  });
+
   it('pointe un relevé : toutes les commandes d’un mois dans une catégorie, quel que soit leur statut', () => {
     vi.unstubAllGlobals();
     const target = document.createElement('div');
