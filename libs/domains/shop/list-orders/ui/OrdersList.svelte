@@ -34,6 +34,7 @@
     onPrimary,
     onSecondary,
     onUndeliver,
+    onPointer,
     onOuvrir,
     droits = AUCUN_DROIT,
     emptyTitle,
@@ -47,6 +48,8 @@
     onPrimary?: (id: number) => void;
     onSecondary?: (id: number) => void;
     onUndeliver?: (id: number) => void;
+    /** Pointer une ligne réglée au fournisseur, ou retirer le pointage ; absent sans le droit. */
+    onPointer?: (item: OrderItem, settled: boolean) => void;
     onOuvrir: (item: OrderItem) => void;
     droits?: DroitsCommande;
     emptyTitle?: string;
@@ -90,7 +93,7 @@
       value={l.valeur}
       valueTone={l.ton}
       valueCaption={l.legende}
-      actions={actionsDeCommande(item, { verrouille, onPrimary, onSecondary, onUndeliver, droits })}
+      actions={actionsDeCommande(item, { verrouille, onPrimary, onSecondary, onUndeliver, onPointer, droits })}
     >
       <!--
         Le snippet se déclare toujours : sous un `{#if}` il ne serait pas passé en

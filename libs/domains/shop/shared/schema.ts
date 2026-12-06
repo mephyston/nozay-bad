@@ -61,5 +61,11 @@ export const ordersTable = sqliteTable('orders', {
   ledgerEntryId: integer('ledger_entry_id'),
   /** Motif d'un refus, facultatif : montré à l'adhérent et repris dans la notification. */
   rejectionReason: text('rejection_reason'),
+  /**
+   * Date à laquelle le club a réglé l'article à son fournisseur (AAAA-MM-JJ) : le cordeur
+   * facture chaque mois les raquettes cordées, et une ligne pointée ne se paie pas deux fois.
+   * Sans lien avec le règlement de l'adhérent, qui suit `status`.
+   */
+  supplierSettledAt: text('supplier_settled_at'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
 });

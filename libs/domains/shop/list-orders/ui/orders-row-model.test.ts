@@ -131,6 +131,31 @@ describe('orders-row-model', () => {
   });
 });
 
+describe('actionsDeCommande — pointer le règlement au fournisseur', () => {
+  const noop = () => {};
+  const ids = (item: OrderItem, encaisser = true) =>
+    actionsDeCommande(item, {
+      onPrimary: noop,
+      onSecondary: noop,
+      onUndeliver: noop,
+      onPointer: noop,
+      droits: { decider: true, encaisser }
+    }).map((a) => a.id);
+
+  it('offre le pointage en dernier sur toute commande validée, à qui encaisse', () => {
+    expect(ids(commande({ status: 'delivered' }))).toEqual(['undeliver', 'pointer-fournisseur']);
+    expect(ids(commande({ status: 'paid' }))).toEqual(['primaire', 'secondaire', 'pointer-fournisseur']);
+    expect(ids(commande({ status: 'delivered' }), false)).toEqual(['undeliver']);
+  });
+
+  it("ne pointe pas une demande jamais validée, mais retire encore un pointage posé", () => {
+    expect(ids(commande({ status: 'created' }))).toEqual(['primaire', 'secondaire']);
+    expect(ids(commande({ status: 'rejected' }))).toEqual([]);
+    expect(ids(commande({ status: 'cancelled', supplierSettledAt: '2026-11-30' }))).toEqual(['depointer-fournisseur']);
+    expect(ids(commande({ status: 'delivered', supplierSettledAt: '2026-11-30' }))).toEqual(['undeliver', 'depointer-fournisseur']);
+  });
+});
+
 describe('actionsDeCommande — corriger une commande', () => {
   const noop = () => {};
   const ids = (item: OrderItem, onEdit?: (i: OrderItem) => void) =>
@@ -225,9 +250,9 @@ describe('commandesCsv — l\'export des commandes affichées', () => {
     } as unknown as OrderItem;
 
     const [entete, ligne] = commandesCsv([item]).trimEnd().split('\n');
-    expect(entete).toBe('Nom;Prénom;Email;Catégorie;Article;Quantité;Montant;Statut;Date;Remise');
+    expect(entete).toBe('Nom;Prénom;Email;Catégorie;Article;Quantité;Montant;Statut;Date;Remise;Réglée au fournisseur');
     expect(ligne).toBe(
-      '"DA COSTA";"Dylan";"dylan@example.com";"";"Maillot du club — L ""homme""";"2";"50,00";"En attente de paiement";"12/09/2026";""'
+      '"DA COSTA";"Dylan";"dylan@example.com";"";"Maillot du club — L ""homme""";"2";"50,00";"En attente de paiement";"12/09/2026";"";""'
     );
   });
 
@@ -239,6 +264,16 @@ describe('commandesCsv — l\'export des commandes affichées', () => {
     } as unknown as OrderItem;
 
     const ligne = commandesCsv([item]).trimEnd().split('\n')[1];
-    expect(ligne).toBe('"THAI";"Robert";"";"Cordages";"Pose BG65";"1";"15,00";"Livrée";"30/10/2026";"13/11/2026"');
+    expect(ligne).toBe('"THAI";"Robert";"";"Cordages";"Pose BG65";"1";"15,00";"Livrée";"30/10/2026";"13/11/2026";""');
+  });
+
+  it('dit quand la ligne a été réglée au fournisseur : une ligne pointée ne se paie pas deux fois', () => {
+    const item = {
+      order: { id: 3, quantity: 1, totalAmount: 1500, status: 'delivered', createdAt: '2026-10-30T10:00:00.000Z', deliveredAt: '2026-11-13', supplierSettledAt: '2026-11-30' },
+      member: { id: 11, lastName: 'THAI', firstName: 'Robert', licence: '2', email: null },
+      product: { id: 50, name: 'Pose BG65', categoryLabel: 'Cordages' }
+    } as unknown as OrderItem;
+
+    expect(commandesCsv([item]).trimEnd().split('\n')[1]).toMatch(/;"30\/11\/2026"$/);
   });
 });

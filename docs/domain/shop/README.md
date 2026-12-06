@@ -22,6 +22,7 @@ Le domaine **Shop** gère le catalogue des produits (volants, maillots, cordages
 | **Retrait** | Annulation d'une commande par l'adhérent lui-même, depuis son espace, tant qu'elle n'est pas validée. Aboutit à `cancelled`, sans mouvement de stock. | `Transition` (`created` → `cancelled`) |
 | **Remise** | Remise de l'article à l'adhérent. Sans effet sur le stock ni la comptabilité ; dit au bureau ce qui reste à distribuer. Se défait (`delivered` → `paid`). | `Transition` (`paid` → `delivered`) |
 | **Date de remise** | Date à laquelle l'article a été remis. | `date` (`delivered_at`) |
+| **Règlement au fournisseur** | Pointage par le bureau d'une commande validée dont l'article a été payé au prestataire (le cordeur, sur son relevé mensuel). Indépendant du statut de la commande ; évite de régler deux fois la même ligne. Se retire. | `date` (`supplier_settled_at`) |
 | **Date de mise en attente** | Date à laquelle la commande est passée en attente de paiement. Point de départ des relances. | `date` (`awaiting_payment_since`) |
 | **Relance** | Notification hebdomadaire adressée à l'adhérent dont une commande attend son règlement depuis plus de sept jours. | `Notification` (catégorie `reminder`) |
 | **Mouvement de Stock** | Variation du stock disponible (entrée réassort, sortie vente, ajustement inventaire). | `Event` / `Record` (`productId`, `delta`, `reason`) |
@@ -34,3 +35,4 @@ Le domaine **Shop** gère le catalogue des produits (volants, maillots, cordages
 - [RF-SHO-002 : Gestion du Stock et Alertes Réassort](./rules/RF-SHO-002-gestion-stock.md)
 - [RF-SHO-003 : Cycle de vie et Paiement d'une Commande](./rules/RF-SHO-003-workflow-paiement-commande.md)
 - [RF-SHO-004 : Déclinaisons, image et suppression d'un produit](./rules/RF-SHO-004-declinaisons-et-suppression-produit.md)
+- [RF-SHO-005 : Pointage du règlement au fournisseur](./rules/RF-SHO-005-pointage-reglement-fournisseur.md)

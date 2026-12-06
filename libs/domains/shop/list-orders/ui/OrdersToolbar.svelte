@@ -10,7 +10,7 @@
     type SwipeAction
   } from '@nba/ui';
   import type { OrdersTab, Season } from './orders-manager-types';
-  import { libelleDeMois } from './orders-filters';
+  import { libelleDeMois, OPTIONS_FOURNISSEUR } from './orders-filters';
   import OrdersCriteres from './OrdersCriteres.svelte';
 
   /**
@@ -33,6 +33,7 @@
     articleChoisi = $bindable(''),
     categorieChoisie = $bindable(''),
     moisChoisi = $bindable(''),
+    fournisseurChoisi = $bindable(''),
     articles = [],
     categories = [],
     mois = [],
@@ -52,6 +53,7 @@
     categorieChoisie?: string;
     /** « 2026-11 » : le mois de commande retenu ; vide pour tous. */
     moisChoisi?: string;
+    fournisseurChoisi?: string;
     articles?: { value: string; label: string }[];
     categories?: { value: string; label: string }[];
     mois?: { value: string; label: string }[];
@@ -101,11 +103,11 @@
   const libelleDArticle = $derived(articles.find((a) => a.value === articleChoisi)?.label ?? 'Article');
 
   const isFilterActive = $derived(
-    activeTab !== 'open' || articleChoisi !== '' || categorieChoisie !== '' || moisChoisi !== ''
+    activeTab !== 'open' || articleChoisi !== '' || categorieChoisie !== '' || moisChoisi !== '' || fournisseurChoisi !== ''
   );
   /** Le total ne se montre que sur une liste réduite : c'est un outil de contrôle. */
   const afficherTotal = $derived(
-    total !== undefined && (articleChoisi !== '' || categorieChoisie !== '' || moisChoisi !== '' || searchTerm.trim() !== '')
+    total !== undefined && (articleChoisi !== '' || categorieChoisie !== '' || moisChoisi !== '' || fournisseurChoisi !== '' || searchTerm.trim() !== '')
   );
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
@@ -121,6 +123,13 @@
       : []),
     ...(moisChoisi
       ? [{ id: 'mois', label: `Commandes de ${libelleDeMois(moisChoisi)}`, onRemove: () => (moisChoisi = '') }]
+      : []),
+    ...(fournisseurChoisi
+      ? [{
+          id: 'fournisseur',
+          label: OPTIONS_FOURNISSEUR.find((o) => o.value === fournisseurChoisi)?.label ?? fournisseurChoisi,
+          onRemove: () => (fournisseurChoisi = '')
+        }]
       : [])
   ]);
 
@@ -149,6 +158,7 @@
     bind:articleChoisi
     bind:categorieChoisie
     bind:moisChoisi
+    bind:fournisseurChoisi
     saisons={seasonItems.map((s) => ({ value: String(s.value), label: s.label }))}
     vues={vueItems}
     {articles}
@@ -208,6 +218,7 @@
     articleChoisi = '';
     categorieChoisie = '';
     moisChoisi = '';
+    fournisseurChoisi = '';
     filtresOuverts = false;
   }}
 >

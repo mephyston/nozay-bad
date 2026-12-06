@@ -20,6 +20,8 @@ export interface Order {
   ledgerEntryId: number | null;
   /** Motif d'un refus, quand le bureau en a donné un. */
   rejectionReason?: string | null;
+  /** Date du règlement au fournisseur (le cordeur), pointée par le bureau ; `null` : à régler. */
+  supplierSettledAt?: string | null;
   createdAt: string | Date;
 }
 

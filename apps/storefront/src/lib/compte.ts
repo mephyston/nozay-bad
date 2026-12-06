@@ -100,7 +100,15 @@ export async function chargerCompte(
         : Promise.resolve(null)
     ]);
 
-    if (ordersRes?.ok) donnees.orders = ((await ordersRes.json()) as any).data || [];
+    if (ordersRes?.ok) {
+      // Le règlement du club à son fournisseur (le cordeur) ne regarde pas l'adhérent :
+      // retiré avant que la commande ne parte dans la page.
+      donnees.orders = (((await ordersRes.json()) as any).data || []).map((item: any) => {
+        if (!item?.order) return item;
+        const { supplierSettledAt: _interne, ...order } = item.order;
+        return { ...item, order };
+      });
+    }
     if (expensesRes?.ok) donnees.expenses = ((await expensesRes.json()) as any).data || [];
     if (householdRes?.ok) donnees.lapsedMembers = ((await householdRes.json()) as any)?.data?.lapsedMembers || [];
   } catch {

@@ -51,6 +51,7 @@
     onSecondary,
     onOuvrir,
     onEdit,
+    onPointer,
     droits = AUCUN_DROIT,
     tri = $bindable(null)
   }: {
@@ -64,6 +65,8 @@
     onOuvrir: (item: OrderItem) => void;
     /** Absent : pas de droit de modifier, l'action n'est pas offerte. */
     onEdit?: (item: OrderItem) => void;
+    /** Pointer une ligne réglée au fournisseur, ou retirer le pointage ; absent sans le droit. */
+    onPointer?: (item: OrderItem, settled: boolean) => void;
     /** Ce que l'utilisateur peut décider ou encaisser ; une action interdite n'est pas offerte. */
     droits?: DroitsCommande;
     /** Le tri des colonnes, tenu par l'écran pour survivre au rechargement. */
@@ -116,6 +119,7 @@
 
   {#snippet mobileView()}
     <OrdersList
+      {onPointer}
       {orders}
       vue={stage}
       {verrouille}
@@ -206,7 +210,7 @@
         <Amount cents={montantCents(item)} />
       </Table.Cell>
       <Table.Cell class="text-right relative">
-        {@const actions = actionsDeCommande(item, { verrouille, onPrimary, onSecondary, onEdit, droits })}
+        {@const actions = actionsDeCommande(item, { verrouille, onPrimary, onSecondary, onEdit, onPointer, droits })}
         {#if actions.length > 0}
           <DataTableRowActions>
             <DropdownMenu.Label>Actions</DropdownMenu.Label>

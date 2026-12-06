@@ -124,6 +124,9 @@
         {#if item.order.status === 'delivered' && item.order.deliveredAt}
           {@render rangee('Livrée le', dateFr(item.order.deliveredAt))}
         {/if}
+        {#if item.order.supplierSettledAt}
+          {@render rangee('Fournisseur réglé le', dateFr(item.order.supplierSettledAt))}
+        {/if}
         {#if item.order.ledgerEntryId}
           {@render rangee('Écriture', `#${item.order.ledgerEntryId}`, true)}
         {/if}

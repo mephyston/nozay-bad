@@ -318,6 +318,9 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   // c'est la même décision de gestion que la validation.
   { method: 'POST', path: '/shop/orders/:id/deliver', permission: 'shop:orders:approve', feature: 'shop' },
   { method: 'POST', path: '/shop/orders/:id/undeliver', permission: 'shop:orders:approve', feature: 'shop' },
+  // Pointer les lignes réglées au fournisseur (le relevé du cordeur) : acte de trésorerie,
+  // comme l'encaissement, même s'il n'écrit rien au grand livre.
+  { method: 'POST', path: '/shop/orders/supplier-settlement', permission: 'shop:payments:write', feature: 'shop' },
   // L'adhérent modifie ou annule sa commande tant qu'elle n'est pas validée : appelées par
   // le storefront seul, qui pose `memberId` depuis le foyer de la session. L'API refuse
   // toute commande qui n'appartient pas à cet adhérent, et ne rend que la commande.

@@ -1,7 +1,8 @@
-import { Banknote, Check, PackageCheck, Pencil, Undo2, X } from '@lucide/svelte';
+import { Banknote, Check, CircleSlash, HandCoins, PackageCheck, Pencil, Undo2, X } from '@lucide/svelte';
 import { formatAmount, type SwipeAction, type Tone } from '@nba/ui';
 import type { OrderItem, OrderStatus, Season } from './orders-manager-types';
 import { VARIANT_SEPARATOR } from '../../shared/product';
+import { SUPPLIER_SETTLEABLE_STATUSES } from '../../shared/order';
 
 /**
  * Le vocabulaire de l'écran des commandes, en un seul endroit.
@@ -88,6 +89,10 @@ export const actionPermise = (
   cote: 'primaire' | 'secondaire',
   droits: DroitsCommande
 ): boolean => droits[DROIT_REQUIS[etape][cote]];
+
+/** Une commande validée a été passée au fournisseur : elle peut se pointer réglée. */
+export const estPointableFournisseur = (item: OrderItem): boolean =>
+  SUPPLIER_SETTLEABLE_STATUSES.includes(item.order.status);
 
 export const estOuverte = (item: OrderItem): boolean =>
   (ETAPES_OUVERTES as readonly string[]).includes(item.order.status);
@@ -196,6 +201,8 @@ export type TransitionsDeCommande = {
    * Offert au menu du tableau ; la liste au doigt le porte dans la fiche, pas au balayage.
    */
   onEdit?: (item: OrderItem) => void;
+  /** Pointer la ligne réglée au fournisseur (`true`), ou retirer le pointage (`false`). */
+  onPointer?: (item: OrderItem, settled: boolean) => void;
   /** Ce que l'utilisateur a le droit de faire ; obligatoire, pour qu'aucun écran ne l'oublie. */
   droits: DroitsCommande;
 };
@@ -215,12 +222,15 @@ export type TransitionsDeCommande = {
  */
 export function actionsDeCommande(
   item: OrderItem,
-  { verrouille = false, onPrimary, onSecondary, onUndeliver, onEdit, droits }: TransitionsDeCommande
+  { verrouille = false, onPrimary, onSecondary, onUndeliver, onEdit, onPointer, droits }: TransitionsDeCommande
 ): SwipeAction<OrderItem>[] {
   if (verrouille) return [];
 
+  // En dernier, comme « Modifier » : la première action reste celle du balayage long.
+  const pointer = pointageFournisseur(item, onPointer, droits);
+
   if (item.order.status === 'delivered') {
-    if (!onUndeliver || !droits.decider) return [];
+    if (!onUndeliver || !droits.decider) return pointer;
     return [
       {
         id: 'undeliver',
@@ -228,12 +238,13 @@ export function actionsDeCommande(
         icon: Undo2,
         tone: 'destructive',
         run: (x) => onUndeliver(x.order.id)
-      }
+      },
+      ...pointer
     ];
   }
 
-  // Refusée ou annulée : une issue close ne se rouvre pas.
-  if (!estOuverte(item) || !onPrimary || !onSecondary) return [];
+  // Refusée ou annulée : une issue close ne se rouvre pas ; un pointage posé se retire encore.
+  if (!estOuverte(item) || !onPrimary || !onSecondary) return pointer;
 
   const etape = etapeOuverte(item);
   // En dernier : la première action est celle d'un balayage long, et elle doit rester réversible.
@@ -261,7 +272,24 @@ export function actionsDeCommande(
         run: (x) => onSecondary(x.order.id)
       }]
     : [];
-  return [...primaire, ...secondaire, ...corriger];
+  return [...primaire, ...secondaire, ...corriger, ...pointer];
+}
+
+/**
+ * Pointer une ligne réglée au fournisseur, ou retirer ce pointage : acte de trésorerie,
+ * offert à qui encaisse. Une commande jamais validée n'a rien coûté et ne se pointe pas.
+ */
+function pointageFournisseur(
+  item: OrderItem,
+  onPointer: TransitionsDeCommande['onPointer'],
+  droits: DroitsCommande
+): SwipeAction<OrderItem>[] {
+  if (!onPointer || !droits.encaisser) return [];
+  if (item.order.supplierSettledAt) {
+    return [{ id: 'depointer-fournisseur', label: 'Retirer le pointage fournisseur', icon: CircleSlash, tone: 'neutral', run: (x) => onPointer(x, false) }];
+  }
+  if (!estPointableFournisseur(item)) return [];
+  return [{ id: 'pointer-fournisseur', label: 'Réglée au fournisseur', icon: HandCoins, tone: 'neutral', run: (x) => onPointer(x, true) }];
 }
 
 /**
@@ -316,7 +344,7 @@ const cellule = (valeur: string | number | null | undefined) =>
  */
 export function commandesCsv(items: OrderItem[]): string {
   // « Remise » à part de la date de commande : c'est elle qui se pointe face au relevé du cordeur.
-  const lignes = ['Nom;Prénom;Email;Catégorie;Article;Quantité;Montant;Statut;Date;Remise'];
+  const lignes = ['Nom;Prénom;Email;Catégorie;Article;Quantité;Montant;Statut;Date;Remise;Réglée au fournisseur'];
   for (const item of items) {
     lignes.push(
       [
@@ -329,7 +357,8 @@ export function commandesCsv(items: OrderItem[]): string {
         cellule((montantCents(item) / 100).toFixed(2).replace('.', ',')),
         cellule(STATUT_EXPORT[item.order.status] ?? item.order.status),
         cellule(dateFr(item.order.createdAt)),
-        cellule(item.order.deliveredAt ? dateFr(item.order.deliveredAt) : '')
+        cellule(item.order.deliveredAt ? dateFr(item.order.deliveredAt) : ''),
+        cellule(item.order.supplierSettledAt ? dateFr(item.order.supplierSettledAt) : '')
       ].join(';')
     );
   }

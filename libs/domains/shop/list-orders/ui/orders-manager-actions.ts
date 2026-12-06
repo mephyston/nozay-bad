@@ -146,3 +146,28 @@ export async function unpayOrder(orderId: number): Promise<OrderActionResult> {
     flash: 'Encaissement annulé : la commande est de nouveau en attente de paiement.'
   });
 }
+
+/**
+ * Pointe d'un coup les lignes réglées au fournisseur, ou retire le pointage.
+ *
+ * Le cordeur facture chaque mois les raquettes cordées : pointer les lignes de son
+ * relevé évite de régler deux fois la même. Le statut de la commande n'est pas touché.
+ */
+export async function pointerFournisseur(orderIds: number[], settled: boolean): Promise<OrderActionResult> {
+  const n = orderIds.length;
+  const lignes = `${n} commande${n > 1 ? 's' : ''}`;
+  try {
+    const res = await fetch(RELAIS, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'supplier-settlement', orderIds, settled })
+    });
+    if (!res.ok) {
+      return { success: false, error: await getErrorMessage(res, 'Erreur lors du pointage') };
+    }
+    flashAndReload(settled ? `${lignes} pointée${n > 1 ? 's' : ''} réglée${n > 1 ? 's' : ''} au fournisseur.` : `Pointage retiré sur ${lignes}.`);
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Une erreur est survenue' };
+  }
+}

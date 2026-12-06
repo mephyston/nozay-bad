@@ -3,6 +3,7 @@ import type { OrderItem } from './orders-manager-types';
 import {
   categorieDeCommande,
   categoriesCommandees,
+  correspondAuFournisseur,
   libelleDeMois,
   moisDeCommande,
   moisDeCommandeConnus,
@@ -66,5 +67,21 @@ describe('critères de contrôle des commandes', () => {
       cents: 4500
     });
     expect(totalDe([])).toEqual({ commandes: 0, articles: 0, cents: 0 });
+  });
+});
+
+describe('correspondAuFournisseur', () => {
+  it("« à régler » garde les commandes validées pas encore pointées, et elles seules", () => {
+    expect(correspondAuFournisseur(commande({ status: 'delivered' }), 'a-regler')).toBe(true);
+    expect(correspondAuFournisseur(commande({ status: 'awaiting_payment' }), 'a-regler')).toBe(true);
+    expect(correspondAuFournisseur(commande({ status: 'delivered', supplierSettledAt: '2026-11-30' }), 'a-regler')).toBe(false);
+    // Une demande refusée n'a rien coûté au fournisseur : elle n'est pas « à régler ».
+    expect(correspondAuFournisseur(commande({ status: 'rejected' }), 'a-regler')).toBe(false);
+  });
+
+  it('« réglées » garde les lignes pointées ; sans filtre, tout passe', () => {
+    expect(correspondAuFournisseur(commande({ status: 'delivered', supplierSettledAt: '2026-11-30' }), 'regle')).toBe(true);
+    expect(correspondAuFournisseur(commande({ status: 'delivered' }), 'regle')).toBe(false);
+    expect(correspondAuFournisseur(commande({ status: 'created' }), '')).toBe(true);
   });
 });

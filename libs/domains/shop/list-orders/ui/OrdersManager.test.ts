@@ -310,6 +310,61 @@ describe('OrdersManager Component', () => {
     unmount(app);
   });
 
+  it('pointe d’un coup les lignes cochées réglées au fournisseur, après en avoir montré le total', async () => {
+    const livree = orders[1];
+    const ligne = (id: number, nom: string, supplierSettledAt: string | null = null) => ({
+      ...livree,
+      order: { ...livree.order, id, status: 'delivered' as const, supplierSettledAt },
+      member: { ...livree.member, id: 200 + id, lastName: nom }
+    });
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    mount(OrdersManager, {
+      target,
+      props: {
+        canApprove: true,
+        canPay: true,
+        seasons,
+        orders: [ligne(41, 'Cordee'), ligne(42, 'Recordee'), ligne(43, 'Payee', '2026-10-31')],
+        seasonId: '25-26',
+        activeTab: 'all'
+      }
+    });
+    flushSync();
+
+    // La ligne déjà pointée le dit, avec sa date.
+    expect(target.textContent).toContain('Fournisseur réglé le 31/10/2026');
+    expect(target.querySelector('[data-testid="orders-pointage"]')).toBeNull();
+
+    const cases = [...target.querySelectorAll<HTMLButtonElement>('table [role="checkbox"]')];
+    // La case d'en-tête, puis une par ligne.
+    expect(cases).toHaveLength(4);
+    cases[1].click();
+    cases[2].click();
+    flushSync();
+
+    const barre = target.querySelector('[data-testid="orders-pointage"]');
+    expect(barre?.textContent).toContain('2 commandes cochées');
+    const pointer = [...barre!.querySelectorAll('button')].find((b) => b.textContent?.includes('Pointer réglées au fournisseur'));
+    pointer!.click();
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
+
+    const [url, init] = vi.mocked(globalThis.fetch).mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/admin/api/shop/orders');
+    expect(JSON.parse(String(init.body))).toEqual({ action: 'supplier-settlement', orderIds: expect.arrayContaining([41, 42]), settled: true });
+  });
+
+  it('n’offre ni cases ni pointage sans le droit d’encaisser', () => {
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    mount(OrdersManager, {
+      target,
+      props: { canApprove: true, canPay: false, seasons, orders, seasonId: '25-26', activeTab: 'all' }
+    });
+    flushSync();
+    expect(target.querySelectorAll('table [role="checkbox"]')).toHaveLength(0);
+  });
+
   it('une catégorie choisie seule montre aussi ses commandes livrées : « en cours » les cachait toutes', () => {
     vi.unstubAllGlobals();
     const target = document.createElement('div');
@@ -476,8 +531,9 @@ describe('OrdersManager Component', () => {
     expect(target.innerHTML).toContain('Garnier');
     expect(target.innerHTML).not.toContain('Renard');
     expect(target.innerHTML).not.toContain('Martin');
-    // Livrer en tête : la remise se défait, c'est elle que le balayage long exécute.
-    expect(libellesDeBalayage(target)).toEqual(['Livrer', "Annuler l'encaissement"]);
+    // Livrer en tête : la remise se défait, c'est elle que le balayage long exécute. Le
+    // pointage fournisseur vient en dernier, offert à la trésorerie.
+    expect(libellesDeBalayage(target)).toEqual(['Livrer', "Annuler l'encaissement", 'Réglée au fournisseur']);
 
     openActions(target);
     actionButton(target, 'Livrer').click();

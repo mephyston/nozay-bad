@@ -78,6 +78,21 @@ export const ECRANS: Record<string, Ecran> = {
         ])
       ),
       /*
+        Pointer d'un coup les lignes réglées au fournisseur (le relevé du cordeur), ou
+        retirer le pointage. Acte de trésorerie, comme l'encaissement.
+      */
+      'supplier-settlement': {
+        permission: 'shop:payments:write',
+        route: (data: any) => ({
+          chemin: '/shop/orders/supplier-settlement',
+          method: 'POST',
+          body: {
+            orderIds: Array.isArray(data.orderIds) ? data.orderIds.map((id: unknown) => identifiant(id, 'de commande')) : [],
+            settled: data.settled === true
+          }
+        })
+      },
+      /*
         La création portait jusqu'ici **aucun** champ `action` : la page la reconnaissait à
         sa charge utile — la présence d'un produit et d'une quantité — et la gardait
         séparément. Un implicite qui se serait défait à la première évolution du

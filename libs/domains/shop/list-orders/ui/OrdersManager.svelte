@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { softNavigate, uiAlert, correspondA } from '@nba/ui';
   import { VUES_CLOSES, type OrderItem, type OrdersTab, type Season } from './orders-manager-types';
   import {
@@ -9,7 +10,8 @@
     cancelOrder,
     unpayOrder,
     deliverOrder,
-    undeliverOrder
+    undeliverOrder,
+    pointerFournisseur
   } from './orders-manager-actions';
   import {
     articleDeCommande,
@@ -20,7 +22,15 @@
     etapeOuverte,
     type EtapeOuverte
   } from './orders-row-model';
-  import { categorieDeCommande, categoriesCommandees, moisDeCommande, moisDeCommandeConnus, totalDe } from './orders-filters';
+  import {
+    categorieDeCommande,
+    categoriesCommandees,
+    correspondAuFournisseur,
+    moisDeCommande,
+    moisDeCommandeConnus,
+    totalDe,
+    type FiltreFournisseur
+  } from './orders-filters';
   import { triDepuisUrl, triVersUrl, type Tri } from './orders-sort';
   import { oublierDefilement, rendreDefilement, retenirDefilement } from './orders-scroll';
   import OrdersOpenTable from './OrdersOpenTable.svelte';
@@ -29,6 +39,7 @@
   import OrderDetailSheet from './OrderDetailSheet.svelte';
   import AdminOrderForm from './AdminOrderForm.svelte';
   import RejectOrderSheet from './RejectOrderSheet.svelte';
+  import OrdersPointage from './OrdersPointage.svelte';
 
   let {
     seasons = [],
@@ -89,8 +100,10 @@
   let categorieChoisie = $state(parametresInitiaux.get('categorie') ?? '');
   /** « 2026-11 » : le mois de commande retenu, pour pointer un relevé de prestataire. */
   let moisChoisi = $state(parametresInitiaux.get('mois') ?? '');
-  // Un lien qui porte le mois ou la catégorie sans nommer de vue ouvre toutes les commandes : c'est le contrôle.
-  if ((moisChoisi || categorieChoisie) && !vueInitiale) activeTab = 'all';
+  /** Le pointage du règlement au fournisseur : `a-regler`, `regle`, ou vide. */
+  let fournisseurChoisi = $state<string>(parametresInitiaux.get('fournisseur') ?? '');
+  // Un lien qui porte un critère de contrôle sans nommer de vue ouvre toutes les commandes.
+  if ((moisChoisi || categorieChoisie || fournisseurChoisi) && !vueInitiale) activeTab = 'all';
   /** Le tri des colonnes de la table ; la liste au doigt garde ses sections. */
   let tri = $state<Tri>(triDepuisUrl(parametresInitiaux.get('tri')));
 
@@ -104,6 +117,7 @@
     poser('article', articleChoisi);
     poser('categorie', categorieChoisie);
     poser('mois', moisChoisi);
+    poser('fournisseur', fournisseurChoisi);
     poser('tri', triVersUrl(tri));
     const qs = params.toString();
     const cible = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -174,6 +188,7 @@
       (!articleChoisi || articleDeCommande(item)?.value === articleChoisi) &&
       (!categorieChoisie || categorieDeCommande(item) === categorieChoisie) &&
       (!moisChoisi || moisDeCommande(item) === moisChoisi) &&
+      correspondAuFournisseur(item, fournisseurChoisi as FiltreFournisseur) &&
       correspondA(
         searchTerm,
         `${item.member?.lastName || ''} ${item.member?.firstName || ''}`,
@@ -319,6 +334,29 @@
     setTimeout(() => URL.revokeObjectURL(lien.href), 0);
   }
 
+  /**
+   * Le pointage du relevé fournisseur : les lignes cochées dans la table, réglées d'un
+   * coup. La sélection ne garde que ce qui reste affiché — changer de filtre ne laisse
+   * pas pointer en aveugle une ligne qu'on ne voit plus.
+   */
+  const selection = new SvelteSet<number>();
+  const peutPointer = $derived(canPay && !isClosed);
+  $effect(() => {
+    const visibles = new Set(vueCourante.map((item) => item.order.id));
+    for (const id of [...selection]) if (!visibles.has(id)) selection.delete(id);
+  });
+  const selectionnees = $derived(vueCourante.filter((item) => selection.has(item.order.id)));
+
+  async function pointer(ids: number[], settled: boolean) {
+    retenirDefilement();
+    const res = await pointerFournisseur(ids, settled);
+    if (!res.success) {
+      oublierDefilement();
+      if (res.error) await uiAlert(res.error);
+    }
+  }
+  const surPointage = $derived(peutPointer ? (item: OrderItem, settled: boolean) => pointer([item.order.id], settled) : undefined);
+
   function ouvrirFiche(item: OrderItem) {
     detailItem = item;
     detailOuvert = true;
@@ -333,6 +371,7 @@
     bind:articleChoisi
     bind:categorieChoisie
     bind:moisChoisi
+    bind:fournisseurChoisi
     {articles}
     {categories}
     {mois}
@@ -344,6 +383,13 @@
     onCreate={() => (isCreateSheetOpen = true)}
     onExport={vueCourante.length > 0 ? exporter : undefined}
   />
+  {#if selectionnees.length > 0}
+    <OrdersPointage
+      commandes={selectionnees}
+      onPointer={(settled) => pointer(selectionnees.map((item) => item.order.id), settled)}
+      onVider={() => selection.clear()}
+    />
+  {/if}
 {/snippet}
 
 <div class="space-y-6">
@@ -355,6 +401,8 @@
       toolbar={barreDOutils}
       bind:tri
       onUndeliver={surAnnulationRemise}
+      onPointer={surPointage}
+      selection={peutPointer ? selection : undefined}
       onOuvrir={ouvrirFiche}
       {droits}
     />
@@ -369,6 +417,7 @@
       onSecondary={activeTab === 'open' ? handleOpenSecondary : TRANSITIONS[activeTab as EtapeOuverte][1]}
       onOuvrir={ouvrirFiche}
       onEdit={handleEdit}
+      onPointer={surPointage}
       {droits}
     />
   {/if}

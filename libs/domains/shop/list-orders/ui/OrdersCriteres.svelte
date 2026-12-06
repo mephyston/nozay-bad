@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ChoiceField, FormField } from '@nba/ui';
   import type { OrdersTab } from './orders-manager-types';
+  import { OPTIONS_FOURNISSEUR } from './orders-filters';
 
   type Option = { value: string; label: string };
 
@@ -14,6 +15,7 @@
     articleChoisi = $bindable(''),
     categorieChoisie = $bindable(''),
     moisChoisi = $bindable(''),
+    fournisseurChoisi = $bindable(''),
     saisons,
     vues,
     articles = [],
@@ -26,6 +28,8 @@
     categorieChoisie?: string;
     /** « 2026-11 » : le mois de commande retenu ; vide pour tous. */
     moisChoisi?: string;
+    /** `a-regler`, `regle` : le pointage du règlement au fournisseur ; vide pour toutes. */
+    fournisseurChoisi?: string;
     saisons: Option[];
     /** Les vues, compte compris. */
     vues: Option[];
@@ -96,6 +100,16 @@
     label="Mois de commande"
     options={[{ value: '', label: 'Tous les mois' }, ...mois]}
     bind:value={moisChoisi}
+    onChange={elargirVue}
+  />
+</FormField>
+
+<FormField id="filter-supplier" label="Fournisseur">
+  <ChoiceField
+    id="filter-supplier"
+    label="Fournisseur"
+    options={OPTIONS_FOURNISSEUR}
+    bind:value={fournisseurChoisi}
     onChange={elargirVue}
   />
 </FormField>

@@ -1,9 +1,11 @@
 <script lang="ts">
   import GenreAdherent from './GenreAdherent.svelte';
-  import { Ban, PackageCheck, X } from '@lucide/svelte';
+  import { Ban, HandCoins, PackageCheck, X } from '@lucide/svelte';
+  import type { SvelteSet } from 'svelte/reactivity';
   import {
     Amount,
     Badge,
+    Checkbox,
     DataTable,
     DataTableColumnHeader,
     DataTableRowActions,
@@ -42,6 +44,8 @@
     isClosed = false,
     toolbar: barreDOutils,
     onUndeliver,
+    onPointer,
+    selection,
     onOuvrir,
     droits = AUCUN_DROIT,
     tri = $bindable(null)
@@ -53,6 +57,13 @@
     /** La barre d'outils, commune aux deux tables et rendue par l'écran. */
     toolbar?: Snippet;
     onUndeliver?: (id: number) => void;
+    /** Pointer une ligne réglée au fournisseur, ou retirer le pointage ; absent sans le droit. */
+    onPointer?: (item: OrderItem, settled: boolean) => void;
+    /**
+     * Les commandes cochées pour pointer un relevé fournisseur, tenues par l'écran ;
+     * absent sans le droit d'encaisser, et la colonne des cases disparaît.
+     */
+    selection?: SvelteSet<number>;
     onOuvrir: (item: OrderItem) => void;
     /** Annuler une remise relève de `decider` ; sans lui, l'historique se lit seulement. */
     droits?: DroitsCommande;
@@ -70,6 +81,11 @@
   // Le tri ne vaut que pour la table : la liste au doigt garde l'ordre servi.
   const lignes = $derived(trierCommandes(historyOrders, tri));
   const trier = (colonne: ColonneTri) => (tri = basculerTri(tri, colonne));
+
+  const toutCoche = $derived(selection !== undefined && lignes.length > 0 && lignes.every((l) => selection.has(l.order.id)));
+  function toutCocher(coche: boolean) {
+    for (const l of lignes) (coche ? selection?.add(l.order.id) : selection?.delete(l.order.id));
+  }
 
   const copy = $derived(
     vue === 'closed'
@@ -96,6 +112,7 @@
       {vue}
       {verrouille}
       {onUndeliver}
+      {onPointer}
       {onOuvrir}
       {droits}
       emptyTitle={copy.emptyTitle}
@@ -113,6 +130,11 @@
         class={classe}
       />
     {/snippet}
+    {#if selection}
+      <Table.Head class="w-10">
+        <Checkbox checked={toutCoche} onCheckedChange={(v) => toutCocher(!!v)} aria-label="Tout cocher" />
+      </Table.Head>
+    {/if}
     {@render entete('Date', 'date')}
     {@render entete('Adhérent', 'adherent')}
     {@render entete('Article', 'produit')}
@@ -125,6 +147,15 @@
 
   {#snippet row(item)}
     <Table.Row class="hover:bg-muted/50 transition-colors">
+      {#if selection}
+        <Table.Cell>
+          <Checkbox
+            checked={selection.has(item.order.id)}
+            onCheckedChange={(v) => (v ? selection.add(item.order.id) : selection.delete(item.order.id))}
+            aria-label={`Cocher la commande de ${item.member?.lastName ?? ''} ${item.member?.firstName ?? ''}`}
+          />
+        </Table.Cell>
+      {/if}
       <Table.Cell class="text-muted-foreground whitespace-nowrap">
         {dateFr(item.order.createdAt)}
       </Table.Cell>
@@ -199,9 +230,16 @@
             Annulée
           </Badge>
         {/if}
+        {#if item.order.supplierSettledAt}
+          <!-- Le relevé du fournisseur se pointe à part du parcours de la commande. -->
+          <div class="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-[color-mix(in_srgb,var(--color-info)_45%,var(--color-foreground))]">
+            <HandCoins class="size-3" />
+            Fournisseur réglé le {dateFr(item.order.supplierSettledAt)}
+          </div>
+        {/if}
       </Table.Cell>
       <Table.Cell class="text-right relative">
-        {@const actions = actionsDeCommande(item, { verrouille, onUndeliver, droits })}
+        {@const actions = actionsDeCommande(item, { verrouille, onUndeliver, onPointer, droits })}
         {#if actions.length > 0}
           <DataTableRowActions>
             <DropdownMenu.Label>Actions</DropdownMenu.Label>

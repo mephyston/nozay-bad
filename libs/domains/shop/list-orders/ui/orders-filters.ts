@@ -1,5 +1,5 @@
 import type { OrderItem } from './orders-manager-types';
-import { montantCents } from './orders-row-model';
+import { estPointableFournisseur, montantCents } from './orders-row-model';
 
 /**
  * Les critères de contrôle de l'écran des commandes : la catégorie et le mois.
@@ -26,6 +26,24 @@ export function categoriesCommandees(items: OrderItem[]): Option[] {
   }
   return [...vues].sort((a, b) => a.localeCompare(b, 'fr')).map((c) => ({ value: c, label: c }));
 }
+
+/**
+ * Le règlement au fournisseur : « à régler » ne garde que les commandes validées pas
+ * encore pointées — une demande en attente, refusée ou annulée ne lui a rien coûté.
+ */
+export type FiltreFournisseur = '' | 'a-regler' | 'regle';
+
+export function correspondAuFournisseur(item: OrderItem, filtre: FiltreFournisseur): boolean {
+  if (filtre === 'regle') return Boolean(item.order.supplierSettledAt);
+  if (filtre === 'a-regler') return estPointableFournisseur(item) && !item.order.supplierSettledAt;
+  return true;
+}
+
+export const OPTIONS_FOURNISSEUR: Option[] = [
+  { value: '', label: 'Toutes' },
+  { value: 'a-regler', label: 'À régler au fournisseur' },
+  { value: 'regle', label: 'Réglées au fournisseur' }
+];
 
 /** « 2026-11 » : le mois de la commande, à l'heure du navigateur — celle du bureau. */
 export function moisDeCommande(item: OrderItem): string | null {

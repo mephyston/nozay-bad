@@ -46,6 +46,12 @@ export const ORDER_STATUSES: readonly OrderStatus[] = [
   'cancelled'
 ] as const;
 
+/**
+ * Statuts d'une commande validée, donc passée au fournisseur : les seules qui se pointent
+ * réglées au fournisseur. Lue par l'API (`settle-order-supplier`) et par l'écran.
+ */
+export const SUPPLIER_SETTLEABLE_STATUSES: readonly OrderStatus[] = ['awaiting_payment', 'paid', 'delivered'] as const;
+
 /** Longueur maximale du motif de refus : il tient dans une notification et sur une ligne de liste. */
 export const REJECTION_REASON_MAX_LENGTH = 500;
 
