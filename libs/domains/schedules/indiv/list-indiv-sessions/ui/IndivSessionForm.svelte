@@ -41,10 +41,13 @@
     options.some((o) => o.value === value) ? options : [...options, { value, label: `${value} ${unit}` }].sort((a, b) => Number(a.value) - Number(b.value));
 
   // À l'ouverture, le formulaire reflète la soirée éditée — ou l'habitude du club.
+  // L'effet ne doit lire aucun champ qu'il écrit : relire `date` après l'avoir posée en
+  // faisait une dépendance, et chaque date saisie relançait l'effet, qui la remettait à vide.
   $effect(() => {
     if (!open) return;
-    date = session?.date ?? '';
-    startTime = session?.startTime ?? defaultIndivStartTime(date);
+    const jour = session?.date ?? '';
+    date = jour;
+    startTime = session?.startTime ?? defaultIndivStartTime(jour);
     startTouched = Boolean(session);
     venueId = String(session?.venueId ?? venues[0]?.id ?? '');
     slotCount = String(session?.slotCount ?? DEFAULT_SLOT_COUNT);
