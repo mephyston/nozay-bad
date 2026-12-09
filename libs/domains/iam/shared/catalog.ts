@@ -131,13 +131,13 @@ export const PERMISSION_GROUPS: { prefix: string; label: string }[] = [
   { prefix: 'shop', label: 'Boutique' },
   { prefix: 'buvette', label: 'Buvette' },
   { prefix: 'notifications', label: 'Communication' },
-  { prefix: 'cms', label: 'Site public' },
   { prefix: 'schedules', label: 'Créneaux' },
+  { prefix: 'events', label: 'Agenda' },
   { prefix: 'schedules:open-play', label: 'Jeu libre' },
   { prefix: 'schedules:registrations', label: 'Jeu libre' },
-  { prefix: 'schedules:indiv', label: 'Entraînement (indiv)' },
-  { prefix: 'events', label: 'Agenda' },
+  { prefix: 'schedules:indiv', label: 'Entraînement' },
   { prefix: 'teams', label: 'Interclubs' },
+  { prefix: 'cms', label: 'Site public' },
   { prefix: 'ai', label: 'Assistant IA' },
   { prefix: 'settings', label: 'Réglages' },
   { prefix: 'iam', label: 'Accès et rôles' },
@@ -149,7 +149,7 @@ export interface PermissionGroup {
   permissions: Permission[];
 }
 
-const couvre = (prefix: string, permission: Permission) => permission === prefix || permission.startsWith(`${prefix}:`);
+const couvre = (prefix: string, permission: Permission) => permission.startsWith(`${prefix}:`);
 
 /** La rubrique d'un droit : celle dont le préfixe est le plus long. */
 function rubriqueDe(permission: Permission): string | undefined {

@@ -11,12 +11,14 @@
    * Les nombres sont convertis avant l'envoi : le champ `type="number"` rend une chaîne,
    * que le validateur de l'API refuserait.
    */
-  let { open = $bindable(false), session = null, venues = [], endpoint } = $props<{
+  interface Props {
     open: boolean;
     session?: SessionRow | null;
     venues: { id: number; name: string }[];
     endpoint: string;
-  }>();
+  }
+
+  let { open = $bindable(false), session = null, venues = [], endpoint }: Props = $props();
 
   let date = $state('');
   let startTime = $state('19:30');
@@ -112,7 +114,7 @@
       label="Gymnase"
       value={venueId}
       onChange={(v) => (venueId = v)}
-      options={venues.map((venue: { id: number; name: string }) => ({
+      options={venues.map((venue) => ({
         value: String(venue.id),
         label: venue.name
       }))}

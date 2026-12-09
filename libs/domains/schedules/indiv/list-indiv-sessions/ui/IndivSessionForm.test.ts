@@ -7,14 +7,18 @@ import IndivSessionForm from './IndivSessionForm.svelte';
   saisie relançait l'effet, qui la remettait à vide : impossible de créer une soirée.
 */
 describe('IndivSessionForm', () => {
+  let app: ReturnType<typeof mount> | undefined;
+
   afterEach(() => {
+    if (app) unmount(app);
+    app = undefined;
     document.body.innerHTML = '';
   });
 
   it('garde la date saisie, et cale l’heure de début sur le jour choisi', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
-    const app = mount(IndivSessionForm, {
+    app = mount(IndivSessionForm, {
       target: host,
       props: { open: true, venues: [{ id: 1, name: 'Gymnase' }], endpoint: '/admin/api/schedules/indiv' }
     });
@@ -30,6 +34,5 @@ describe('IndivSessionForm', () => {
 
     expect((document.getElementById('indiv-date') as HTMLInputElement).value).toBe('2099-03-22');
     expect((document.getElementById('indiv-start') as HTMLInputElement).value).toBe('10:00');
-    unmount(app);
   });
 });

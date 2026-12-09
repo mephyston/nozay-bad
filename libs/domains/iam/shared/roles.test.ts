@@ -219,7 +219,7 @@ describe('catalogue lisible', () => {
 
   it('range le jeu libre et les indiv dans leur propre rubrique, comme au menu', () => {
     const rubrique = (label: string) => groupedPermissions().find((g) => g.label === label)?.permissions ?? [];
-    expect(rubrique('Entraînement (indiv)')).toEqual(['schedules:indiv:read', 'schedules:indiv:write']);
+    expect(rubrique('Entraînement')).toEqual(['schedules:indiv:read', 'schedules:indiv:write']);
     expect(rubrique('Jeu libre')).toEqual([
       'schedules:open-play:read',
       'schedules:open-play:write',
