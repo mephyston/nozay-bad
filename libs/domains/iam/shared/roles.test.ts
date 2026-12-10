@@ -216,4 +216,15 @@ describe('catalogue lisible', () => {
     const grouped = groupedPermissions().flatMap((g) => g.permissions);
     expect([...grouped].sort()).toEqual([...ALL_PERMISSIONS].sort());
   });
+
+  it('range le jeu libre et les indiv dans leur propre rubrique, comme au menu', () => {
+    const rubrique = (label: string) => groupedPermissions().find((g) => g.label === label)?.permissions ?? [];
+    expect(rubrique('Entraînement')).toEqual(['schedules:indiv:read', 'schedules:indiv:write']);
+    expect(rubrique('Jeu libre')).toEqual([
+      'schedules:open-play:read',
+      'schedules:open-play:write',
+      'schedules:registrations:read'
+    ]);
+    expect(rubrique('Créneaux')).toEqual(['schedules:slots:read', 'schedules:slots:write']);
+  });
 });

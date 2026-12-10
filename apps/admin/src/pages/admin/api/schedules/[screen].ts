@@ -27,6 +27,17 @@ import { creerRelais, Refus, identifiant, type Ecran } from '../../../../lib/rel
 const presents = <T extends string>(data: any, cles: readonly T[]) =>
   Object.fromEntries(cles.filter((cle) => data[cle] !== undefined).map((cle) => [cle, data[cle]]));
 
+/**
+ * Une liste de gymnases refusée n'est pas une liste vide : confondues, l'écran invitait à
+ * enregistrer un gymnase alors que c'est un droit qui manque.
+ */
+const messageGymnases = (reponse: { ok: boolean; status: number }) =>
+  reponse.ok
+    ? null
+    : reponse.status === 403
+      ? "Il manque à votre compte le droit « Consulter les créneaux » : sans lui, impossible de créer ou de programmer une séance. Demandez-le au bureau."
+      : `Impossible de charger les gymnases (erreur ${reponse.status}).`;
+
 export const ECRANS: Record<string, Ecran> = {
   /**
    * Les gymnases, sous « Configuration ».
@@ -112,7 +123,7 @@ export const ECRANS: Record<string, Ecran> = {
       */
       const [seances, venues, slots] = await Promise.all([
         lire.detail('/schedules/open-play?from=2000-01-01&limit=300'),
-        lire('/schedules/venues'),
+        lire.detail('/schedules/venues'),
         lire('/schedules')
       ]);
 
@@ -122,7 +133,7 @@ export const ECRANS: Record<string, Ecran> = {
         perdre un aller-retour de diagnostic à chaque fois.
       */
       const errorMsg = seances.ok
-        ? null
+        ? messageGymnases(venues)
         : seances.status === 404
           ? 'Le jeu libre est éteint dans la configuration du club (Réglages → Fonctionnalités).'
           : seances.status === 403
@@ -131,7 +142,8 @@ export const ECRANS: Record<string, Ecran> = {
 
       return {
         sessions: seances.data?.sessions ?? [],
-        venues: venues ?? [],
+        venues: venues.data ?? [],
+        venuesLisibles: venues.ok,
         // Seuls les créneaux de jeu libre peuvent être déroulés en séances.
         slots: (slots ?? []).filter((slot: any) => slot.audience === 'jeu_libre'),
         errorMsg,
@@ -207,11 +219,11 @@ export const ECRANS: Record<string, Ecran> = {
     charger: async (lire, locals) => {
       const [soirees, venues, slots] = await Promise.all([
         lire.detail('/schedules/indiv?from=2000-01-01&limit=300'),
-        lire('/schedules/venues'),
+        lire.detail('/schedules/venues'),
         lire('/schedules')
       ]);
       const errorMsg = soirees.ok
-        ? null
+        ? messageGymnases(venues)
         : soirees.status === 404
           ? 'Les séances individuelles sont éteintes dans la configuration du club (Réglages → Fonctionnalités).'
           : soirees.status === 403
@@ -219,7 +231,8 @@ export const ECRANS: Record<string, Ecran> = {
             : `Impossible de charger les soirées (erreur ${soirees.status}).`;
       return {
         sessions: soirees.data?.sessions ?? [],
-        venues: venues ?? [],
+        venues: venues.data ?? [],
+        venuesLisibles: venues.ok,
         // Seuls les créneaux marqués « séances individuelles » dans la grille se déroulent
         // en soirées : le public compétiteurs ne suffit pas, deux de ses quatre créneaux
         // seulement en portent.

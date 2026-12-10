@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 let appels: { url: string; init?: RequestInit }[] = [];
 let reponse404 = false;
+let gymnasesRefuses = false;
 
 vi.mock('../../../../lib/api', () => ({
   createAdminApiClient: () => ({
@@ -24,6 +25,9 @@ vi.mock('../../../../lib/api', () => ({
       const chemin = url.replace('http://localhost', '');
       if (reponse404 && (chemin.startsWith('/schedules/open-play') || chemin.startsWith('/schedules/indiv'))) {
         return Promise.resolve(new Response('désactivé', { status: 404 }));
+      }
+      if (gymnasesRefuses && chemin === '/schedules/venues') {
+        return Promise.resolve(new Response('refusé', { status: 403 }));
       }
       const corps = chemin.startsWith('/schedules/open-play?') || chemin.startsWith('/schedules/indiv?')
         ? { sessions: [] }
@@ -79,6 +83,7 @@ const ecrire = (screen: string, body: unknown, permissions = TOUS_LES_DROITS) =>
 beforeEach(() => {
   appels = [];
   reponse404 = false;
+  gymnasesRefuses = false;
 });
 
 describe('relais séances — le drapeau de fonctionnalité', () => {
@@ -180,6 +185,17 @@ describe('relais séances — les indiv', () => {
 });
 
 describe('relais séances — les lectures', () => {
+  it.each(['indiv', 'jeu-libre'])('%s : nomme le droit manquant quand les gymnases sont refusés', async (ecran) => {
+    gymnasesRefuses = true;
+    const { data } = (await (await lire(ecran)).json()) as any;
+    expect(data.errorMsg).toContain('Consulter les créneaux');
+    expect(data).toMatchObject({ venues: [], venuesLisibles: false });
+
+    gymnasesRefuses = false;
+    const normal = ((await (await lire(ecran)).json()) as any).data;
+    expect(normal).toMatchObject({ errorMsg: null, venuesLisibles: true });
+  });
+
   it('ne retient que les créneaux de jeu libre comme trame de séance', async () => {
     // Dérouler un créneau d'école de jeunes en séance de jeu libre n'aurait pas de sens.
     const res = await lire('jeu-libre');

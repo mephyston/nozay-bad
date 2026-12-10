@@ -18,6 +18,7 @@
     <OpenPlayManager
       sessions={d.sessions}
       venues={d.venues}
+      venuesLisibles={d.venuesLisibles}
       slots={d.slots}
       canWrite={d.canWrite}
       canReadRegistrations={d.canReadRegistrations}

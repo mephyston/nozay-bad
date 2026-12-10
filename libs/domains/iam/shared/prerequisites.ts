@@ -51,7 +51,12 @@ export const PERMISSION_PREREQUISITES: Partial<Record<Permission, readonly Permi
   // Interclubs : les quatre écrans portent un sélecteur de saison.
   'teams:teams:read': SEASONS,
   'teams:rankings:read': SEASONS,
-  'teams:lineups:read': SEASONS
+  'teams:lineups:read': SEASONS,
+
+  // Jeu libre et indiv : une séance se rattache à un gymnase et se programme depuis la
+  // grille. Sans ces listes, l'écran masque ses boutons de création.
+  'schedules:open-play:read': ['schedules:slots:read'],
+  'schedules:indiv:read': ['schedules:slots:read']
 };
 
 /**

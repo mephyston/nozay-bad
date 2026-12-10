@@ -11,12 +11,14 @@
    * Les nombres sont convertis avant l'envoi : le champ `type="number"` rend une chaîne,
    * que le validateur de l'API refuserait.
    */
-  let { open = $bindable(false), session = null, venues = [], endpoint } = $props<{
+  interface Props {
     open: boolean;
     session?: SessionRow | null;
     venues: { id: number; name: string }[];
     endpoint: string;
-  }>();
+  }
+
+  let { open = $bindable(false), session = null, venues = [], endpoint }: Props = $props();
 
   let date = $state('');
   let startTime = $state('19:30');
@@ -41,10 +43,13 @@
     options.some((o) => o.value === value) ? options : [...options, { value, label: `${value} ${unit}` }].sort((a, b) => Number(a.value) - Number(b.value));
 
   // À l'ouverture, le formulaire reflète la soirée éditée — ou l'habitude du club.
+  // L'effet ne doit lire aucun champ qu'il écrit : relire `date` après l'avoir posée en
+  // faisait une dépendance, et chaque date saisie relançait l'effet, qui la remettait à vide.
   $effect(() => {
     if (!open) return;
-    date = session?.date ?? '';
-    startTime = session?.startTime ?? defaultIndivStartTime(date);
+    const jour = session?.date ?? '';
+    date = jour;
+    startTime = session?.startTime ?? defaultIndivStartTime(jour);
     startTouched = Boolean(session);
     venueId = String(session?.venueId ?? venues[0]?.id ?? '');
     slotCount = String(session?.slotCount ?? DEFAULT_SLOT_COUNT);
@@ -109,7 +114,7 @@
       label="Gymnase"
       value={venueId}
       onChange={(v) => (venueId = v)}
-      options={venues.map((venue: { id: number; name: string }) => ({
+      options={venues.map((venue) => ({
         value: String(venue.id),
         label: venue.name
       }))}

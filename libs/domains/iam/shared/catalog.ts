@@ -115,23 +115,33 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'help:docs:read': "Consulter le centre d'aide"
 };
 
-/** Regroupement d'affichage, dans l'ordre où les rubriques apparaissent au menu. */
-export const PERMISSION_GROUPS: { domain: string; label: string }[] = [
-  { domain: 'dashboard', label: 'Tableau de bord' },
-  { domain: 'members', label: 'Adhérents' },
-  { domain: 'accounting', label: 'Comptabilité' },
-  { domain: 'expenses', label: 'Notes de frais' },
-  { domain: 'shop', label: 'Boutique' },
-  { domain: 'buvette', label: 'Buvette' },
-  { domain: 'notifications', label: 'Communication' },
-  { domain: 'cms', label: 'Site public' },
-  { domain: 'schedules', label: 'Créneaux' },
-  { domain: 'events', label: 'Agenda' },
-  { domain: 'teams', label: 'Interclubs' },
-  { domain: 'ai', label: 'Assistant IA' },
-  { domain: 'settings', label: 'Réglages' },
-  { domain: 'iam', label: 'Accès et rôles' },
-  { domain: 'help', label: 'Assistance' }
+/**
+ * Regroupement d'affichage, dans l'ordre où les rubriques apparaissent au menu.
+ *
+ * Un `prefix` vaut un domaine (`shop`) ou une ressource (`schedules:indiv`) : un droit
+ * va à la rubrique dont le préfixe est le plus précis. Le jeu libre et les indiv vivent
+ * dans le domaine des créneaux, mais ont leur propre rubrique au menu : rangés sous
+ * « Créneaux », on ne les trouvait pas pour les accorder à l'entraîneur.
+ */
+export const PERMISSION_GROUPS: { prefix: string; label: string }[] = [
+  { prefix: 'dashboard', label: 'Tableau de bord' },
+  { prefix: 'members', label: 'Adhérents' },
+  { prefix: 'accounting', label: 'Comptabilité' },
+  { prefix: 'expenses', label: 'Notes de frais' },
+  { prefix: 'shop', label: 'Boutique' },
+  { prefix: 'buvette', label: 'Buvette' },
+  { prefix: 'notifications', label: 'Communication' },
+  { prefix: 'schedules', label: 'Créneaux' },
+  { prefix: 'events', label: 'Agenda' },
+  { prefix: 'schedules:open-play', label: 'Jeu libre' },
+  { prefix: 'schedules:registrations', label: 'Jeu libre' },
+  { prefix: 'schedules:indiv', label: 'Entraînement' },
+  { prefix: 'teams', label: 'Interclubs' },
+  { prefix: 'cms', label: 'Site public' },
+  { prefix: 'ai', label: 'Assistant IA' },
+  { prefix: 'settings', label: 'Réglages' },
+  { prefix: 'iam', label: 'Accès et rôles' },
+  { prefix: 'help', label: 'Assistance' }
 ];
 
 export interface PermissionGroup {
@@ -139,10 +149,18 @@ export interface PermissionGroup {
   permissions: Permission[];
 }
 
-/** Catalogue regroupé par domaine, prêt à afficher. */
+const couvre = (prefix: string, permission: Permission) => permission.startsWith(`${prefix}:`);
+
+/** La rubrique d'un droit : celle dont le préfixe est le plus long. */
+function rubriqueDe(permission: Permission): string | undefined {
+  return PERMISSION_GROUPS.filter((g) => couvre(g.prefix, permission)).sort((a, b) => b.prefix.length - a.prefix.length)[0]
+    ?.label;
+}
+
+/** Catalogue regroupé par rubrique, prêt à afficher ; deux préfixes peuvent partager une rubrique. */
 export function groupedPermissions(): PermissionGroup[] {
-  return PERMISSION_GROUPS.map(({ domain, label }) => ({
-    label,
-    permissions: ALL_PERMISSIONS.filter((p) => p.split(':')[0] === domain)
-  })).filter((g) => g.permissions.length > 0);
+  const labels = [...new Set(PERMISSION_GROUPS.map((g) => g.label))];
+  return labels
+    .map((label) => ({ label, permissions: ALL_PERMISSIONS.filter((p) => rubriqueDe(p) === label) }))
+    .filter((g) => g.permissions.length > 0);
 }

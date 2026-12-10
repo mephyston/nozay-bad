@@ -58,11 +58,13 @@
 
   let {
     sessions = [], venues = [], slots = [],
-    canWrite = false, canReadRegistrations = false,
+    canWrite = false, venuesLisibles = true, canReadRegistrations = false,
     endpoint = '/admin/api/schedules/jeu-libre'
   } = $props<{
     sessions: SessionRow[]; venues: VenueRow[]; slots?: SlotRow[];
     canWrite?: boolean; canReadRegistrations?: boolean;
+    /** Faux quand les gymnases n'ont pas pu être lus : la page hôte dit pourquoi. */
+    venuesLisibles?: boolean;
     /**
      * Destination des écritures : le relais du domaine, et non la page hôte.
      *
@@ -367,7 +369,7 @@
   }
 </script>
 
-{#if canWrite && venues.length === 0}
+{#if canWrite && venuesLisibles && venues.length === 0}
   <p class="text-muted-foreground mb-6 text-sm">
     Enregistrez d'abord un gymnase : une séance s'y rattache obligatoirement.
   </p>
