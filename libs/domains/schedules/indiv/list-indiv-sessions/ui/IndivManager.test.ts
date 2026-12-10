@@ -63,6 +63,14 @@ describe('IndivManager', () => {
     expect(host.textContent).not.toContain('Programmer les soirées');
   });
 
+  it('n’invite à enregistrer un gymnase que si la liste a pu être lue', () => {
+    render({ venues: [] });
+    expect(host.textContent).toContain("Enregistrez d'abord un gymnase");
+    host.innerHTML = '';
+    render({ venues: [], venuesLisibles: false });
+    expect(host.textContent).not.toContain("Enregistrez d'abord un gymnase");
+  });
+
   it('propose la programmation quand un créneau compétiteurs existe', () => {
     render({ slots: [{ id: 1, weekday: 2, startTime: '19:30', endTime: '20:30', label: null }] });
     expect(host.textContent).toContain('Programmer les soirées');

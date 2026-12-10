@@ -9,6 +9,6 @@
     {#if d.errorMsg}
       <div class="mb-6"><ErrorAlert message={d.errorMsg} /></div>
     {/if}
-    <IndivManager sessions={d.sessions} venues={d.venues} slots={d.slots} canWrite={d.canWrite} />
+    <IndivManager sessions={d.sessions} venues={d.venues} venuesLisibles={d.venuesLisibles} slots={d.slots} canWrite={d.canWrite} />
   {/snippet}
 </EcranDistant>

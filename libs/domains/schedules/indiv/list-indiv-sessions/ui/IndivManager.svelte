@@ -48,12 +48,15 @@
 
   let {
     sessions = [], venues = [], slots = [],
+    venuesLisibles = true,
     canWrite = false,
     endpoint = '/admin/api/schedules/indiv',
     selectionHref = (id: number) => `/admin/entrainement/indiv/selection?id=${id}`
   } = $props<{
     sessions: SessionRow[]; venues: VenueRow[]; slots?: SlotRow[];
     canWrite?: boolean;
+    /** Faux quand les gymnases n'ont pas pu être lus : la page hôte dit pourquoi. */
+    venuesLisibles?: boolean;
     /** Relais du domaine, destination nommée des écritures. */
     endpoint?: string;
     selectionHref?: (id: number) => string;
@@ -167,7 +170,7 @@
 
 </script>
 
-{#if canWrite && venues.length === 0}
+{#if canWrite && venuesLisibles && venues.length === 0}
   <p class="text-muted-foreground mb-6 text-sm">Enregistrez d'abord un gymnase : une soirée s'y rattache obligatoirement.</p>
 {/if}
 

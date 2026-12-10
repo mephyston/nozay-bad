@@ -64,6 +64,14 @@ describe('updateRolePermissions', () => {
     expect(result.granted).toContain('accounting:config:read');
   });
 
+  it('tire la consultation des créneaux avec les indiv et le jeu libre', async () => {
+    for (const droit of ['schedules:indiv:read', 'schedules:open-play:read']) {
+      const result = await updateRolePermissions(db, 'coach', [droit], ACTOR);
+      expect(result.permissions, droit).toContain('schedules:slots:read');
+      expect(result.permissions, droit).not.toContain('schedules:slots:write');
+    }
+  });
+
   it('ne tire rien de plus que les prérequis déclarés', async () => {
     const result = await updateRolePermissions(db, 'communication', ['teams:teams:read'], ACTOR);
 
