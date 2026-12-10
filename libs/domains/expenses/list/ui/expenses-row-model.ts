@@ -1,6 +1,7 @@
 import { Check, Edit2, Eye, RefreshCw, X } from '@lucide/svelte';
 import { formatAmount, type SwipeAction, type Tone } from '@nba/ui';
 import type { Expense } from './expenses-types';
+import { numeroDeNote } from '../../shared/numero';
 
 /**
  * Le vocabulaire des notes de frais.
@@ -37,7 +38,7 @@ export type LigneDeNote = {
  * Projection d'une note de frais en ligne de liste.
  *
  * Le bénéficiaire identifie — c'est lui qu'on rembourse —, le motif dit de quoi il
- * s'agit, la date situe, et le montant est la valeur qui compte. La catégorie et
+ * s'agit, le numéro se reporte au virement, la date situe, et le montant est la valeur qui compte. La catégorie et
  * l'existence d'un justificatif se disent par badge : la première est une imputation
  * comptable, le second est l'exception qui empêche de valider.
  *
@@ -49,7 +50,7 @@ export function ligneDeNote(
 ): LigneDeNote {
   return {
     titre: exp.emitterName,
-    sousTitre: `${dateFr(exp.createdAt)} · ${exp.description}`,
+    sousTitre: `${numeroDeNote(exp.id)} · ${dateFr(exp.createdAt)} · ${exp.description}`,
     valeur: formatAmount(exp.amount),
     ton: statutDeNote(exp).ton
   };

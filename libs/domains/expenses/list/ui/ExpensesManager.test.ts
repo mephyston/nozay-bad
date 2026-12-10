@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushSync } from 'svelte';
 import ExpensesManager from './ExpensesManager.svelte';
+import ExpenseHistoryTable from './ExpenseHistoryTable.svelte';
 
 describe('ExpensesManager Component', () => {
   const seasons = [
@@ -44,6 +45,33 @@ describe('ExpensesManager Component', () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     vi.restoreAllMocks();
+  });
+
+  it('montre le numéro de la note, en attente', () => {
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    mount(ExpensesManager, {
+      target,
+      props: { expenses: [{ ...expenses[0], id: 21 }], seasonId: '25-26', seasons, categories }
+    });
+    flushSync();
+    expect(target.querySelector('tbody')?.textContent).toContain('NDF-0021');
+  });
+
+  it('montre le numéro de la note à l’historique', () => {
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    mount(ExpenseHistoryTable, {
+      target,
+      props: {
+        historyExpenses: [{ ...expenses[0], id: 21, status: 'approved' as const }],
+        categoryLabels: {},
+        onVoirPieces: () => {},
+        onCancelValidation: () => {}
+      }
+    });
+    flushSync();
+    expect(target.querySelector('tbody')?.textContent).toContain('NDF-0021');
   });
 
   it('renders pending expenses cards correctly', () => {

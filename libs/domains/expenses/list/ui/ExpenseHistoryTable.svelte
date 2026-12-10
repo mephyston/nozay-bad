@@ -13,6 +13,7 @@
   import type { Expense } from './expenses-types';
   import { categoryColors } from './expenses-types';
   import ExpensesList from './ExpensesList.svelte';
+  import { numeroDeNote } from '../../shared/numero';
   import { gestesDeNote } from './expenses-row-model';
 
   let {
@@ -46,6 +47,7 @@
   {/snippet}
 
   {#snippet header()}
+    <DataTableColumnHeader title="N°" />
     <DataTableColumnHeader title="Date" />
     <DataTableColumnHeader title="Bénéficiaire" />
     <DataTableColumnHeader title="Motif" />
@@ -58,6 +60,7 @@
 
   {#snippet row(exp)}
     <Table.Row class="hover:bg-muted/50 transition-colors">
+      <Table.Cell class="p-4 font-medium tabular-nums whitespace-nowrap">{numeroDeNote(exp.id)}</Table.Cell>
       <Table.Cell class="p-4 text-muted-foreground whitespace-nowrap">
         {new Date(exp.createdAt).toLocaleDateString('fr-FR')}
       </Table.Cell>

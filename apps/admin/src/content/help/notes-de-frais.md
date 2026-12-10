@@ -5,8 +5,9 @@ category: "comptabilite"
 order: 8
 ---
 
-Une **note de frais** est une demande de remboursement pour un achat effectué pour le compte du club. L'écran se trouve dans **Comptabilité → Notes de frais** et présente deux listes : les demandes **en attente** et l'**historique** (validées et refusées), toutes deux avec une recherche libre sur le demandeur et le motif.
+Une **note de frais** est une demande de remboursement pour un achat effectué pour le compte du club. L'écran se trouve dans **Comptabilité → Notes de frais** et présente deux listes : les demandes **en attente** et l'**historique** (validées et refusées), toutes deux avec une recherche libre sur le numéro, le demandeur et le motif.
 
+Chaque note porte un **numéro** (par exemple **NDF-0021**), affiché dans les deux listes. Reportez-le dans le libellé du virement : il permet de retrouver la note depuis le relevé bancaire. Il ne change jamais, et celui d'une note supprimée n'est pas réutilisé : la suite peut donc avoir des trous.
 ## D'où viennent les demandes
 
 - **De l'adhérent** — depuis son espace, s'il y a été **autorisé** depuis sa fiche. Voir [Fiche d'un adhérent](/admin/help/fiche-adherent).

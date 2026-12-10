@@ -4,6 +4,7 @@
   import type { Expense, Season, Category } from './expenses-types';
   import { getCategoryOptions, getCategoryLabels } from './expenses-types';
   import { ExpensesState } from './expenses-state.svelte';
+  import { numeroDeNote } from '../../shared/numero';
   import * as api from './expenses-api';
   import { onMount } from 'svelte';
   import ExpensePendingTable from './ExpensePendingTable.svelte';
@@ -38,13 +39,13 @@
   const pendingExpenses = $derived(
     expenses
       .filter(e => e.status === 'pending')
-      .filter(e => correspondA(viewState.searchTerm, e.emitterName, e.description))
+      .filter(e => correspondA(viewState.searchTerm, numeroDeNote(e.id), e.emitterName, e.description))
   );
 
   const historyExpenses = $derived(
     expenses
       .filter(e => e.status !== 'pending')
-      .filter(e => correspondA(viewState.searchTerm, e.emitterName, e.description))
+      .filter(e => correspondA(viewState.searchTerm, numeroDeNote(e.id), e.emitterName, e.description))
   );
 
   async function saveEdit(id: number) {

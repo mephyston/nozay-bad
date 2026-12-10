@@ -112,7 +112,7 @@
 
 <DataTableToolbar
   bind:searchValue={searchTerm}
-  searchPlaceholder="Rechercher une note (bénéficiaire, motif…)"
+  searchPlaceholder="Rechercher une note (n°, bénéficiaire, motif…)"
   dockSearch
   hasFilters={true}
   filtersActive={filtreActif}

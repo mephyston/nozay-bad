@@ -30,7 +30,7 @@ describe('expenses-row-model', () => {
   it('met le bénéficiaire en titre : c’est lui qu’on rembourse', () => {
     expect(ligneDeNote(note())).toEqual({
       titre: 'Dupont Jean',
-      sousTitre: '12/09/2026 · Volants pour le tournoi',
+      sousTitre: 'NDF-0001 · 12/09/2026 · Volants pour le tournoi',
       valeur: '45,00 €',
       ton: 'foreground'
     });
