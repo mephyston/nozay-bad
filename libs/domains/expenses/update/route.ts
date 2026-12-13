@@ -7,7 +7,8 @@ import {
   cancelExpenseApproval,
   updateExpense
 } from './handler';
-import { updateExpenseSchema } from './validator';
+import { Value } from '@sinclair/typebox/value';
+import { approveExpenseSchema, updateExpenseSchema } from './validator';
 
 export type Bindings = {
   DB: D1Database;
@@ -23,9 +24,14 @@ updateExpenseRoute.post('/:id/approve', async (c) => {
   if (isNaN(id)) {
     return c.json({ success: false, error: 'Identifiant invalide' }, 400);
   }
+  // Corps facultatif : sans lui, le remboursement part par virement, comme avant.
+  const corps = await c.req.json().catch(() => ({}));
+  if (!Value.Check(approveExpenseSchema, corps)) {
+    return c.json({ success: false, error: 'Mode de remboursement invalide : virement ou espèces.' }, 400);
+  }
   const db = createDb(c.env.DB);
 
-  const updatedExpense = await approveExpense(db, id);
+  const updatedExpense = await approveExpense(db, id, corps.paidWith);
   return c.json({ success: true, data: updatedExpense });
 });
 

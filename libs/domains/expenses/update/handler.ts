@@ -5,6 +5,8 @@ import { notifyContacts } from '@nba/notifications-api';
 import {
   normalizeCategory,
   buildInsertExpenseTransactionStatement,
+  resolveExpensePayment,
+  type ExpensePaidWith,
   getTransactionDetails,
   getBankTransactionDetails,
   getRemainingTransactionsForBankTx,
@@ -21,7 +23,7 @@ import {
 } from '../shared/errors';
 import { ApproveExpenseInput, ApproveExpenseOutput } from "./dto";
 
-export async function approveExpense(db: Db, id: ApproveExpenseInput): Promise<ApproveExpenseOutput> {
+export async function approveExpense(db: Db, id: ApproveExpenseInput, paidWith: ExpensePaidWith = 'transfer'): Promise<ApproveExpenseOutput> {
   const repo = new UpdateExpenseRepository();
 
   // Phase 1 : Lecture (hors batch)
@@ -37,8 +39,10 @@ export async function approveExpense(db: Db, id: ApproveExpenseInput): Promise<A
     throw new ExpenseAlreadyProcessedError();
   }
 
-  // Phase 2 : Décision (en mémoire)
+  // Phase 2 : Décision (en mémoire). Virement ou espèces : le compte suit le moyen choisi.
+  const paiement = await resolveExpensePayment(db, paidWith);
   const stmt1 = buildInsertExpenseTransactionStatement(db, {
+    ...paiement,
     seasonId: expenseData.seasonId,
     categoryId: expenseData.categoryId,
     amountCents: expenseData.amountCents,

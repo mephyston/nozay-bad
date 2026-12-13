@@ -31,19 +31,25 @@ export async function saveExpenseEdit(id: number, updates: {
   return "Note de frais mise à jour avec succès.";
 }
 
-export async function handleExpenseAction(id: number, action: 'approve' | 'reject'): Promise<string> {
+export async function handleExpenseAction(
+  id: number,
+  action: 'approve' | 'reject',
+  paidWith?: 'transfer' | 'cash'
+): Promise<string> {
   const res = await fetch(RELAIS, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, id })
+    body: JSON.stringify({ action, id, ...(paidWith ? { paidWith } : {}) })
   });
 
   if (!res.ok) {
+    const corps = (await res.json().catch(() => null)) as { error?: string } | null;
+    if (corps?.error) throw new Error(corps.error);
     throw new Error(action === 'approve' ? "Erreur lors de l'approbation" : "Erreur lors du rejet");
   }
 
   return action === 'approve'
-    ? "Note de frais approuvée et remboursée avec succès."
+    ? (paidWith === 'cash' ? 'Note de frais remboursée en espèces, depuis la caisse.' : 'Note de frais remboursée par virement.')
     : "Note de frais rejetée.";
 }
 

@@ -168,4 +168,15 @@ describe('Expenses API Endpoints', () => {
     expect(json.success).toBe(false);
     expect(json.error).toBe('Dépense introuvable');
   });
+
+  it('refuse un mode de remboursement inconnu avant toute lecture', async () => {
+    const { mockD1 } = await setupMockDb();
+    const res = await app.request('http://localhost/expenses/1/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paidWith: 'cheque' })
+    }, { DB: mockD1 as any });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as any).error).toContain('virement ou espèces');
+  });
 });

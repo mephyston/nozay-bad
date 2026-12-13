@@ -21,9 +21,14 @@ Une note en attente peut être :
 
 - **Consultée** — **Voir** ouvre les justificatifs en grand, avec leur nombre entre parenthèses quand il y en a plusieurs ; les flèches passent de l'un à l'autre (un PDF s'ouvre dans le lecteur du navigateur) ;
 - **Modifiée** — montant, catégorie, description, demandeur, saison d'affectation, et les **justificatifs** : toucher une vignette l'ouvre, sa croix la retire, **Ajouter une pièce** en joint une autre. Une note garde toujours au moins un justificatif ;
-- **Validée** ou **refusée**.
+- **Remboursée** ou **refusée**.
 
-**La validation crée l'écriture de dépense** dans le grand livre, libellée « Remboursement frais – *demandeur* – *description* », rattachée à l'adhérent et imputée à la catégorie choisie. Le remboursement effectif (le virement) apparaîtra ensuite sur le relevé bancaire et se rattachera à cette écriture lors du [rapprochement bancaire](/admin/help/rapprochement-bancaire).
+**Rembourser** demande d'abord comment l'argent est rendu :
+
+- **Par virement** — l'écriture de dépense part du compte bancaire. Le virement apparaîtra ensuite sur le relevé et se rattachera à cette écriture lors du [rapprochement bancaire](/admin/help/rapprochement-bancaire) ;
+- **En espèces** — l'écriture part de la **Caisse**, en espèces. Le solde de la caisse baisse d'autant : il n'y a rien à saisir de plus.
+
+L'écriture est libellée « Remboursement frais – *demandeur* – *description* », rattachée à l'adhérent et imputée à la catégorie choisie.
 
 Un refus laisse la demande dans l'historique sans écrire quoi que ce soit en comptabilité.
 

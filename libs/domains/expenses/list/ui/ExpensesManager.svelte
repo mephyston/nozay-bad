@@ -13,6 +13,7 @@
   import AdminExpenseForm from './AdminExpenseForm.svelte';
   import ExpensesToolbar from './ExpensesToolbar.svelte';
   import ExpenseEditSheet from './ExpenseEditSheet.svelte';
+  import ExpenseRefundSheet from './ExpenseRefundSheet.svelte';
 
   let {
     expenses = [],
@@ -75,14 +76,25 @@
     viewState.isSaving = false;
   }
 
-  async function handleAction(id: number, action: 'approve' | 'reject') {
+  // Rembourser demande d'abord par où passe l'argent : virement ou caisse.
+  let aRembourser = $state<Expense | null>(null);
+  let erreurRemboursement = $state('');
+
+  async function handleAction(id: number, action: 'approve' | 'reject', paidWith?: 'transfer' | 'cash') {
+    if (action === 'approve' && !paidWith) {
+      erreurRemboursement = '';
+      aRembourser = expenses.find((e) => e.id === id) ?? null;
+      return;
+    }
     viewState.submittingId = id;
     viewState.errorMsg = '';
 
     await submitForm({
-      submit: () => api.handleExpenseAction(id, action),
+      submit: () => api.handleExpenseAction(id, action, paidWith),
       success: (message) => message,
-      onError: (message) => { viewState.errorMsg = message; }
+      close: () => { aRembourser = null; },
+      // Un refus au remboursement reste dans sa feuille, à côté du choix qui l'a causé.
+      onError: (message) => { if (paidWith) erreurRemboursement = message; else viewState.errorMsg = message; }
     });
 
     viewState.submittingId = null;
@@ -211,6 +223,13 @@
   onVoirPiece={(index) => viewState.voirPieceEnCours(index)}
   onSave={saveEdit}
   onClose={() => (viewState.editingId = null)}
+/>
+
+<ExpenseRefundSheet
+  bind:note={aRembourser}
+  isSubmitting={aRembourser !== null && viewState.submittingId === aRembourser.id}
+  error={erreurRemboursement}
+  onConfirm={(note, paidWith) => handleAction(note.id, 'approve', paidWith)}
 />
 
 <ExpensePhotoModal bind:selection={viewState.visionneuse} />

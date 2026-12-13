@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mount, flushSync } from 'svelte';
+import { mount, unmount, flushSync } from 'svelte';
 import ExpensesManager from './ExpensesManager.svelte';
 import ExpenseHistoryTable from './ExpenseHistoryTable.svelte';
 
@@ -107,7 +107,7 @@ describe('ExpensesManager Component', () => {
     const target = document.createElement('div');
     document.body.appendChild(target);
 
-    mount(ExpensesManager, {
+    const app = mount(ExpensesManager, {
       target,
       props: {
         expenses,
@@ -125,12 +125,22 @@ describe('ExpensesManager Component', () => {
 
     approveButton?.click();
     flushSync();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(globalThis.fetch).toHaveBeenCalledWith('/admin/api/expenses/list', {
+    // Rembourser demande d'abord par où passe l'argent : rien ne part avant.
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    const feuille = document.querySelector('[role="dialog"]')!;
+    expect(feuille.textContent).toContain('Rembourser la note');
+    expect(feuille.textContent).toContain('Par virement');
+
+    feuille.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith('/admin/api/expenses/list', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'approve', id: 1 })
-    });
+      body: JSON.stringify({ action: 'approve', id: 1, paidWith: 'transfer' })
+    }));
+    unmount(app);
+    document.body.innerHTML = '';
   });
 
   it('hides validation and edit actions when the season is closed', () => {

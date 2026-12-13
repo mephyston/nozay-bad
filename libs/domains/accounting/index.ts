@@ -262,7 +262,8 @@ export {
   getBankTransactionDetails,
   getRemainingTransactionsForBankTx,
   buildInsertExpenseTransactionStatement,
-  insertExpenseTransaction,
+  resolveExpensePayment,
+  type ExpensePaidWith,
   resetBankTransactionStatus,
   deleteLedgerEntry
 } from './ledger/expenses';

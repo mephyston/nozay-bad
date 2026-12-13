@@ -93,7 +93,9 @@ export const ECRANS: Record<string, Ecran> = {
             permission: 'expenses:reports:approve' as const,
             route: (data: any) => ({
               chemin: `/expenses/${identifiant(data.id, 'de note de frais')}/${action}`,
-              method: 'POST'
+              method: 'POST',
+              // Virement ou espèces : l'API refuse toute autre valeur.
+              ...(action === 'approve' && data.paidWith ? { body: { paidWith: data.paidWith } } : {})
             })
           }
         ])

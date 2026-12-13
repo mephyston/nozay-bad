@@ -21,3 +21,8 @@ export const updateExpenseSchema = Type.Object({
   emitterName: Type.Optional(Type.String({ minLength: 1 })),
   memberId: Type.Optional(Type.Union([Type.Integer(), Type.Null()])),
 });
+
+/** Le remboursement : par virement (défaut) ou en espèces, sorties de la caisse. */
+export const approveExpenseSchema = Type.Object({
+  paidWith: Type.Optional(Type.Union([Type.Literal('transfer'), Type.Literal('cash')]))
+}, { additionalProperties: false });
