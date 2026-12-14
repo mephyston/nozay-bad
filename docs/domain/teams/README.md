@@ -34,7 +34,8 @@ Il dépend du seul domaine `members`, pour peupler les sélecteurs de joueurs. A
 | **Capitaine / vice-capitaine** | Les deux personnes qui engagent l'équipe. Le vice-capitaine est une **notion interne au club**, absente des règlements. Ce n'est pas un rôle IAM. | `Enum` (`captain`, `vice_captain`) |
 | **Titularisation** | En départemental mixte et masculin : plus de 3 rencontres **cumulées** dans les équipes du dessus, et le joueur ne peut plus être aligné dans l'équipe en dessous, du même championnat (RF-TEA-015). En régional : 3 rencontres avec une même équipe (art. 4.6). Aucune en vétérans. | Règle, art. 6.3.2 / 4.6 |
 | **Historique incomplet** | Journées passées d'une équipe du dessus sans composition saisie : la titularisation n'y voit rien, et l'outil le dit au lieu de se taire. | Avertissement `W8` |
-| **Équipe au repos** | Équipe exemptée de rencontre sur une journée (poule impaire). Le règlement y attache ses propres restrictions de montée et de descente. | `status = 'bye'` |
+| **Équipe au repos** | Équipe exemptée de rencontre sur une journée (poule impaire). Aucun membre de sa composition de la journée précédente ne descend, un seul monte (RF-TEA-016). | `status = 'bye'` |
+| **Composition de référence** | Pour une équipe au repos ou forfait, sa composition de la journée précédente : elle désigne les joueurs que la règle retient. | dernière rencontre saisie avant la semaine |
 | **Muté** | Joueur arrivé d'un autre club dans la saison. Plafonné à deux par rencontre, sauf en vétérans. | `Enum` (`none`, `normal`, `dossier`) |
 
 ---
@@ -62,6 +63,7 @@ Il dépend du seul domaine `members`, pour peupler les sélecteurs de joueurs. A
 - [RF-TEA-007 : Le dépassement de valeur se notifie tout seul, des deux côtés](./rules/RF-TEA-007-depassement-de-valeur-notifie.md)
 - [RF-TEA-011 : Brouillon et publication, des effectifs aux compositions](./rules/RF-TEA-011-brouillon-et-publication.md)
 - [RF-TEA-015 : Titularisation et historique incomplet](./rules/RF-TEA-015-titularisation-et-historique.md)
+- [RF-TEA-016 : Forfait, repos et équipe incomplète entre équipes du club](./rules/RF-TEA-016-forfait-repos-et-equipe-incomplete.md)
 
 ---
 

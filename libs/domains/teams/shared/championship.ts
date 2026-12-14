@@ -102,6 +102,15 @@ export interface ChampionshipRules {
     regional?: { moreThan: number; article: string };
   };
   /**
+   * Règles entre équipes du club sur une même journée : forfait (art. 7.3.3), équipe au
+   * repos (6.3.10), équipe incomplète au-dessus d'une complète (7.4.3). Voir
+   * `club-day-rules.ts`. Absent : le règlement n'en contient pas.
+   * - `promotionDivision` : division qui forme un monde à part pour les cascades.
+   * - `incompleteDivisions` : divisions des équipes inférieures qu'atteint l'équipe
+   *   incomplète ; `null` = toutes.
+   */
+  multiTeam?: { promotionDivision: string | null; incompleteDivisions: string[] | null };
+  /**
    * Rencontres par journée : 2 en régional (art. 1.6.3) et chez les vétérans (art. 3.2, 1 ou 2),
    * 1 ailleurs. Un rang sans rencontre (poule impaire) se déclare exempt sur la rencontre.
    */
@@ -208,6 +217,7 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
       article: '6.3.2',
       regional: { moreThan: 2, article: '6.1.7' }
     },
+    multiTeam: { promotionDivision: null, incompleteDivisions: null },
     fixturesPerDay: 1,
     // « Un club peut recevoir du lundi au vendredi », convocation entre 19h30 et 20h30.
     matchDays: [1, 2, 3, 4, 5],
@@ -241,6 +251,9 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
       article: '6.3.2',
       regional: { moreThan: 2, article: '6.1.7' }
     },
+    // Art. 7.3.3 et 7.4.3 : la D4 « Promotion » à part ; l'équipe incomplète de D1-D3 ne
+    // concerne que les équipes de D2 et D3 en dessous.
+    multiTeam: { promotionDivision: 'D4', incompleteDivisions: ['D2', 'D3', 'D4'] },
     fixturesPerDay: 1,
     matchDays: [1, 2, 3, 4, 5],
     matchDaysByDerogation: [],

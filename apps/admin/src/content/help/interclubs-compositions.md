@@ -76,6 +76,16 @@ La hiérarchie des valeurs n'est **jamais bloquante**, et c'est délibéré : la
 l'équipe supérieure change tant que son capitaine saisit. Bloquer le premier parce que le
 troisième n'a rien rempli rendrait l'outil inutilisable.
 
+### Les avertissements qui regardent les autres équipes de la journée
+
+En mixte et en masculin, ce qu'une équipe du club fait de la journée en engage d'autres.
+
+| | Règle |
+|---|---|
+| **Équipe incomplète au-dessus** | Une équipe doit se présenter complète si une équipe du dessous l'est. Sinon, **toutes** les équipes du dessous perdent leur rencontre. Une dérogation par saison et par équipe (art. 7.4.3). En masculin, seules les équipes de D2 et D3 comptent sous la D1-D3, et la D4 ne regarde qu'elle-même. |
+| **Équipe forfait** | Aucun joueur de sa composition de la journée précédente ne joue pour une autre équipe du club cette semaine, quel que soit le championnat. Et toutes les équipes du dessous, dans le même championnat, perdent leur rencontre (art. 7.3.3). En masculin, la D4 est à part. |
+| **Équipe au repos** | Aucun membre de sa composition de la journée précédente ne descend, et un seul monte (art. 6.3.10). L'exemption doit être saisie sur la rencontre pour que l'outil la voie. |
+
 ### Les avertissements qui regardent la saison passée
 
 Ceux-là ne se déduisent d'aucune composition du jour : ils lisent l'historique des

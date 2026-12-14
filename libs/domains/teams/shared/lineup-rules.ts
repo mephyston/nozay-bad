@@ -19,6 +19,7 @@ import { cd91Points, ffbadPoints } from './scales';
 import { computeTeamValue, lineLabel, type LineupEntry, type TeamValue } from './team-value';
 import type { ChampionshipRules, DivisionRules, MatchSlot } from './championship';
 import { checkTitularisation, type HistoryGap, type PlayerHistoryEntry } from './titularisation';
+import { checkClubDay, type TeamOnDay } from './club-day-rules';
 
 export type IssueSeverity = 'error' | 'warning';
 
@@ -50,6 +51,8 @@ export interface LineupContext {
   upperTeamName?: string | null;
   /** Licences déjà alignées ailleurs dans le club cette **semaine** → nom de l'équipe. */
   busyThisWeek?: Map<string, string>;
+  /** Les autres équipes du club cette semaine : forfait, repos, équipe incomplète. */
+  clubDay?: { team: { id: number; division: string; name: string; status: TeamOnDay['status'] }; others: TeamOnDay[] };
 }
 
 export interface LineupVerdict {
@@ -325,6 +328,22 @@ export function checkLineup(ctx: LineupContext): LineupVerdict {
         `Équipe incomplète : ${value.filledLines} lignes sur ${value.expectedLines}. La valeur est divisée par le nombre de matchs joués.`,
         '6.3.5'
       )
+    );
+  }
+
+  // W10 à W12 — ce que les autres équipes du club font de la journée.
+  if (ctx.clubDay && ctx.teamNumber !== undefined) {
+    const players = new Map(ctx.entries.flatMap((e) => e.players.map((p) => [p.licence, p] as const)));
+    warnings.push(
+      ...checkClubDay({
+        rules: ctx.rules,
+        team: { ...ctx.clubDay.team, number: ctx.teamNumber },
+        players,
+        filledLines: value.filledLines,
+        expectedLines: value.expectedLines,
+        others: ctx.clubDay.others,
+        history: ctx.history ?? new Map()
+      })
     );
   }
 

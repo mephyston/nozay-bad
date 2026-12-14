@@ -8,6 +8,7 @@ import { pickRankingsAt, resolveReferenceDate } from '../shared/ranking-resoluti
 import { mondayOf } from '../shared/week';
 import { checkLineup, type LineupIssue } from '../shared/lineup-rules';
 import { findHistoryGaps } from '../shared/titularisation';
+import { teamsOnDay, type TeamOnDay } from '../shared/club-day-rules';
 import { computeTeamValue, lineLabel, type LineupEntry } from '../shared/team-value';
 import { eligibleDisciplines, isEligibleByCategory } from '../shared/eligibility';
 import type { PlayerRanking } from '../shared/player';
@@ -140,7 +141,7 @@ export async function loadLineup(
   };
 
   /** Qui est déjà pris cette semaine par une **autre** équipe du club, et laquelle. */
-  const loadWeekOccupancy = async (): Promise<Map<string, string>> => {
+  const loadWeekOccupancy = async (): Promise<{ busy: Map<string, string>; others: TeamOnDay[] }> => {
     const weekFixtures = await repo.otherTeamsFixturesInWeek(db, team, day.weekStart);
     const weekSlots = await repo.slotsForFixtures(db, weekFixtures.map((w) => w.fixture.id));
     const busy = new Map<string, string>();
@@ -150,7 +151,8 @@ export async function loadLineup(
       busy.set(sl.licence1, teamName(naming, owner.team));
       if (sl.licence2) busy.set(sl.licence2, teamName(naming, owner.team));
     }
-    return busy;
+    // Forfait, repos, équipe incomplète : les règles du club sur la journée (W10 à W12).
+    return { busy, others: teamsOnDay(weekFixtures, weekSlots, (t) => teamName(naming, t)) };
   };
 
   /*
@@ -191,7 +193,7 @@ export async function loadLineup(
   // Nommés pour la suite du calcul, qui les attend sous ces noms.
   const upper = upperResult.team;
   const upperTeamValue = upperResult.value;
-  const busyThisWeek = weekOccupancy;
+  const busyThisWeek = weekOccupancy.busy;
 
   // Les règles d'historique regardent la saison **avant** cette journée.
   const history = await memo(cache, `history:${team.seasonCode}:${day.weekStart}`, () =>
@@ -217,6 +219,10 @@ export async function loadLineup(
     teamNumber: team.number,
     history: history.byLicence,
     historyGaps,
+    clubDay: {
+      team: { id: team.id, division: team.division, name: teamName(naming, team), status: fixture?.status ?? 'scheduled' },
+      others: weekOccupancy.others
+    },
     upperTeamValue,
     upperTeamName: upper ? teamName(naming, upper) : null,
     busyThisWeek

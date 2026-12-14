@@ -181,7 +181,8 @@
    * en ambre ou en bleu les rangeait visuellement avec les remarques anodines, alors qu'ils
    * demandent une correction avant la journée. `W5` (joueur passé trop souvent par les
    * équipes du dessus) et `W9` (trop de rencontres de régional) font perdre ses matchs au
-   * joueur : même rouge.
+   * joueur : même rouge. `W10` à `W12` (équipe incomplète au-dessus d'une complète, forfait,
+   * repos) font perdre des matchs ou des rencontres : rouge aussi.
    *
    * `W3`, `W4` et `W8` (historique incomplet) restent en information, et ce n'est pas un oubli : le règlement **prévoit**
    * l'équipe incomplète et ajuste le diviseur en conséquence, et un classement inconnu est une
@@ -189,7 +190,7 @@
    * saisit pas ses compositions. Les peindre en rouge apprendrait à ignorer
    * la couleur — c'est exactement ce qu'on cherche à éviter.
    */
-  const FAULT_CODES = new Set(['W1', 'W2', 'W5', 'W9']);
+  const FAULT_CODES = new Set(['W1', 'W2', 'W5', 'W9', 'W10', 'W11', 'W12']);
   const isFault = (code: string) => FAULT_CODES.has(code);
 </script>
 

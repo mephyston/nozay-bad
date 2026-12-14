@@ -89,4 +89,12 @@ describe('composition — historique de titularisation', () => {
     const issue = view.warnings.find((w) => w.code === 'W8');
     expect(issue?.message).toMatch(/\(J2, J3, J4\)/);
   });
+
+  it('une équipe du dessus forfait sur la journée fait perdre celle du dessous (art. 7.3.3)', async () => {
+    for (const day of [1, 2, 3, 4]) await fixture(upper.id, day, false);
+    await db.insert(teamFixturesTable).values({ teamId: upper.id, dayId: dayIds[4], status: 'forfeit', createdAt: NOW });
+
+    const view = await compose();
+    expect(view.warnings.find((w) => w.code === 'W11')?.message).toMatch(/déclarée forfait/);
+  });
 });
