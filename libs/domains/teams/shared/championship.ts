@@ -84,6 +84,24 @@ export interface ChampionshipRules {
   maxMuted: number | null;
   maxMatchesPerPlayer: number;
   /**
+   * Quand un joueur ne peut plus descendre dans une équipe inférieure. Voir `titularisation.ts`.
+   * - `cumulatedAbove` : plus de `moreThan` rencontres, toutes équipes du dessus confondues.
+   * - `perTeam` : au moins `atLeast` rencontres avec une même équipe du dessus.
+   * - `none` : le règlement n'en contient pas.
+   */
+  titularisation: {
+    rule:
+      | { kind: 'cumulatedAbove'; moreThan: number }
+      | { kind: 'perTeam'; atLeast: number }
+      | { kind: 'none' };
+    article: string;
+    /**
+     * Départementaux mixte et masculin (art. 6.1.7) : plus de `moreThan` rencontres d'ICR
+     * ou d'ICN et le joueur ne joue plus en départemental. Absent : le règlement n'en dit rien.
+     */
+    regional?: { moreThan: number; article: string };
+  };
+  /**
    * Rencontres par journée : 2 en régional (art. 1.6.3) et chez les vétérans (art. 3.2, 1 ou 2),
    * 1 ailleurs. Un rang sans rencontre (poule impaire) se déclare exempt sur la rencontre.
    */
@@ -150,6 +168,10 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
     categories: null,
     maxMuted: 2,
     maxMatchesPerPlayer: 2,
+    // Art. 4.6.1 : titulaire « au moins 3 rencontres avec la même équipe ». L'art. 4.6.2
+    // (« plus de 2 rencontres cumulées dans une ou plusieurs équipes supérieures ») n'est
+    // pas encore traduit : sa portée reste à trancher à la lecture du règlement.
+    titularisation: { rule: { kind: 'perTeam', atLeast: 3 }, article: '4.6' },
     fixturesPerDay: 2,
     // Samedi et dimanche. Le règlement pose le dimanche comme jour de principe et le
     // samedi sur dérogation, mais il programme aussi des horaires de samedi (14h, six
@@ -180,6 +202,12 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
     categories: SENIOR_AND_YOUTH,
     maxMuted: 2,
     maxMatchesPerPlayer: 2,
+    // Art. 6.3.2 : « plus de 3 rencontres […] Les rencontres se cumulent ».
+    titularisation: {
+      rule: { kind: 'cumulatedAbove', moreThan: 3 },
+      article: '6.3.2',
+      regional: { moreThan: 2, article: '6.1.7' }
+    },
     fixturesPerDay: 1,
     // « Un club peut recevoir du lundi au vendredi », convocation entre 19h30 et 20h30.
     matchDays: [1, 2, 3, 4, 5],
@@ -207,6 +235,12 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
     categories: SENIOR_AND_YOUTH,
     maxMuted: 2,
     maxMatchesPerPlayer: 2,
+    // Art. 6.3.2, même texte qu'en mixte, et applicable aussi entre la D4 et les autres.
+    titularisation: {
+      rule: { kind: 'cumulatedAbove', moreThan: 3 },
+      article: '6.3.2',
+      regional: { moreThan: 2, article: '6.1.7' }
+    },
     fixturesPerDay: 1,
     matchDays: [1, 2, 3, 4, 5],
     matchDaysByDerogation: [],
@@ -233,6 +267,9 @@ export const CHAMPIONSHIP_RULES: Record<Championship, ChampionshipRules> = {
     // Art. 6.1.4 : aucune limitation du nombre de mutés.
     maxMuted: null,
     maxMatchesPerPlayer: 2,
+    // Le règlement vétérans ne contient aucune règle de titularisation : un joueur peut
+    // jouer pour chaque équipe, mais pas sur la même journée (art. 6.1.7).
+    titularisation: { rule: { kind: 'none' }, article: '6.1.7' },
     // Art. 3.2 : « le nombre de rencontres par journées sera de 1 ou 2 », fixé par la CCA.
     // Deux rangs, comme en régional ; une poule impaire laisse une équipe exempte d'un rang,
     // que le coach ou le capitaine déclare (`team_fixtures.status = 'bye'`).

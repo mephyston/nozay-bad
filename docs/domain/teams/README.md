@@ -32,7 +32,8 @@ Il dépend du seul domaine `members`, pour peupler les sélecteurs de joueurs. A
 | **Date ELO** | La date de publication d'un classement. C'est **la clé de l'historisation** et la référence qu'imposent les règlements. | `string` ISO (`2026-08-13`) |
 | **Date de référence** | La date ELO qui fait foi pour un championnat. Fixe pour la saison en départemental, glissante en régional. | Voir `ranking-resolution.ts` |
 | **Capitaine / vice-capitaine** | Les deux personnes qui engagent l'équipe. Le vice-capitaine est une **notion interne au club**, absente des règlements. Ce n'est pas un rôle IAM. | `Enum` (`captain`, `vice_captain`) |
-| **Titularisation** | Trois rencontres avec une équipe et le joueur ne peut plus être aligné dans une équipe inférieure du même championnat. | Règle, art. 6.3.2 / 4.6 |
+| **Titularisation** | En départemental mixte et masculin : plus de 3 rencontres **cumulées** dans les équipes du dessus, et le joueur ne peut plus être aligné dans l'équipe en dessous, du même championnat (RF-TEA-015). En régional : 3 rencontres avec une même équipe (art. 4.6). Aucune en vétérans. | Règle, art. 6.3.2 / 4.6 |
+| **Historique incomplet** | Journées passées d'une équipe du dessus sans composition saisie : la titularisation n'y voit rien, et l'outil le dit au lieu de se taire. | Avertissement `W8` |
 | **Équipe au repos** | Équipe exemptée de rencontre sur une journée (poule impaire). Le règlement y attache ses propres restrictions de montée et de descente. | `status = 'bye'` |
 | **Muté** | Joueur arrivé d'un autre club dans la saison. Plafonné à deux par rencontre, sauf en vétérans. | `Enum` (`none`, `normal`, `dossier`) |
 
@@ -60,6 +61,7 @@ Il dépend du seul domaine `members`, pour peupler les sélecteurs de joueurs. A
 - [RF-TEA-006 : Le rappel de composition avant la journée](./rules/RF-TEA-006-rappel-de-composition.md)
 - [RF-TEA-007 : Le dépassement de valeur se notifie tout seul, des deux côtés](./rules/RF-TEA-007-depassement-de-valeur-notifie.md)
 - [RF-TEA-011 : Brouillon et publication, des effectifs aux compositions](./rules/RF-TEA-011-brouillon-et-publication.md)
+- [RF-TEA-015 : Titularisation et historique incomplet](./rules/RF-TEA-015-titularisation-et-historique.md)
 
 ---
 

@@ -76,21 +76,24 @@ La hiérarchie des valeurs n'est **jamais bloquante**, et c'est délibéré : la
 l'équipe supérieure change tant que son capitaine saisit. Bloquer le premier parce que le
 troisième n'a rien rempli rendrait l'outil inutilisable.
 
-### Trois avertissements qui regardent la saison passée
+### Les avertissements qui regardent la saison passée
 
-Ceux-là ne se déduisent d'aucune composition du jour — ils lisent l'historique des
-rencontres déjà saisies.
+Ceux-là ne se déduisent d'aucune composition du jour : ils lisent l'historique des
+rencontres déjà saisies. Une rencontre compte une fois, même si le joueur y a fait un simple
+et un double.
 
 | | Règle |
 |---|---|
-| **Titularisation** | Trois rencontres avec une équipe et le joueur ne peut plus être aligné dans une équipe inférieure du même championnat (art. 6.3.2). Monter reste libre. |
+| **Titularisation** | En mixte et en masculin, un joueur qui a disputé **plus de 3 rencontres** dans les équipes du dessus, **toutes additionnées**, ne peut plus jouer dans l'équipe en dessous (art. 6.3.2). Exemple du règlement : 3 rencontres en équipe 1 puis 1 en équipe 2, et l'équipe 3 lui est fermée. Seul le même championnat compte : le mixte ne pèse pas sur le masculin. Monter reste libre. Les vétérans n'ont pas cette règle. |
 | **Renforts croisés** | Une équipe ne se renforce pas de plus de deux joueurs dont la **dernière** rencontre était dans l'autre championnat départemental (art. 6.3.2). |
-| **Venus du régional** | Une équipe départementale ne présente qu'un seul joueur ayant déjà disputé le régional cette saison (art. 6.1.7). |
+| **Venus du régional** | En mixte et en masculin, une équipe ne présente qu'un seul joueur ayant déjà disputé le régional cette saison (art. 6.1.7). |
+| **Trop de régional** | Plus de 2 rencontres de régional (une journée en compte deux), et le joueur ne joue plus en départemental (art. 6.1.7). |
+| **Historique incomplet** | Une équipe du dessus n'a pas saisi ses compositions sur des journées passées. L'outil ne peut pas compter les rencontres qu'on y a jouées : il le dit, et il faut vérifier sur Badnet. |
 
 Ils restent des avertissements, et non des refus : l'historique ne connaît que les
-rencontres saisies dans l'outil. Une partie de la saison a pu se jouer avant sa mise en
-service, et bloquer sur une base incomplète refuserait des compositions parfaitement
-régulières.
+rencontres saisies dans l'outil. Bloquer sur une base incomplète refuserait des compositions
+régulières. Mais la titularisation et le régional font perdre ses matchs au joueur : ils
+s'affichent en rouge.
 
 ## Comment la valeur se calcule
 

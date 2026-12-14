@@ -7,6 +7,7 @@ import { normalizeLicence, isDouble, DISCIPLINE_RANKING } from '../shared/rankin
 import { pickRankingsAt, resolveReferenceDate } from '../shared/ranking-resolution';
 import { mondayOf } from '../shared/week';
 import { checkLineup, type LineupIssue } from '../shared/lineup-rules';
+import { findHistoryGaps } from '../shared/titularisation';
 import { computeTeamValue, lineLabel, type LineupEntry } from '../shared/team-value';
 import { eligibleDisciplines, isEligibleByCategory } from '../shared/eligibility';
 import type { PlayerRanking } from '../shared/player';
@@ -197,12 +198,25 @@ export async function loadLineup(
     repo.playerHistory(db, team.seasonCode, day.weekStart)
   );
 
+  // Les équipes du dessus dont l'historique manque : la titularisation y est aveugle.
+  const siblings = await memo(cache, `champTeams:${team.seasonCode}:${team.championship}`, () =>
+    repo.championshipTeams(db, team.seasonCode, team.championship)
+  );
+  const historyGaps = findHistoryGaps(
+    siblings
+      .filter((sib) => sib.active && sib.number < team.number)
+      .map((sib) => ({ id: sib.id, number: sib.number, name: teamName(naming, sib) })),
+    history.pastDays.filter((d) => d.championship === team.championship && d.kind === 'regular').map((d) => d.number),
+    history.pastFixtures
+  );
+
   const verdict = checkLineup({
     rules,
     division,
     entries,
     teamNumber: team.number,
-    history,
+    history: history.byLicence,
+    historyGaps,
     upperTeamValue,
     upperTeamName: upper ? teamName(naming, upper) : null,
     busyThisWeek

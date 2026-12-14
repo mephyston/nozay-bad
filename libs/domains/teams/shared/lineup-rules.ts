@@ -18,6 +18,7 @@ import { isEligibleInDiscipline, isEligibleByCategory, describeEligibility } fro
 import { cd91Points, ffbadPoints } from './scales';
 import { computeTeamValue, lineLabel, type LineupEntry, type TeamValue } from './team-value';
 import type { ChampionshipRules, DivisionRules, MatchSlot } from './championship';
+import { checkTitularisation, type HistoryGap, type PlayerHistoryEntry } from './titularisation';
 
 export type IssueSeverity = 'error' | 'warning';
 
@@ -32,13 +33,7 @@ export interface LineupIssue {
   licence?: string;
 }
 
-/** Une rencontre déjà disputée par un joueur, plus tôt dans la saison. */
-export interface PlayerHistoryEntry {
-  championship: string;
-  teamId: number;
-  teamNumber: number;
-  weekStart: string;
-}
+export type { PlayerHistoryEntry, HistoryGap } from './titularisation';
 
 export interface LineupContext {
   rules: ChampionshipRules;
@@ -48,6 +43,8 @@ export interface LineupContext {
   teamNumber?: number;
   /** Où chaque joueur a déjà joué cette saison, avant cette journée. */
   history?: Map<string, PlayerHistoryEntry[]>;
+  /** Équipes du dessus dont des journées passées n'ont pas de composition saisie. */
+  historyGaps?: HistoryGap[];
   /** Valeur de l'équipe immédiatement supérieure du club sur la **même journée**. */
   upperTeamValue?: number | null;
   upperTeamName?: string | null;
@@ -236,11 +233,11 @@ function checkOrder(ctx: LineupContext, format: MatchSlot[]): LineupIssue[] {
 /**
  * Les trois règles qui regardent en arrière.
  *
- * Elles ne se déduisent d'aucune composition du jour : il faut l'historique de la saison.
- * Toutes trois sont des **avertissements**, jamais des refus — l'historique du club ne
- * connaît que les rencontres saisies ici, or une partie de la saison a pu se jouer avant
- * la mise en service de l'outil. Bloquer sur une base incomplète refuserait des
- * compositions parfaitement régulières.
+ * Elles ne se déduisent d'aucune composition du jour : il faut l'historique de la saison,
+ * une entrée par rencontre. Toutes trois sont des **avertissements**, jamais des refus :
+ * l'historique du club ne connaît que les rencontres saisies ici, et des équipes du dessus
+ * peuvent n'y rien saisir. Bloquer sur une base incomplète refuserait des compositions
+ * régulières ; se taire laisserait passer des irrégulières, d'où `W8`.
  */
 function checkHistory(ctx: LineupContext): LineupIssue[] {
   const issues: LineupIssue[] = [];
@@ -253,32 +250,17 @@ function checkHistory(ctx: LineupContext): LineupIssue[] {
     for (const player of entry.players) players.set(player.licence, player);
   }
 
-  // ── W5 — Titularisation (art. 6.3.2 / 4.6) ──
+  // ── W5 — Titularisation, W8 — historique incomplet (voir `titularisation.ts`) ──
   if (ctx.teamNumber !== undefined) {
-    for (const [licence, player] of players) {
-      const perTeam = new Map<number, { number: number; count: number }>();
-      for (const past of history.get(licence) ?? []) {
-        if (past.championship !== ctx.rules.code) continue;
-        const seen = perTeam.get(past.teamId) ?? { number: past.teamNumber, count: 0 };
-        seen.count += 1;
-        perTeam.set(past.teamId, seen);
-      }
-
-      // Titulaire d'une équipe **supérieure** : il ne peut plus redescendre.
-      const holding = [...perTeam.values()].find(
-        (t) => t.count >= 3 && t.number < (ctx.teamNumber as number)
-      );
-      if (holding) {
-        issues.push(
-          warn(
-            'W5',
-            `${fullName(player)} est titulaire de l'équipe ${holding.number} (${holding.count} rencontres) : il ne peut plus être aligné dans une équipe inférieure.`,
-            '6.3.2',
-            { licence }
-          )
-        );
-      }
-    }
+    issues.push(
+      ...checkTitularisation({
+        rules: ctx.rules,
+        teamNumber: ctx.teamNumber,
+        players,
+        history,
+        gaps: ctx.historyGaps
+      })
+    );
   }
 
   // ── W6 — Renforts venus de l'autre championnat départemental (art. 6.3.2) ──
@@ -308,7 +290,8 @@ function checkHistory(ctx: LineupContext): LineupIssue[] {
   }
 
   // ── W7 — Joueurs venus du régional sur une équipe départementale (art. 6.1.7) ──
-  if (ctx.rules.code.startsWith('icd_')) {
+  // Mixte et masculin seulement : le règlement vétérans n'en dit rien.
+  if (ctx.rules.titularisation.regional) {
     const fromRegional = [...players.keys()].filter((licence) =>
       (history.get(licence) ?? []).some((past) => past.championship === 'icr_seniors')
     );

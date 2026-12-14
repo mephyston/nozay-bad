@@ -210,27 +210,27 @@ describe('règles d’historique', () => {
     });
   }
 
-  describe('W5 — titularisation', () => {
-    it('signale un joueur titulaire d’une équipe supérieure', () => {
-      const past = [1, 2, 3].map((i) => ({
+  describe('W5 — titularisation (art. 6.3.2, détail dans titularisation.test.ts)', () => {
+    it('signale un joueur passé plus de trois fois par les équipes du dessus', () => {
+      const past = [1, 2, 3, 4].map((i) => ({
         championship: 'icd_mixte', teamId: 10, teamNumber: 1, weekStart: `2026-11-0${i}`
       }));
 
       const issue = withHistory(past).warnings.find((w) => w.code === 'W5');
       expect(issue).toBeDefined();
-      expect(issue!.message).toContain("titulaire de l'équipe 1");
+      expect(issue!.article).toBe('6.3.2');
     });
 
-    it('se tait sous trois rencontres', () => {
-      const past = [1, 2].map((i) => ({
+    it('se tait à trois rencontres : « plus de 3 »', () => {
+      const past = [1, 2, 3].map((i) => ({
         championship: 'icd_mixte', teamId: 10, teamNumber: 1, weekStart: `2026-11-0${i}`
       }));
 
       expect(withHistory(past).warnings.map((w) => w.code)).not.toContain('W5');
     });
 
-    it('se tait quand le joueur est titulaire d’une équipe INFÉRIEURE : monter est libre', () => {
-      const past = [1, 2, 3].map((i) => ({
+    it('se tait quand les rencontres sont dans une équipe INFÉRIEURE : monter est libre', () => {
+      const past = [1, 2, 3, 4].map((i) => ({
         championship: 'icd_mixte', teamId: 10, teamNumber: 5, weekStart: `2026-11-0${i}`
       }));
 
@@ -238,7 +238,7 @@ describe('règles d’historique', () => {
     });
 
     it('ne compte que le même championnat', () => {
-      const past = [1, 2, 3].map((i) => ({
+      const past = [1, 2, 3, 4].map((i) => ({
         championship: 'icd_masculin', teamId: 10, teamNumber: 1, weekStart: `2026-11-0${i}`
       }));
 

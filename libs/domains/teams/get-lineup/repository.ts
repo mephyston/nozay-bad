@@ -16,6 +16,15 @@ import {
   type PlayerRankingRow
 } from '../shared/schema';
 import { weeklyExclusionGroup } from '../shared/week';
+import type { PastFixture } from '../shared/titularisation';
+
+/** L'historique de la saison avant une semaine, et de quoi savoir s'il est complet. */
+export interface PlayerHistory {
+  /** Licence → rencontres disputées, une entrée par rencontre. */
+  byLicence: Map<string, Array<{ championship: ClubTeamRow['championship']; teamId: number; teamNumber: number; weekStart: string }>>;
+  pastDays: Array<{ championship: ClubTeamRow['championship']; number: number; kind: 'regular' | 'playoff' }>;
+  pastFixtures: PastFixture[];
+}
 
 export class GetLineupRepository {
   async findTeam(db: DbOrTx, id: number): Promise<ClubTeamRow | undefined> {
@@ -227,13 +236,13 @@ export class GetLineupRepository {
     db: DbOrTx,
     seasonCode: string,
     beforeWeekStart: string
-  ): Promise<Map<string, Array<{ championship: ClubTeamRow['championship']; teamId: number; teamNumber: number; weekStart: string }>>> {
+  ): Promise<PlayerHistory> {
     const teams = await db
       .select()
       .from(clubTeamsTable)
       .where(eq(clubTeamsTable.seasonCode, seasonCode))
       .all();
-    if (teams.length === 0) return new Map();
+    if (teams.length === 0) return { byLicence: new Map(), pastDays: [], pastFixtures: [] };
 
     const byTeam = new Map(teams.map((t) => [t.id, t]));
     const days = await db
@@ -242,6 +251,9 @@ export class GetLineupRepository {
       .where(eq(championshipDaysTable.seasonCode, seasonCode))
       .all();
     const weekByDay = new Map(days.map((d) => [d.id, d.weekStart]));
+    const pastDays = days
+      .filter((d) => d.weekStart < beforeWeekStart)
+      .map((d) => ({ championship: d.championship, number: d.number, kind: d.kind }));
 
     const fixtures = (
       await db
@@ -254,7 +266,7 @@ export class GetLineupRepository {
       // Strictement avant : la journée en cours n'est pas encore de l'histoire.
       return week !== undefined && week < beforeWeekStart;
     });
-    if (fixtures.length === 0) return new Map();
+    if (fixtures.length === 0) return { byLicence: new Map(), pastDays, pastFixtures: [] };
 
     const slots = await db
       .select()
@@ -264,8 +276,13 @@ export class GetLineupRepository {
 
     const fixtureById = new Map(fixtures.map((f) => [f.id, f]));
     const history = new Map<string, Array<{ championship: ClubTeamRow['championship']; teamId: number; teamNumber: number; weekStart: string }>>();
+    /** Une entrée par rencontre : un SH1 et un DH1 du même soir n'en font qu'une. */
+    const seen = new Set<string>();
 
     const record = (licence: string, fixtureId: number) => {
+      const key = `${licence}:${fixtureId}`;
+      if (seen.has(key)) return;
+      seen.add(key);
       const fixture = fixtureById.get(fixtureId);
       if (!fixture) return;
       const team = byTeam.get(fixture.teamId);
@@ -281,6 +298,15 @@ export class GetLineupRepository {
       record(slot.licence1, slot.fixtureId);
       if (slot.licence2) record(slot.licence2, slot.fixtureId);
     }
-    return history;
+
+    const withLineup = new Set(slots.map((sl) => sl.fixtureId));
+    const dayNumber = new Map(days.map((d) => [d.id, d.number]));
+    const pastFixtures = fixtures.map((f) => ({
+      teamId: f.teamId,
+      dayNumber: dayNumber.get(f.dayId) as number,
+      status: f.status,
+      hasLineup: withLineup.has(f.id)
+    }));
+    return { byLicence: history, pastDays, pastFixtures };
   }
 }
