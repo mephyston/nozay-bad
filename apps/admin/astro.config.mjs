@@ -201,7 +201,7 @@ export default defineConfig({
         '@nba/notifications-ui',
         '@nba/iam',
         '@nba/iam-ui',
-        '@nba/announcements-ui', '@nba/cms-ui', '@nba/schedules-ui', '@nba/events-ui', '@nba/teams-ui', '@nba/club-ui'
+        '@nba/announcements-ui', '@nba/cms-ui', '@nba/schedules-ui', '@nba/events-ui', '@nba/teams-ui', '@nba/club-ui', '@nba/blackminton-ui'
       ]
     },
     ssr: {

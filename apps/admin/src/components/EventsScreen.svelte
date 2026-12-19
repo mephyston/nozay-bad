@@ -10,6 +10,7 @@
       canWrite={d.canWrite}
       canDelete={d.canDelete}
       canReadRegistrations={d.canReadRegistrations}
+      canOrganizeBlackminton={d.canOrganizeBlackminton}
     />
   {/snippet}
 </EcranDistant>

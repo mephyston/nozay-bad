@@ -1,0 +1,55 @@
+import { can } from '../../../../lib/guard';
+import { creerRelais, identifiant, Refus, type Ecran } from '../../../../lib/relais';
+
+/**
+ * Les écrans de la soirée blackminton (RF-BLK-001 à 008).
+ *
+ * Une soirée se désigne par le rendez-vous de l'agenda qui la porte (`?event=`) :
+ * c'est de l'agenda qu'on y arrive, et la soirée se crée à la première lecture.
+ */
+
+const REGLAGES = [
+  'freePlayPriceCents', 'tournamentPriceCents', 'bothPriceCents',
+  'freePlayStartsAt', 'freePlayEndsAt', 'tournamentStartsAt', 'tournamentEndsAt',
+  'registrationOpensAt', 'registrationClosesAt', 'onsiteLimitAt', 'courts', 'matchMinutes',
+  'revenueCategoryId', 'rulesHtml'
+] as const;
+
+export const ECRANS: Record<string, Ecran> = {
+  evening: {
+    feature: 'blackminton',
+    permission: 'blackminton:evenings:read',
+    charger: async (lire, locals, params) => {
+      const eventId = identifiant(params.get('event'), "d'événement");
+      const canReadAccounting = can(locals, 'accounting:config:read');
+      const [soiree, categories] = await Promise.all([
+        lire.detail(`/blackminton/events/${eventId}/evening`),
+        canReadAccounting ? lire('/accounting/categories') : Promise.resolve([])
+      ]);
+      if (soiree.status === 400) throw new Refus("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.");
+      if (!soiree.ok) throw new Refus('Soirée introuvable : le rendez-vous a peut-être été supprimé.');
+      return {
+        eventId,
+        evening: soiree.data,
+        categories: ((categories ?? []) as any[])
+          .filter((c) => c.type === 'recette' && c.active !== false)
+          .map((c) => ({ id: c.id, name: c.name })),
+        canWrite: can(locals, 'blackminton:evenings:write'),
+        canReadAccounting
+      };
+    },
+    ecritures: {
+      // Seules les clés présentes sont transmises : un champ absent garde sa valeur.
+      settings: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/evening`,
+          method: 'PUT',
+          body: Object.fromEntries(REGLAGES.filter((cle) => data[cle] !== undefined).map((cle) => [cle, data[cle]]))
+        })
+      }
+    }
+  }
+};
+
+export const { GET, POST } = creerRelais(ECRANS);

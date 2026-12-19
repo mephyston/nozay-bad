@@ -23,6 +23,7 @@ export default defineConfig({
       // tests-là vérifient.
       '@nba/cms-ui': path.resolve(__dirname, '../../libs/domains/cms/shared/ui.ts'),
       '@nba/club-ui': path.resolve(__dirname, '../../libs/domains/club/shared/ui.ts'),
+      '@nba/blackminton-ui': path.resolve(__dirname, '../../libs/domains/blackminton/shared/ui.ts'),
       '@nba/club/settings': path.resolve(__dirname, '../../libs/domains/club/shared/settings-api.ts'),
       '@nba/iam': path.resolve(__dirname, '../../libs/domains/iam/index.ts'),
       // Le barrel @nba/iam expose désormais la résolution d'identité, qui touche la

@@ -11,6 +11,7 @@
     "@nba/accounting-api",
     "@nba/cms-api",
     "@nba/events-api",
+    "@nba/blackminton-api",
     "@nba/expenses-api",
     "@nba/iam",
     "@nba/members-api",

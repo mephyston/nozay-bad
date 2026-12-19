@@ -1,4 +1,5 @@
 import { can } from '../../../../lib/guard';
+import { fonctionnaliteActive } from '../../../../lib/club';
 import { creerRelais, identifiant, type Ecran } from '../../../../lib/relais';
 
 /**
@@ -21,7 +22,8 @@ export const ECRANS: Record<string, Ecran> = {
       events: (await lire('/events?past=1&limit=100')) ?? [],
       canWrite: can(locals, 'events:events:write'),
       canDelete: can(locals, 'events:events:delete'),
-      canReadRegistrations: can(locals, 'events:registrations:read')
+      canReadRegistrations: can(locals, 'events:registrations:read'),
+      canOrganizeBlackminton: fonctionnaliteActive(locals, 'blackminton') && can(locals, 'blackminton:evenings:read')
     }),
     ecritures: {
       create: {
