@@ -25,7 +25,7 @@
 2. **Former.** Les joueurs restants forment des équipes de 4. S'il en reste 3, ils forment une équipe de 3. S'il en reste 1 ou 2, ils complètent des équipes formées jusqu'à 5. Les forces des équipes formées sont aussi proches que possible, avec un confirmé au plus par équipe tant que c'est possible.
 3. **Signaler** les équipes non complétables de moins de 3 joueurs présents : l'organisateur les complète à la main, les fusionne avec une autre ou les retire du tournoi.
 
-Les équipes formées reçoivent un nom provisoire, « Équipe 1 », « Équipe 2 »…, que l'organisateur peut changer.
+Les équipes formées reçoivent un nom provisoire, « Équipe 1 », « Équipe 2 »…, que l'organisateur peut changer. Avant le lancement, il désigne un capitaine adulte dans chaque équipe qui n'en a pas (RF-BLK-003).
 
 **L'organisateur décide.** La proposition s'affiche avant d'être appliquée. L'organisateur peut déplacer un joueur, relancer la proposition ou l'appliquer. Après application, il peut encore déplacer des joueurs tant que le tournoi n'a pas commencé (RF-BLK-006).
 

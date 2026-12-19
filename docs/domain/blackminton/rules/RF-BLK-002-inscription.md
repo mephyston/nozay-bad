@@ -33,7 +33,7 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 | Courriel | Obligatoire | Aucun |
 | Prénom, nom, formule, niveau, photos | Saisis par l'inscripteur | Saisis par l'inscripteur, qui consent pour lui |
 | Choix d'équipe | Équipe de l'inscripteur ou recherche d'équipe | Équipe de l'inscripteur ou recherche d'équipe |
-| Peut être capitaine | Oui, après passation | Non |
+| Peut être capitaine | Oui | Non |
 | Prévenu | Par courriel : « X t'a inscrit », avec sa formule, son équipe et le lien du portail | Non |
 | Gère son inscription | Oui, en se connectant avec son propre courriel, sans confirmation préalable | Non, c'est l'inscripteur qui la gère |
 
@@ -73,7 +73,7 @@ Fonctionnalité: Inscription à la soirée blackminton
     Alors l'inscription est refusée avec « Indiquez votre niveau »
 
   Scénario: Un parent inscrit son enfant dans son équipe
-    Étant donné Marc, capitaine de l'équipe « Les Fluos »
+    Étant donné Marc, membre de l'équipe « Les Fluos »
     Quand il ajoute sa fille Jade, mineure, formule « Tournoi », dans son équipe
     Alors Jade fait partie des « Fluos »
     Et aucun courriel n'est envoyé pour Jade

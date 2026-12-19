@@ -32,10 +32,10 @@ Trois applications s'appuient sur lui :
 | **Inscripteur** | Le joueur adulte qui a saisi l'inscription d'un autre joueur. Le joueur qui s'inscrit lui-même est son propre inscripteur. | `Entity` (joueur) |
 | **Groupe** | Un inscripteur et les joueurs qu'il a inscrits. On l'encaisse en une fois à l'accueil. | Vue |
 | **Joueur mineur** | Joueur sans courriel, toujours inscrit par un adulte qui joue lui aussi. Il ne peut pas être capitaine. | Attribut du joueur |
-| **Équipe** | De 3 à 6 joueurs inscrits au tournoi, avec un nom et un capitaine. | `Entity` |
-| **Capitaine** | Le joueur adulte qui a créé l'équipe ou à qui le capitanat a été passé. Il gère le nom et la composition de l'équipe. | Rôle |
-| **Code d'équipe** | Le code que le capitaine partage pour qu'un joueur rejoigne son équipe. | `text` (6 caractères) |
-| **Équipe complétable** | Équipe dont le capitaine accepte que l'organisateur la complète avec des joueurs en recherche d'équipe. | `boolean` |
+| **Équipe** | De 3 à 6 joueurs inscrits au tournoi, avec un nom unique dans la soirée et, au lancement, un capitaine. | `Entity` |
+| **Capitaine** | Le référent de l'équipe pendant la soirée, rôle facultatif : un adulte de l'équipe se déclare, sinon l'organisateur en désigne un avant le lancement. | Rôle |
+| **Code d'équipe** | Le code, fixé à la création, que les membres partagent pour qu'un joueur rejoigne l'équipe. Il ne change jamais. | `text` (6 caractères) |
+| **Équipe complétable** | Équipe dont les membres acceptent que l'organisateur la complète avec des joueurs en recherche d'équipe. | `boolean` |
 | **Joueur en recherche d'équipe** | Joueur inscrit au tournoi qui laisse l'organisateur lui proposer une équipe. | État du joueur |
 | **Clôture des inscriptions** | Le moment où les joueurs ne peuvent plus rien modifier eux-mêmes, par défaut la veille à minuit. Ensuite, seul l'organisateur modifie. | `datetime` |
 | **Limite sur place** | L'heure jusqu'à laquelle l'organisateur ajoute des inscrits le jour même. C'est aussi l'heure de formation des équipes (19h45 par défaut). | `time` |
