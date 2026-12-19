@@ -35,9 +35,14 @@ Le nombre d'équipes n'est connu qu'à 19h45, et le tournoi doit tenir entre 20h
 3. la confrontation directe entre les équipes encore à égalité, si elles ne sont que deux ;
 4. le tirage au sort par l'organisateur.
 
-**Deuxième phase de poules.** Si elle est choisie, les nouvelles poules regroupent les équipes de même rang de la première phase.
+**Deuxième phase de poules : poules de niveau.** Si elle est choisie, toutes les équipes sont classées à l'issue de la première phase, par rang dans leur poule, puis à la différence de points. Ce classement est coupé dans l'ordre :
+- la moitié haute forme la **poule haute** ;
+- le reste forme la **poule basse** ;
+- avec un nombre impair, la poule haute prend une équipe de plus.
 
-**Phase finale.** Dans chaque poule, la première moitié (arrondie au supérieur) va au tableau des gagnants, le reste au tableau des perdants. Le placement dans les tableaux suit le rang de poule, puis la différence de points. Quand l'effectif d'un tableau n'est pas une puissance de 2, les mieux placés sont exemptés du premier tour. Chaque tour fait jouer les gagnants entre eux et les perdants entre eux, pour donner un classement final de tous.
+Deux équipes qui se sont déjà rencontrées en première phase rejouent : la deuxième phase sert à jouer davantage, et ses matchs seuls comptent pour son classement.
+
+**Phase finale.** Après deux phases de poules, la poule haute alimente le tableau des gagnants et la poule basse celui des perdants. Après une seule phase, dans chaque poule, la première moitié (arrondie au supérieur) va au tableau des gagnants, le reste au tableau des perdants. Le placement dans les tableaux suit le rang de poule, puis la différence de points. Quand l'effectif d'un tableau n'est pas une puissance de 2, les mieux placés sont exemptés du premier tour. Chaque tour fait jouer les gagnants entre eux et les perdants entre eux, pour donner un classement final de tous.
 
 **Lancement.** L'organisateur lance le tournoi : les poules et le premier tour du planning sont créés. Ensuite, la composition des équipes n'affecte plus le format. Retirer une équipe en cours de route lui fait perdre ses matchs restants 21-0.
 
@@ -65,6 +70,23 @@ Fonctionnalité: Choix du format du tournoi
     Étant donné 6 équipes
     Quand l'organisateur demande les formats possibles
     Alors un format à deux phases de poules fait partie des propositions
+
+  Scénario: Poules de niveau en deuxième phase
+    Étant donné 8 équipes en 2 poules de 4, A et B, après la première phase
+    Quand la deuxième phase est lancée
+    Alors la poule haute réunit A1, A2, B1 et B2
+    Et la poule basse réunit A3, A4, B3 et B4
+    Et A1 et A2 se rencontrent à nouveau
+
+  Scénario: Nombre impair en deuxième phase
+    Étant donné 7 équipes après la première phase
+    Quand la deuxième phase est lancée
+    Alors la poule haute compte 4 équipes et la poule basse 3
+
+  Scénario: Les poules de niveau alimentent les tableaux
+    Étant donné une deuxième phase terminée
+    Alors les équipes de la poule haute entrent dans le tableau des gagnants
+    Et celles de la poule basse dans le tableau des perdants
 
   Scénario: Répartition en serpentin
     Étant donné 8 équipes triées par force de 1 à 8 et 2 poules
