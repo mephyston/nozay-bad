@@ -31,9 +31,10 @@ export const ECRANS: Record<string, Ecran> = {
       return {
         eventId,
         evening: soiree.data,
+        // Une catégorie reçoit des recettes si elle a un compte de recette ; inactive, on ne la propose plus.
         categories: ((categories ?? []) as any[])
-          .filter((c) => c.type === 'recette' && c.active !== false)
-          .map((c) => ({ id: c.id, name: c.name })),
+          .filter((c) => c.receiptAccountClassId != null && c.active !== false)
+          .map((c) => ({ id: c.id, name: c.adminLabel })),
         canWrite: can(locals, 'blackminton:evenings:write'),
         canReadAccounting
       };

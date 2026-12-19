@@ -13,7 +13,12 @@ vi.mock('../../../../lib/api', () => ({
     fetch: (url: string, init?: RequestInit) => {
       appels.push({ url, init });
       const data = url.includes('/accounting/categories')
-        ? [{ id: 3, name: 'Blackminton', type: 'recette', active: true }, { id: 4, name: 'Volants', type: 'depense', active: true }]
+        // Forme réelle de GET /accounting/categories : pas de type, un compte de recette ou non.
+        ? [
+            { id: 3, adminLabel: 'Blackminton', receiptAccountClassId: 1, expenseAccountClassId: null, active: true },
+            { id: 4, adminLabel: 'Volants', receiptAccountClassId: null, expenseAccountClassId: 6, active: true },
+            { id: 5, adminLabel: 'Ancienne soirée', receiptAccountClassId: 1, expenseAccountClassId: null, active: false }
+          ]
         : { id: 1, eventId: 12 };
       return Promise.resolve(new Response(JSON.stringify({ success: true, data }), { status: 200 }));
     }
