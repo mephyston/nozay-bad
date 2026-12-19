@@ -29,6 +29,7 @@
       "@nba/expenses-api": ["libs/domains/expenses/index.ts"],
       "@nba/expenses/schema": ["libs/domains/expenses/shared/schema.ts"],
       "@nba/mailer": ["libs/shared/mailer/src/index.ts"],
+      "@nba/otp": ["libs/shared/otp/src/index.ts"],
       "@nba/shop-api": ["libs/domains/shop/index.ts"],
       "@nba/buvette-api": ["libs/domains/buvette/index.ts"],
       "@nba/blackminton-api": ["libs/domains/blackminton/index.ts"],

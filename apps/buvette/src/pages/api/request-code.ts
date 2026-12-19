@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { deliver } from '@nba/mailer';
 import { COOKIE_SECURE, IS_DEV, json, resolveEnv, sessionSecret } from '../../lib/http';
-import { generateCode, isLimited, storeCode, verifyTurnstile } from '../../lib/otp';
+import { generateCode, isLimited, storeCode, verifyTurnstile } from '@nba/otp';
 import { pendingCookie, signPending } from '../../lib/session';
 import { codeMail, mailClub } from '../../lib/card-mails';
 
@@ -34,7 +34,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   const code = generateCode();
-  await storeCode(env.RATE_LIMIT_KV, email, code);
+  await storeCode(env.RATE_LIMIT_KV, 'buvette', email, code);
   const club = mailClub(locals);
   const sent = await deliver(env, club, email, codeMail(club.name, code), (mode) =>
     console.info(`[buvette][${mode}] code pour ${email} : ${code} (courriel NON envoyé)`)

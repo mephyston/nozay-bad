@@ -61,6 +61,7 @@ export default defineConfig({
       'libs/shared/db/vitest.config.ts',
       'libs/shared/push/vitest.config.ts',
       'libs/shared/html/vitest.config.ts',
+      'libs/shared/otp/vitest.config.ts',
       'libs/shared/preview/vitest.config.ts',
       'libs/shared/security-headers/vitest.config.ts',
       'apps/storefront/vitest.config.ts',
