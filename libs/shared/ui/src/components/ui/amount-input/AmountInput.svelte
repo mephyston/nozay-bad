@@ -3,12 +3,30 @@
   import type { HTMLInputAttributes } from "svelte/elements";
   import type { WithElementRef } from "../../../lib/utils.js";
   import { cn } from "../../../lib/utils.js";
+  import { getContext, setContext } from "svelte";
+  import { CLE_CHAMP, type ContexteChamp } from "../../patterns/FormField.svelte";
 
   type Props = Omit<WithElementRef<HTMLInputAttributes>, "value" | "type"> & {
     value?: number;
   };
 
   let { value = $bindable(0), class: className, ...restProps }: Props = $props();
+
+  /*
+    Un montant est toujours pré-rempli (« 5,00 ») : pris comme invite au téléphone, son
+    libellé ne s'afficherait jamais, et les tarifs d'une soirée s'alignaient sans dire
+    lequel est lequel. Comme un nombre ou une heure, il garde son libellé au-dessus : on
+    redonne au champ intérieur le bloc parent, marqué non absorbable.
+  */
+  const champ = getContext<ContexteChamp | undefined>(CLE_CHAMP);
+  if (champ) {
+    setContext<ContexteChamp>(CLE_CHAMP, {
+      get label() { return champ.label; },
+      get id() { return champ.id; },
+      absorbable: false,
+      absorberLabel: () => {}
+    });
+  }
 
   function parseValue(val: string | number): number {
     if (val === null || val === undefined || val === '') return 0;

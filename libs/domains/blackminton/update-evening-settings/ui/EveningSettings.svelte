@@ -133,9 +133,9 @@
   onSubmit={enregistrer}
 >
   {#if groupe === 'prices'}
-    <FormField id="bm-prix-libre" label="Jeu libre (€)"><AmountInput id="bm-prix-libre" bind:value={prixLibre} /></FormField>
-    <FormField id="bm-prix-tournoi" label="Tournoi (€)"><AmountInput id="bm-prix-tournoi" bind:value={prixTournoi} /></FormField>
-    <FormField id="bm-prix-deux" label="Les deux (€)" hint="Un changement de prix ne touche pas les paiements déjà enregistrés.">
+    <FormField id="bm-prix-libre" label="Jeu libre"><AmountInput id="bm-prix-libre" bind:value={prixLibre} /></FormField>
+    <FormField id="bm-prix-tournoi" label="Tournoi"><AmountInput id="bm-prix-tournoi" bind:value={prixTournoi} /></FormField>
+    <FormField id="bm-prix-deux" label="Les deux" hint="Un changement de prix ne touche pas les paiements déjà enregistrés.">
       <AmountInput id="bm-prix-deux" bind:value={prixDeux} />
     </FormField>
   {:else if groupe === 'schedule'}
