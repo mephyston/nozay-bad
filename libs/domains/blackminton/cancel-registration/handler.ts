@@ -3,6 +3,7 @@ import type { EventInfo } from '../shared/evening';
 import { openEvening } from '../shared/open-evening';
 import { RegistrationClosedError } from '../shared/errors';
 import { cleanEmail } from '../shared/player-view';
+import { TeamRepository } from '../shared/team.repository';
 import { CancelRegistrationRepository } from './repository';
 
 export interface CancelRegistrationInput {
@@ -34,6 +35,7 @@ export async function cancelRegistration(db: Db, event: EventInfo | null | undef
     throw new AppError(`Annulez d'abord l'inscription de ${minors.map((m) => m.firstName).join(', ')} : un mineur ne reste pas inscrit seul.`, 409);
   }
 
-  await repo.remove(db, target.id);
+  // Quitter l'équipe dans le même lot : capitanat perdu, équipe sans adulte dissoute (RF-BLK-003).
+  await repo.remove(db, target.id, new TeamRepository().leaveStatements(db, target, now));
   return { cancelled: target.id, self: target.id === actor.id };
 }

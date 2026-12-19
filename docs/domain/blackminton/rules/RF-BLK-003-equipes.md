@@ -20,7 +20,7 @@ Le tournoi se joue par équipes de 3 à 6 joueurs. Les joueurs qui se connaissen
 
 **Créer une équipe.** Un joueur adulte qui s'inscrit lui-même au tournoi peut créer une équipe. Il choisit le nom (30 caractères au plus), indique si l'équipe est complétable, et reçoit le code d'équipe de 6 caractères à partager. **Le code ne change jamais.**
 
-**Rejoindre une équipe.** Un joueur adulte qui s'inscrit lui-même saisit le code d'équipe. Un adulte ajouté par un autre peut le faire ensuite depuis son propre accès. Un mineur ne rejoint que l'équipe de son inscripteur.
+**Rejoindre une équipe.** Un joueur adulte qui s'inscrit lui-même saisit le code d'équipe. Un adulte ajouté par un autre peut le faire ensuite depuis son propre accès. Un mineur ne rejoint que l'équipe de son inscripteur : c'est l'inscripteur qui l'y place, et le mineur en sort avec lui. Un joueur déjà dans une équipe la quitte avant d'en rejoindre une autre.
 
 **Gérer l'équipe.** Tout adulte de l'équipe peut la renommer et changer son caractère complétable. Un joueur quitte l'équipe lui-même, ou l'inscripteur le retire pour lui : il passe en recherche d'équipe. Personne d'autre ne retire un joueur, sauf l'organisateur.
 

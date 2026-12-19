@@ -26,3 +26,16 @@ export class EmailTakenError extends AppError {
     super(`L'adresse ${email} est déjà inscrite à cette soirée.`, 409);
   }
 }
+
+/** Seul un adulte de l'équipe la gère ; même réponse qu'une équipe inexistante. */
+export class TeamNotFoundError extends AppError {
+  constructor() {
+    super('Équipe introuvable.', 404);
+  }
+}
+
+export class TeamNameTakenError extends AppError {
+  constructor(name: string) {
+    super(`Le nom « ${name} » est déjà pris par une autre équipe.`, 409);
+  }
+}

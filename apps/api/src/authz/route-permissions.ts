@@ -498,6 +498,10 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/portal/registrations', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations/mine', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations/:playerId/cancel', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/portal/players/:playerId', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/players/:playerId/team', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/teams', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/portal/teams/:teamId', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
 
   // ── Interclubs ─────────────────────────────────────────────────────────────
   // Les classements et la date à laquelle ils sont arrêtés : jamais `service`. Le

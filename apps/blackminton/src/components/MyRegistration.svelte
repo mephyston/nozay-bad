@@ -1,13 +1,38 @@
 <script lang="ts">
   import { Button, ErrorAlert } from '@nba/ui';
+  import PlayerEditor from './PlayerEditor.svelte';
+  import { act, messageOf } from '../lib/portal-actions';
+  import type { Prices } from '../lib/registration-model';
   import { FORMULES, NIVEAUX, euros } from '../lib/registration-model';
   import type { MyRegistration, PlayerView } from '@nba/blackminton-api';
 
   interface Props {
     mine: MyRegistration;
+    prices: Prices;
   }
 
-  let { mine }: Props = $props();
+  let { mine, prices }: Props = $props();
+  let edition = $state<number | null>(null);
+
+  /** Où joue un joueur du tournoi : mon équipe, une autre (son nom seul), ou en recherche. */
+  function equipe(p: PlayerView): string {
+    if (p.formula === 'free_play') return '';
+    if (!p.teamId) return " · en recherche d'équipe";
+    if (p.teamId === mine.team?.id) return ` · équipe ${mine.team.name}`;
+    return ` · équipe ${mine.teamNames[p.teamId] ?? ''}`;
+  }
+
+  async function placer(p: PlayerView, dansMonEquipe: boolean) {
+    error = '';
+    busy = p.id;
+    try {
+      await act(mine.eventId, dansMonEquipe ? 'join' : 'leave', { playerId: p.id, code: mine.team?.code });
+      location.reload();
+    } catch (e) {
+      error = messageOf(e);
+      busy = null;
+    }
+  }
   let error = $state('');
   let busy = $state<number | null>(null);
 
@@ -41,13 +66,26 @@
     <div class="min-w-0">
       <p class="font-medium">{p.firstName} {p.lastName} <span class="text-muted-foreground text-xs">· {label}</span></p>
       <p class="text-muted-foreground text-sm">
-        {formule(p)}{niveau(p) ? ` · ${niveau(p)}` : ''}{p.formula !== 'free_play' ? " · en recherche d'équipe" : ''} · {euros(p.priceCents)}
+        {formule(p)}{niveau(p) ? ` · ${niveau(p)}` : ''}{equipe(p)} · {euros(p.priceCents)}
       </p>
     </div>
-    {#if open}
-      <Button variant="ghost" size="sm" disabled={busy !== null} onclick={() => annuler(p)}>{busy === p.id ? '…' : 'Annuler'}</Button>
+    {#if open && edition !== p.id}
+      <span class="flex shrink-0 gap-1">
+        <Button variant="ghost" size="sm" disabled={busy !== null} onclick={() => (edition = p.id)}>Modifier</Button>
+        <Button variant="ghost" size="sm" disabled={busy !== null} onclick={() => annuler(p)}>{busy === p.id ? '…' : 'Annuler'}</Button>
+      </span>
     {/if}
   </li>
+  {#if edition === p.id}
+    <PlayerEditor eventId={mine.eventId} player={p} {prices} onclose={() => (edition = null)} />
+  {/if}
+  {#if open && p.id !== mine.me?.id && p.formula !== 'free_play' && edition !== p.id}
+    {#if mine.team && p.isMinor && !p.teamId}
+      <Button variant="outline" size="sm" class="mb-3" disabled={busy !== null} onclick={() => placer(p, true)}>Mettre {p.firstName} dans mon équipe</Button>
+    {:else if p.teamId}
+      <Button variant="outline" size="sm" class="mb-3" disabled={busy !== null} onclick={() => placer(p, false)}>Retirer {p.firstName} de l'équipe</Button>
+    {/if}
+  {/if}
 {/snippet}
 
 <section class="bg-card rounded-xl border px-4">

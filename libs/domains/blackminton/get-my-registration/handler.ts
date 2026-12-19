@@ -2,6 +2,8 @@ import { type Db } from '@nba/db';
 import type { EventInfo } from '../shared/evening';
 import { openEvening } from '../shared/open-evening';
 import { cleanEmail, toPlayerView } from '../shared/player-view';
+import { TeamRepository } from '../shared/team.repository';
+import { toTeamView } from '../shared/team-view';
 import { MyRegistrationRepository } from './repository';
 import type { MyRegistration } from './dto';
 
@@ -17,6 +19,15 @@ export async function getMyRegistration(db: Db, event: EventInfo | null | undefi
   const registrant = me?.registrantId ? await repo.findById(db, me.registrantId) : undefined;
 
   const views = added.map((p) => toPlayerView(p, evening));
+  // Je vois la composition de ma seule équipe ; d'une autre, seulement son nom (RF-BLK-003).
+  const teams = new TeamRepository();
+  const myTeam = me?.teamId ? await teams.findById(db, me.teamId) : undefined;
+  const team = myTeam ? toTeamView(myTeam, await teams.members(db, myTeam.id)) : null;
+  const teamNames: Record<number, string> = {};
+  for (const id of new Set(added.map((p) => p.teamId).filter((t): t is number => !!t))) {
+    const t = await teams.findById(db, id);
+    if (t) teamNames[id] = t.name;
+  }
   const mine = me ? toPlayerView(me, evening) : null;
   return {
     eventId: evening.eventId,
@@ -25,6 +36,8 @@ export async function getMyRegistration(db: Db, event: EventInfo | null | undefi
     me: mine,
     registeredBy: registrant ? { firstName: registrant.firstName, lastName: registrant.lastName } : null,
     added: views,
+    team,
+    teamNames,
     totalCents: (mine?.priceCents ?? 0) + views.reduce((sum, p) => sum + p.priceCents, 0)
   };
 }

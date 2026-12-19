@@ -23,11 +23,17 @@ export const register = (env: Record<string, any>, input: RegisterPlayersInput) 
 export const cancel = (env: Record<string, any>, eventId: number, email: string, playerId: number) =>
   post(env, `/blackminton/portal/registrations/${playerId}/cancel`, { eventId, email });
 
+/** Les écritures du portail sur les équipes et les inscriptions, toujours au nom de l'adresse vérifiée. */
+export const portalWrite = (env: Record<string, any>, method: 'POST' | 'PUT', path: string, body: Record<string, unknown>) =>
+  send(env, method, path, body);
+
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; status: number; error: string };
 
-async function post(env: Record<string, any>, path: string, body: unknown): Promise<ApiResult> {
+const post = (env: Record<string, any>, path: string, body: unknown) => send(env, 'POST', path, body);
+
+async function send(env: Record<string, any>, method: 'POST' | 'PUT', path: string, body: unknown): Promise<ApiResult> {
   const res = await client(env).fetch(`http://localhost${path}`, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });

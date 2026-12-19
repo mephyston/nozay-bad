@@ -34,3 +34,18 @@ export async function addPlayer(d1: D1Database, eveningId: number, f: Fixture): 
     .run();
   return Number(res.meta.last_row_id);
 }
+
+/** Crée une équipe et y place les joueurs donnés ; rend son id. */
+export async function addTeam(d1: D1Database, eveningId: number, name: string, code: string, playerIds: number[] = [], captain: number | null = null): Promise<number> {
+  const res = await d1
+    .prepare('INSERT INTO blackminton_teams (evening_id, name, name_key, code, captain_player_id, created_at) VALUES (?, ?, ?, ?, ?, 0)')
+    .bind(eveningId, name, name.toLowerCase(), code, captain)
+    .run();
+  const teamId = Number(res.meta.last_row_id);
+  for (const id of playerIds) await d1.prepare('UPDATE blackminton_players SET team_id = ? WHERE id = ?').bind(teamId, id).run();
+  return teamId;
+}
+
+export async function teamOf(d1: D1Database, playerId: number): Promise<number | null> {
+  return (await d1.prepare('SELECT team_id FROM blackminton_players WHERE id = ?').bind(playerId).first<{ team_id: number | null }>())?.team_id ?? null;
+}
