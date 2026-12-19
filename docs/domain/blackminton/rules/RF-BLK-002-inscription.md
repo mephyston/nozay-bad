@@ -43,6 +43,8 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 **Modifications jusqu'à la clôture.** Jusqu'à la clôture des inscriptions, le joueur, ou l'inscripteur pour un mineur, peut changer de formule, de niveau, d'équipe ou annuler. Un adulte ajouté peut le faire lui-même, comme son inscripteur. Si un adulte ajouté annule, l'inscripteur le voit sur le portail, sans courriel. Passer à « Jeu libre » retire le joueur de son équipe.
 
+**Annulation et inscripteur.** Un inscripteur ne peut pas annuler sa propre inscription tant qu'il reste un mineur qu'il a inscrit : il annule d'abord celle du mineur. S'il annule la sienne, les adultes qu'il avait inscrits restent inscrits et deviennent autonomes. Une démarche inscrit au plus dix joueurs en plus de l'inscripteur ; un inscrit peut revenir en ajouter d'autres.
+
 **Après la clôture.** Seul un organisateur modifie, y compris juste avant la soirée pour retirer un absent. Le jour même, il inscrit les arrivants sur place jusqu'à la limite sur place, avec les mêmes informations, l'acceptation se faisant oralement.
 
 **Pas de paiement en ligne.** L'inscription annonce le montant à payer sur place.
@@ -104,4 +106,14 @@ Fonctionnalité: Inscription à la soirée blackminton
     Étant donné le jour de la soirée, à 20h05, après la limite sur place
     Quand un organisateur inscrit un arrivant au tournoi
     Alors l'admin prévient que les équipes sont déjà formées et propose le jeu libre ou l'ajout à une équipe existante
+
+  Scénario: Un inscripteur ne part pas sans le mineur qu'il a inscrit
+    Étant donné Alice, inscrite, qui a inscrit son fils Léo
+    Quand Alice annule sa propre inscription
+    Alors l'annulation est refusée : elle doit d'abord annuler celle de Léo
+
+  Scénario: Les adultes ajoutés restent inscrits quand leur inscripteur annule
+    Étant donné Alice, qui a inscrit Bruno
+    Quand Alice annule sa propre inscription
+    Alors Bruno reste inscrit et gère seul son inscription
 ```

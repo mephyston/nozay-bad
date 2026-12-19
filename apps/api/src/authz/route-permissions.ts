@@ -495,6 +495,9 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   // `blackminton` : Worker du portail des joueurs, ouvert aux externes. Il vérifie l'adresse
   // par code et tient la session. La soirée publique ne porte ni nom ni courriel.
   { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/registrations', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/registrations/mine', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/registrations/:playerId/cancel', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
 
   // ── Interclubs ─────────────────────────────────────────────────────────────
   // Les classements et la date à laquelle ils sont arrêtés : jamais `service`. Le

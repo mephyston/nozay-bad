@@ -12,3 +12,17 @@ export class NotABlackmintonEventError extends AppError {
     super("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.", 400);
   }
 }
+
+/** Hors de la période d'inscription en ligne : seuls les organisateurs inscrivent ou modifient. */
+export class RegistrationClosedError extends AppError {
+  constructor(state: 'not_open' | 'closed') {
+    super(state === 'not_open' ? 'Les inscriptions ne sont pas encore ouvertes.' : 'Les inscriptions en ligne sont closes.', 409);
+  }
+}
+
+/** Une adresse ne sert qu'à un joueur par soirée ; on ne dit pas par qui elle est prise. */
+export class EmailTakenError extends AppError {
+  constructor(email: string) {
+    super(`L'adresse ${email} est déjà inscrite à cette soirée.`, 409);
+  }
+}

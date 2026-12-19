@@ -1,0 +1,39 @@
+import { AppError, type Db } from '@nba/db';
+import type { EventInfo } from '../shared/evening';
+import { openEvening } from '../shared/open-evening';
+import { RegistrationClosedError } from '../shared/errors';
+import { cleanEmail } from '../shared/player-view';
+import { CancelRegistrationRepository } from './repository';
+
+export interface CancelRegistrationInput {
+  eventId: number;
+  /** L'adresse vérifiée par le portail : c'est elle qui annule. */
+  email: string;
+  playerId: number;
+}
+
+/**
+ * Annuler une inscription jusqu'à la clôture (RF-BLK-002) : la sienne, ou celle d'un
+ * joueur qu'on a inscrit. Après la clôture, seul un organisateur retire un joueur.
+ */
+export async function cancelRegistration(db: Db, event: EventInfo | null | undefined, input: CancelRegistrationInput, now: Date = new Date()) {
+  const evening = await openEvening(db, event, now);
+  if (evening.registrationState !== 'open') throw new RegistrationClosedError(evening.registrationState);
+
+  const repo = new CancelRegistrationRepository();
+  const actor = await repo.findByEmail(db, evening.id, cleanEmail(input.email));
+  const target = await repo.findById(db, input.playerId);
+  const allowed = actor && target && target.eveningId === evening.id && (target.id === actor.id || target.registrantId === actor.id);
+  // Même réponse pour un joueur d'un autre et un joueur inexistant : rien n'apprend qui est inscrit.
+  if (!allowed) throw new AppError('Inscription introuvable.', 404);
+
+  // Un mineur n'est jamais inscrit seul : son inscripteur ne part pas sans lui, qui que
+  // soit celui qui annule (un adulte ajouté peut avoir inscrit son propre enfant).
+  const minors = (await repo.addedBy(db, target.id)).filter((p) => p.isMinor);
+  if (minors.length > 0) {
+    throw new AppError(`Annulez d'abord l'inscription de ${minors.map((m) => m.firstName).join(', ')} : un mineur ne reste pas inscrit seul.`, 409);
+  }
+
+  await repo.remove(db, target.id);
+  return { cancelled: target.id, self: target.id === actor.id };
+}
