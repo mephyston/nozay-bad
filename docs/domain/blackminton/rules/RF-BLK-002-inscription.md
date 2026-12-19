@@ -1,0 +1,107 @@
+# RF-BLK-002 : Inscription et identification
+
+## 1. Description et Objectif Métier
+
+La soirée accueille des adhérents et des externes. Personne ne doit avoir à créer un compte. Un joueur peut inscrire ses coéquipiers ou ses enfants d'un coup, et chacun garde ensuite la main sur sa propre inscription.
+
+---
+
+## 2. Domaine Fonctionnel
+
+- **Domaine** : blackminton
+- **Agrégat / Entité clé** : Joueur
+- **Statut** : Draft
+
+---
+
+## 3. Définition de la Règle Métier
+
+**Identification par code.** Le joueur saisit son courriel et reçoit un code à 6 chiffres, sur le modèle de la buvette. Le code vérifié ouvre une session sur ce navigateur pour la soirée. Les courriels partent par Brevo. Le courriel de confirmation contient en plus un lien qui ramène à l'inscription.
+
+**Inscription de soi.** Le joueur renseigne :
+- son prénom, son nom et son courriel (déjà vérifié) ;
+- sa formule ;
+- son niveau, obligatoire si la formule comprend le tournoi et jamais demandé pour le jeu libre seul ;
+- son choix d'équipe, si la formule comprend le tournoi : créer une équipe, rejoindre une équipe avec un code ou être en recherche d'équipe (RF-BLK-003) ;
+- l'acceptation des conditions d'inscription et de la politique de confidentialité, obligatoire ;
+- le consentement à apparaître sur les photos publiées par le club, facultatif et décoché par défaut.
+
+**Inscription d'autres joueurs.** Un joueur qui s'inscrit peut ajouter, dans la même démarche, d'autres joueurs dont il devient l'inscripteur :
+
+| | Adulte ajouté | Mineur ajouté |
+|---|---|---|
+| Courriel | Obligatoire | Aucun |
+| Prénom, nom, formule, niveau, photos | Saisis par l'inscripteur | Saisis par l'inscripteur, qui consent pour lui |
+| Choix d'équipe | Équipe de l'inscripteur ou recherche d'équipe | Équipe de l'inscripteur ou recherche d'équipe |
+| Peut être capitaine | Oui, après passation | Non |
+| Prévenu | Par courriel : « X t'a inscrit », avec sa formule, son équipe et le lien du portail | Non |
+| Gère son inscription | Oui, en se connectant avec son propre courriel, sans confirmation préalable | Non, c'est l'inscripteur qui la gère |
+
+**Seuls des joueurs.** En v1, l'inscripteur joue toujours. Un mineur n'est jamais inscrit seul.
+
+**Un courriel, un joueur par soirée.** Un courriel déjà inscrit à la soirée est refusé avec « Cette adresse est déjà inscrite », sans dire par qui. Le propriétaire de l'adresse reçoit de toute façon un courriel à chaque inscription validée sous son adresse. Un doublon de mineur (même prénom, même nom, même inscripteur) est signalé à l'organisateur, qui tranche.
+
+**Modifications jusqu'à la clôture.** Jusqu'à la clôture des inscriptions, le joueur, ou l'inscripteur pour un mineur, peut changer de formule, de niveau, d'équipe ou annuler. Un adulte ajouté peut le faire lui-même, comme son inscripteur. Si un adulte ajouté annule, l'inscripteur le voit sur le portail, sans courriel. Passer à « Jeu libre » retire le joueur de son équipe.
+
+**Après la clôture.** Seul un organisateur modifie, y compris juste avant la soirée pour retirer un absent. Le jour même, il inscrit les arrivants sur place jusqu'à la limite sur place, avec les mêmes informations, l'acceptation se faisant oralement.
+
+**Pas de paiement en ligne.** L'inscription annonce le montant à payer sur place.
+
+---
+
+## 4. Scénarios d'Acceptation (Gherkin)
+
+```gherkin
+# language: fr
+
+Fonctionnalité: Inscription à la soirée blackminton
+
+  Scénario: Un externe s'inscrit au tournoi
+    Étant donné une soirée dont les inscriptions sont ouvertes
+    Et Léa, qui n'est pas adhérente, a vérifié son courriel avec le code reçu
+    Quand elle s'inscrit à « Tournoi », niveau « intermédiaire », en recherche d'équipe
+    Et accepte les conditions d'inscription
+    Alors son inscription est enregistrée
+    Et elle reçoit un courriel de confirmation annonçant 5 € à payer sur place
+
+  Scénario: Le niveau n'est pas demandé pour le jeu libre seul
+    Quand un joueur choisit la formule « Jeu libre »
+    Alors le formulaire ne demande ni niveau ni équipe
+
+  Scénario: Le niveau est obligatoire pour le tournoi
+    Quand un joueur s'inscrit à « Les deux » sans niveau
+    Alors l'inscription est refusée avec « Indiquez votre niveau »
+
+  Scénario: Un parent inscrit son enfant dans son équipe
+    Étant donné Marc, capitaine de l'équipe « Les Fluos »
+    Quand il ajoute sa fille Jade, mineure, formule « Tournoi », dans son équipe
+    Alors Jade fait partie des « Fluos »
+    Et aucun courriel n'est envoyé pour Jade
+
+  Scénario: Un adulte ajouté est prévenu et garde la main
+    Étant donné Marc qui inscrit Paul avec le courriel paul@exemple.fr
+    Quand l'inscription est validée
+    Alors Paul reçoit « Marc t'a inscrit à la soirée blackminton »
+    Et Paul peut se connecter avec son courriel et annuler son inscription
+
+  Scénario: Un courriel déjà inscrit est refusé
+    Étant donné paul@exemple.fr déjà inscrit à la soirée
+    Quand quelqu'un inscrit un joueur avec paul@exemple.fr
+    Alors l'inscription est refusée avec « Cette adresse est déjà inscrite »
+    Et le message ne nomme pas l'inscripteur
+
+  Scénario: Plus de modification par le joueur après la clôture
+    Étant donné une soirée dont les inscriptions sont closes
+    Quand un joueur tente de changer de formule depuis le portail
+    Alors la modification est refusée avec « Les inscriptions sont closes, adressez-vous à l'organisateur »
+
+  Scénario: Inscription sur place
+    Étant donné le jour de la soirée, à 19h30
+    Quand un organisateur inscrit un arrivant à « Tournoi », niveau « débutant »
+    Alors le joueur est inscrit en recherche d'équipe
+
+  Scénario: Trop tard pour s'inscrire sur place
+    Étant donné le jour de la soirée, à 20h05, après la limite sur place
+    Quand un organisateur inscrit un arrivant au tournoi
+    Alors l'admin prévient que les équipes sont déjà formées et propose le jeu libre ou l'ajout à une équipe existante
+```

@@ -1,0 +1,70 @@
+# Domaine Métier : Blackminton (soirée à inscriptions et tournoi festif)
+
+Le domaine **Blackminton** organise la soirée blackminton annuelle du club : du badminton en lumière noire, ouvert aux adhérents et aux externes, en deux phases :
+
+- le **jeu libre**, de 17h30 à 20h ;
+- le **tournoi par équipes**, de 20h à 22h30, juste après.
+
+On s'inscrit à l'une, à l'autre ou aux deux, et l'on paie sur place. Le domaine couvre l'inscription, la constitution des équipes, l'accueil et le paiement, puis le déroulé du tournoi : poules, tableaux, scores et suivi en direct.
+
+Trois applications s'appuient sur lui :
+
+- **le portail** (`blackminton.nozaybad.fr`, app `apps/blackminton`), pour les joueurs : inscription, équipe, suivi public et écran projeté ;
+- **l'admin**, pour les organisateurs, avec la permission « Organiser la soirée » : réglages, inscrits, accueil, formation des équipes, tournoi et scores ;
+- **la caisse**, pour l'écran « Accueil » : il enregistre les mêmes paiements que l'admin.
+
+**Rattachement à l'agenda.** Une soirée est un rendez-vous de l'agenda (domaine `events`) de catégorie « Soirée blackminton ». Le domaine ne garde que son identifiant. Le titre, la date et la publication sur le site restent ceux de l'agenda. C'est `apps/api` qui compose les deux domaines.
+
+**Pas d'adhésion requise.** Le domaine ne dépend pas de `members`. Un joueur s'identifie par son courriel, sans compte. Il dépend d'`accounting` pour la synthèse comptable de clôture, comme la buvette.
+
+**Hors v1 :** paiement en ligne et CGV, courriel de rappel, saisie des scores par les capitaines, palmarès, inscription de non-joueurs, autres soirées à thème.
+
+---
+
+## Dictionnaire de Données & Glossaire Métier
+
+| Terme Métier | Définition & Contexte | Type / Exemple |
+|---|---|---|
+| **Soirée** | Une édition de la soirée blackminton, rattachée à un rendez-vous de l'agenda, avec ses propres réglages. | `Entity` |
+| **Formule** | Ce à quoi le joueur s'inscrit : jeu libre, tournoi ou les deux. Chaque formule a son prix, réglé pour chaque soirée. | `Enum` (`free_play`, `tournament`, `both`) ; 500, 500, 800 centimes |
+| **Niveau** | Le niveau déclaré par le joueur. Il est demandé dès que la formule comprend le tournoi et sert à équilibrer les équipes et les poules. | `Enum` (`beginner` = 1, `intermediate` = 2, `confirmed` = 3) |
+| **Joueur** | Une personne inscrite à la soirée. En v1, toute inscription est celle d'un joueur. | `Entity` |
+| **Inscripteur** | Le joueur adulte qui a saisi l'inscription d'un autre joueur. Le joueur qui s'inscrit lui-même est son propre inscripteur. | `Entity` (joueur) |
+| **Groupe** | Un inscripteur et les joueurs qu'il a inscrits. On l'encaisse en une fois à l'accueil. | Vue |
+| **Joueur mineur** | Joueur sans courriel, toujours inscrit par un adulte qui joue lui aussi. Il ne peut pas être capitaine. | Attribut du joueur |
+| **Équipe** | De 3 à 6 joueurs inscrits au tournoi, avec un nom et un capitaine. | `Entity` |
+| **Capitaine** | Le joueur adulte qui a créé l'équipe ou à qui le capitanat a été passé. Il gère le nom et la composition de l'équipe. | Rôle |
+| **Code d'équipe** | Le code que le capitaine partage pour qu'un joueur rejoigne son équipe. | `text` (6 caractères) |
+| **Équipe complétable** | Équipe dont le capitaine accepte que l'organisateur la complète avec des joueurs en recherche d'équipe. | `boolean` |
+| **Joueur en recherche d'équipe** | Joueur inscrit au tournoi qui laisse l'organisateur lui proposer une équipe. | État du joueur |
+| **Clôture des inscriptions** | Le moment où les joueurs ne peuvent plus rien modifier eux-mêmes, par défaut la veille à minuit. Ensuite, seul l'organisateur modifie. | `datetime` |
+| **Limite sur place** | L'heure jusqu'à laquelle l'organisateur ajoute des inscrits le jour même. C'est aussi l'heure de formation des équipes (19h45 par défaut). | `time` |
+| **Paiement** | L'encaissement de la formule d'un joueur, en espèces, par SumUp ou offert. Il vaut pointage de présence. | `Enum` (`cash`, `sumup`, `offered`) |
+| **Rotation** | Un créneau pendant lequel tous les terrains jouent un match chacun. Sa durée est celle d'un match (12 min par défaut). | Durée |
+| **Format** | La structure du tournoi choisie par l'organisateur : taille des poules, nombre de phases de poules, classement complet ou partiel des tableaux. | `Entity` |
+| **Poule** | Groupe d'équipes qui se rencontrent toutes. | `Entity` |
+| **Tableau des gagnants / des perdants** | Phase finale. La première moitié de chaque poule va dans le premier, le reste dans le second. Personne n'est éliminé : chaque tour classe les équipes entre elles. | `Entity` |
+| **Exemption** | Passage direct au tour suivant d'une équipe bien classée, quand l'effectif d'un tableau n'est pas une puissance de 2. | Attribut du match |
+| **Match** | Une rencontre en 21 points entre deux équipes, sur un terrain et à une rotation donnés. Seul le score final est enregistré. Le relais de joueurs tous les 7 points est une règle de terrain. | `Entity` |
+
+---
+
+## Règles fonctionnelles
+
+- [RF-BLK-001 : La soirée et ses réglages](rules/RF-BLK-001-soiree-et-reglages.md)
+- [RF-BLK-002 : Inscription et identification](rules/RF-BLK-002-inscription.md)
+- [RF-BLK-003 : Les équipes](rules/RF-BLK-003-equipes.md)
+- [RF-BLK-004 : Accueil, paiement et comptabilité](rules/RF-BLK-004-accueil-et-paiement.md)
+- [RF-BLK-005 : Formation des équipes par l'organisateur](rules/RF-BLK-005-formation-des-equipes.md)
+- [RF-BLK-006 : Le format du tournoi](rules/RF-BLK-006-format-du-tournoi.md)
+- [RF-BLK-007 : Matchs, scores et suivi en direct](rules/RF-BLK-007-matchs-et-suivi.md)
+- [RF-BLK-008 : Données personnelles et pages légales](rules/RF-BLK-008-donnees-et-pages-legales.md)
+
+## Livraison
+
+| Étape | Contenu | Échéance |
+|---|---|---|
+| 1 | RF-BLK-001 à 005, RF-BLK-008 | En production vers le 28/12/2026, ouverture des inscriptions le 02/01/2027 |
+| 2 | RF-BLK-006 et 007 | Vers le 10/01/2027, avec un tournoi blanc en staging avant le 16/01 |
+
+Si l'étape 2 n'est pas prête, les poules se font à la main : l'étape 1 suffit à elle seule pour tenir la soirée.
