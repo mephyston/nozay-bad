@@ -8,7 +8,7 @@ export interface AgendaEvent {
   startsAt: string;
   endsAt: string | null;
   allDay: boolean;
-  category: 'competition' | 'interclubs' | 'tournoi' | 'stage' | 'vie_du_club' | 'assemblee';
+  category: 'competition' | 'interclubs' | 'tournoi' | 'stage' | 'vie_du_club' | 'assemblee' | 'blackminton';
   venueLabel: string | null;
   externalUrl: string | null;
   /** État des inscriptions. `none` : l'événement n'en propose pas. */

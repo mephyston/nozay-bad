@@ -488,6 +488,11 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   // adresse ni identifiant — la liste complète reste au bureau, ligne du dessus.
   { method: 'GET', path: '/events/:id/attendees', permission: 'events:events:read', service: true, feature: 'events' },
 
+  // ── Soirée blackminton ─────────────────────────────────────────────────────
+  // L'écran des organisateurs dans l'admin. La soirée se crée à la première lecture.
+  { method: 'GET', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:read', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+
   // ── Interclubs ─────────────────────────────────────────────────────────────
   // Les classements et la date à laquelle ils sont arrêtés : jamais `service`. Le
   // barème complet du club est une donnée nominative, et l'espace adhérent n'en a

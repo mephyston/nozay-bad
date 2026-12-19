@@ -310,7 +310,8 @@ const EVENT_TYPES: Record<string, string> = {
   tournoi: 'SportsEvent',
   stage: 'SportsEvent',
   vie_du_club: 'SocialEvent',
-  assemblee: 'BusinessEvent'
+  assemblee: 'BusinessEvent',
+  blackminton: 'SportsEvent'
 };
 
 /**

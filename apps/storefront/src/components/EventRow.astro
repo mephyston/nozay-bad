@@ -46,7 +46,8 @@ const CATEGORY_LABELS: Record<AgendaEvent['category'], string> = {
   tournoi: 'Tournoi',
   stage: 'Stage',
   vie_du_club: 'Vie du club',
-  assemblee: 'Assemblée'
+  assemblee: 'Assemblée',
+  blackminton: 'Blackminton'
 };
 
 /**
@@ -61,7 +62,8 @@ const FAMILY: Record<AgendaEvent['category'], 'jeu' | 'formation' | 'club'> = {
   tournoi: 'jeu',
   stage: 'formation',
   vie_du_club: 'club',
-  assemblee: 'club'
+  assemblee: 'club',
+  blackminton: 'jeu'
 };
 
 /** Les dates sont stockées en heure locale sans fuseau : les relire telles quelles. */

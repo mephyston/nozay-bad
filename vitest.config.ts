@@ -198,6 +198,26 @@ export default defineConfig({
         }
       },
 
+      // Soirée blackminton (domaine).
+      {
+        extends: true,
+        plugins: [
+          cloudflareTest({
+            wrangler: {
+              configPath: wranglerConfig,
+            },
+          }),
+        ],
+        cacheDir: path.resolve(__dirname, 'node_modules/.vite/features-blackminton-api'),
+        test: {
+          name: 'features-blackminton-api',
+          globals: true,
+          root: path.resolve(__dirname, 'libs/domains/blackminton'),
+          include: ['**/*.test.ts'],
+          exclude: ['**/ui/**', '**/node_modules/**'],
+        }
+      },
+
       // Inline project configs for shop API and UI
       {
         extends: true,

@@ -53,6 +53,7 @@
     "0049_buvette_schema_final.sql": "98a482e1c6dd9fcf",
     "0050_category_groups.sql": "03fd89aa97211fd7",
     "0051_cash_receipts.sql": "b58cf2bee1dab0e4",
-    "0052_order_supplier_settlement.sql": "de1a1b31294ecf47"
+    "0052_order_supplier_settlement.sql": "de1a1b31294ecf47",
+    "0053_blackminton.sql": "66dd4f3edf27f464"
   }
 }

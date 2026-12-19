@@ -107,6 +107,12 @@ export default tseslint.config(
               onlyDependOnLibsWithTags: ['scope:schedules', 'scope:shared', 'scope:club']
             },
             {
+              sourceTag: 'scope:blackminton',
+              // La clôture de la soirée pose ses écritures dans le lot même de la clôture,
+              // comme la buvette. L'agenda n'est jamais importé : c'est l'API qui compose.
+              onlyDependOnLibsWithTags: ['scope:blackminton', 'scope:shared', 'scope:accounting', 'scope:club']
+            },
+            {
               sourceTag: 'scope:events',
               onlyDependOnLibsWithTags: ['scope:events', 'scope:shared', 'scope:club']
             },

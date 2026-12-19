@@ -41,6 +41,8 @@ export const workspaceAliases: Record<string, string> = {
   '@nba/mailer': path.resolve(__dirname, './libs/shared/mailer/src/index.ts'),
   '@nba/shop-api': path.resolve(__dirname, './libs/domains/shop/index.ts'),
   '@nba/buvette-api': path.resolve(__dirname, './libs/domains/buvette/index.ts'),
+  '@nba/blackminton-api': path.resolve(__dirname, './libs/domains/blackminton/index.ts'),
+  '@nba/blackminton/schema': path.resolve(__dirname, './libs/domains/blackminton/shared/schema.ts'),
   '@nba/buvette/schema': path.resolve(__dirname, './libs/domains/buvette/shared/schema.ts'),
   '@nba/shop/schema': path.resolve(__dirname, './libs/domains/shop/shared/schema.ts'),
   '@nba/buvette-ui': path.resolve(__dirname, './libs/domains/buvette/shared/ui.ts'),

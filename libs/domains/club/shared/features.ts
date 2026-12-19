@@ -44,6 +44,7 @@ export const FEATURES = [
   'open_play',
   'indiv',
   'teams',
+  'blackminton',
   // — Site public —
   'website',
   // — Envois programmés —
@@ -179,6 +180,13 @@ export const FEATURE_CATALOG: Record<Feature, FeatureInfo> = {
     description: 'Équipes engagées, classements, compositions et contrôle des journées.',
     group: 'Activités'
   },
+  blackminton: {
+    label: 'Soirée blackminton',
+    description:
+      "Soirée annuelle en lumière noire, ouverte aux externes : inscriptions sur son propre portail, équipes, accueil et paiement sur place, tournoi. " +
+      "Se crée depuis l'agenda, avec la catégorie « Soirée blackminton ».",
+    group: 'Activités'
+  },
   website: {
     label: 'Site public',
     description: 'Le site internet du club : pages, actualités, médiathèque, menus. Éteint, le site ne répond plus.',
@@ -234,6 +242,8 @@ export const FEATURE_PREREQUISITES: Partial<Record<Feature, readonly Feature[]>>
   checks: ['accounting'],
   fee_breakdown: ['accounting'],
   cash_receipts: ['accounting'],
+  // La soirée est un rendez-vous de l'agenda.
+  blackminton: ['events'],
   reminder_unpaid: ['push'],
   reminder_rankings: ['push', 'teams'],
   reminder_lineups: ['push', 'teams'],

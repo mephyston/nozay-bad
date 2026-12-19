@@ -25,7 +25,7 @@ export const clubEventsTable = sqliteTable(
     endsAt: text('ends_at'),
     allDay: integer('all_day', { mode: 'boolean' }).notNull().default(false),
     category: text('category', {
-      enum: ['competition', 'interclubs', 'tournoi', 'stage', 'vie_du_club', 'assemblee']
+      enum: ['competition', 'interclubs', 'tournoi', 'stage', 'vie_du_club', 'assemblee', 'blackminton']
     }).notNull(),
     /**
      * Lieu libre plutôt qu'une clé étrangère vers `venues` : la moitié des événements
@@ -140,5 +140,6 @@ export const EVENT_CATEGORY_LABELS: Record<ClubEventRow['category'], string> = {
   tournoi: 'Tournoi',
   stage: 'Stage',
   vie_du_club: 'Vie du club',
-  assemblee: 'Assemblée'
+  assemblee: 'Assemblée',
+  blackminton: 'Soirée blackminton'
 };

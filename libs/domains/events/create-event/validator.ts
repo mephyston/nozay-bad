@@ -3,7 +3,7 @@ import { Type } from '@sinclair/typebox';
 const DATETIME = '^\\d{4}-\\d{2}-\\d{2}T([01][0-9]|2[0-3]):[0-5][0-9]$';
 
 export const EVENT_CATEGORIES = [
-  'competition', 'interclubs', 'tournoi', 'stage', 'vie_du_club', 'assemblee'
+  'competition', 'interclubs', 'tournoi', 'stage', 'vie_du_club', 'assemblee', 'blackminton'
 ] as const;
 
 export const createEventSchema = Type.Object({

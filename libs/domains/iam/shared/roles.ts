@@ -143,6 +143,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:write',
     'schedules:open-play:write',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
     'events:events:write',
     'events:events:delete',
     'events:registrations:read',
@@ -207,6 +210,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:read',
     'schedules:open-play:read',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
     'settings:hub:read',
     // Coordonnées bancaires et préfixe des factures : ce que la trésorerie imprime.
     'settings:club:read',
@@ -240,6 +246,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:read',
     'schedules:open-play:read',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
     'events:events:write',
     'events:registrations:read',
     'schedules:registrations:read',
@@ -340,6 +349,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:write',
     'schedules:open-play:write',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
     'events:events:write',
     'events:events:delete',
     // Qui tient l'agenda relève les inscriptions : c'est la même personne qui annonce

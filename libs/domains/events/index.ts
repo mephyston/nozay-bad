@@ -32,6 +32,7 @@ export {
   EVENT_REGISTRATION_STATES
 } from './shared/schema';
 export { MAX_GUESTS } from './shared/event';
+export { getEventById } from './shared/event.repository';
 export type { ClubEventRow, ClubEventRegistrationRow, EventRegistrationState } from './shared/schema';
 export type { ClubEventListItem } from './list-events/dto';
 export type { EventRegistrationView, ListEventRegistrationsOutput } from './list-event-registrations/dto';

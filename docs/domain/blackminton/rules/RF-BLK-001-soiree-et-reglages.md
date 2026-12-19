@@ -39,7 +39,7 @@ La soirée blackminton revient chaque année, avec ses dates, ses tarifs et son 
 
 **Le portail montre la prochaine soirée.** Le portail affiche la prochaine soirée publiée dont la date n'est pas passée. S'il n'y en a pas, il affiche « Prochaine soirée bientôt annoncée ». Une soirée dont le rendez-vous est annulé ou repassé en brouillon n'accepte plus d'inscriptions, et ses inscrits restent visibles dans l'admin.
 
-**Fonctionnalité derrière un drapeau.** Tant que `BLACKMINTON_ENABLED` est éteint, la catégorie n'est pas proposée et le portail répond « bientôt ».
+**Fonctionnalité du club, livrée éteinte.** La fonctionnalité « Soirée blackminton » (prérequis : l'agenda) arrive éteinte. Tant que le bureau ne l'a pas allumée dans la configuration du club, ses routes répondent introuvable et le portail répond « Prochaine soirée bientôt annoncée ».
 
 ---
 
