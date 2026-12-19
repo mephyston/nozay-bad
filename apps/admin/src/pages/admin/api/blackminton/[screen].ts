@@ -15,6 +15,14 @@ const REGLAGES = [
   'revenueCategoryId', 'rulesHtml'
 ] as const;
 
+/** Seul un 404 dit que le rendez-vous a disparu ; un refus ou une panne se disent tels quels. */
+const introuvable = (status: number) =>
+  status === 404
+    ? 'Soirée introuvable : le rendez-vous a peut-être été supprimé.'
+    : status === 403
+      ? "Vous n'avez pas accès à cette soirée."
+      : 'Le serveur ne répond pas. Réessayez dans un instant.';
+
 export const ECRANS: Record<string, Ecran> = {
   evening: {
     feature: 'blackminton',
@@ -27,7 +35,7 @@ export const ECRANS: Record<string, Ecran> = {
         canReadAccounting ? lire('/accounting/categories') : Promise.resolve([])
       ]);
       if (soiree.status === 400) throw new Refus("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.");
-      if (!soiree.ok) throw new Refus('Soirée introuvable : le rendez-vous a peut-être été supprimé.');
+      if (!soiree.ok) throw new Refus(introuvable(soiree.status));
       return {
         eventId,
         evening: soiree.data,
@@ -49,6 +57,17 @@ export const ECRANS: Record<string, Ecran> = {
           body: Object.fromEntries(REGLAGES.filter((cle) => data[cle] !== undefined).map((cle) => [cle, data[cle]]))
         })
       }
+    }
+  },
+  registrations: {
+    feature: 'blackminton',
+    permission: 'blackminton:evenings:read',
+    charger: async (lire, _locals, params) => {
+      const eventId = identifiant(params.get('event'), "d'événement");
+      const liste = await lire.detail(`/blackminton/events/${eventId}/registrations`);
+      if (liste.status === 400) throw new Refus("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.");
+      if (!liste.ok) throw new Refus(introuvable(liste.status));
+      return { roster: liste.data };
     }
   }
 };

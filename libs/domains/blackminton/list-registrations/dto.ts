@@ -1,0 +1,46 @@
+import type { PlayerView } from '../shared/player-view';
+
+/** Un inscrit vu par les organisateurs : son adresse, son équipe, la date de son inscription. */
+export interface RosterPlayer extends PlayerView {
+  registrantId: number | null;
+  teamName: string | null;
+  isCaptain: boolean;
+  registeredAt: string;
+}
+
+/** Un groupe : un inscripteur et ceux qu'il a inscrits, ce que l'accueil encaissera ensemble. */
+export interface RosterGroup {
+  /** Le joueur qui a ouvert le groupe. */
+  leadId: number;
+  players: RosterPlayer[];
+  totalCents: number;
+}
+
+export interface RosterTeam {
+  id: number;
+  name: string;
+  code: string;
+  completable: boolean;
+  size: number;
+  hasCaptain: boolean;
+}
+
+export interface Roster {
+  groups: RosterGroup[];
+  teams: RosterTeam[];
+  counts: {
+    players: number;
+    minors: number;
+    freePlay: number;
+    tournament: number;
+    both: number;
+    /** Joueurs du tournoi sans équipe : l'organisateur les placera (RF-BLK-005). */
+    seeking: number;
+    teams: number;
+    /** Équipes de moins de 3 joueurs. */
+    incompleteTeams: number;
+  };
+  /** Mineurs inscrits deux fois par le même inscripteur (même prénom, même nom) : à trancher. */
+  minorDuplicates: { firstName: string; lastName: string; ids: number[] }[];
+  totalCents: number;
+}

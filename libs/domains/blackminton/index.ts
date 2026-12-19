@@ -9,6 +9,7 @@ import { createUpdateRegistrationRoute } from './update-registration/route';
 import { createCreateTeamRoute } from './create-team/route';
 import { createSetPlayerTeamRoute } from './set-player-team/route';
 import { createUpdateTeamRoute } from './update-team/route';
+import { createListRegistrationsRoute } from './list-registrations/route';
 import type { BlackmintonDeps } from './shared/routes';
 
 export type Bindings = { DB: D1Database };
@@ -20,6 +21,7 @@ export type { RegisterPlayersInput, RegisterPlayersOutput, RegistrationNotice, A
 export type { MyRegistration } from './get-my-registration/dto';
 export type { PlayerView } from './shared/player-view';
 export type { TeamView } from './shared/team-view';
+export type { Roster, RosterGroup, RosterPlayer, RosterTeam } from './list-registrations/dto';
 export { FORMULAS, LEVELS, PAYMENT_METHODS, type Formula, type Level, type PaymentMethod } from './shared/schema';
 
 /** Le routeur du domaine, monté sous `/blackminton` par l'API qui lui fournit l'agenda. */
@@ -35,5 +37,6 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createCreateTeamRoute(deps));
   router.route('/', createSetPlayerTeamRoute(deps));
   router.route('/', createUpdateTeamRoute(deps));
+  router.route('/', createListRegistrationsRoute(deps));
   return router;
 }

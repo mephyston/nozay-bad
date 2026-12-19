@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { PageHeader } from '@nba/ui';
-  import { EveningSettings } from '@nba/blackminton-ui';
+  import { PageHeader, Tabs } from '@nba/ui';
+  import { EveningSettings, RegistrationsRoster } from '@nba/blackminton-ui';
   import EcranDistant from './EcranDistant.svelte';
 
   /*
@@ -9,6 +9,7 @@
   */
   const eventId = typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('event') ?? '');
 
+  let onglet = $state('inscrits');
   let titre = $state('Soirée blackminton');
   let date = $state('');
   const capter = (d: Record<string, any>) => {
@@ -23,7 +24,22 @@
 
 <PageHeader title={titre} description={date ? `Soirée du ${date}. Le titre, la date et la publication se règlent dans l'agenda.` : undefined} />
 
-<div class="mt-6">
+<Tabs.Root bind:value={onglet} class="mt-6 space-y-6">
+  <Tabs.List>
+    <Tabs.Trigger value="inscrits">Inscrits</Tabs.Trigger>
+    <Tabs.Trigger value="reglages">Réglages</Tabs.Trigger>
+  </Tabs.List>
+  <Tabs.Content value="inscrits">
+    <EcranDistant domaine="blackminton" ecran="registrations" parametres={{ event: eventId }}>
+      {#snippet pret(d)}
+        <RegistrationsRoster roster={d.roster} />
+      {/snippet}
+    </EcranDistant>
+  </Tabs.Content>
+</Tabs.Root>
+
+<!-- Les réglages se chargent même onglet fermé : ils donnent le titre et la date de l'en-tête. -->
+<div class="mt-6" class:hidden={onglet !== 'reglages'}>
   <EcranDistant domaine="blackminton" ecran="evening" variante="formulaire" parametres={{ event: eventId }} onDonnees={capter}>
     {#snippet pret(d)}
       <EveningSettings
