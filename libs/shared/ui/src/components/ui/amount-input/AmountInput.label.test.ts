@@ -19,15 +19,19 @@ describe('AmountInput au téléphone', () => {
     document.body.innerHTML = '';
   });
 
-  it("garde son intitulé visible : pré-rempli, il n'affiche jamais d'invite", () => {
+  it("porte son intitulé dans la rangée, à gauche du montant : pré-rempli, il n'aurait jamais d'invite", () => {
     poserTelephone();
     const target = document.createElement('div');
     document.body.appendChild(target);
     const component = mount(AmountHarness, { target });
     flushSync();
-    const label = target.querySelector('label')!;
-    expect(label.textContent).toBe('Jeu libre (€)');
-    expect(label.classList.contains('sr-only')).toBe(false);
+    const rangee = target.querySelector('[data-field-row]')!;
+    expect(rangee).not.toBeNull();
+    expect(rangee.querySelector('label')!.textContent).toBe('Jeu libre');
+    expect(rangee.querySelector('label')!.classList.contains('sr-only')).toBe(false);
+    expect((rangee.querySelector('input') as HTMLInputElement).value).toBe('5,00');
+    // Le libellé du bloc reste pour le lecteur d'écran, sans s'afficher en double.
+    expect(target.querySelector(':scope > div > label')!.classList.contains('sr-only')).toBe(true);
     unmount(component);
   });
 });
