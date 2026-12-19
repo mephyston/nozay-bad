@@ -39,7 +39,26 @@ export default defineConfig({
         'svelte-sonner',
         'tailwind-merge',
         'tailwind-variants',
-        '@internationalized/date'
+        '@internationalized/date',
+        // Tirées par @nba/ui à la première page à îlot : découvertes tard, elles faisaient
+        // réoptimiser Vite en pleine page, et le formulaire d'inscription restait inerte.
+        '@lucide/svelte',
+        '@lucide/svelte/icons/check',
+        '@lucide/svelte/icons/chevron-down',
+        '@lucide/svelte/icons/chevron-left',
+        '@lucide/svelte/icons/chevron-right',
+        '@lucide/svelte/icons/chevron-up',
+        '@lucide/svelte/icons/minus',
+        '@lucide/svelte/icons/more-horizontal',
+        '@lucide/svelte/icons/panel-left',
+        '@lucide/svelte/icons/search',
+        '@lucide/svelte/icons/x',
+        'astro/virtual-modules/transitions-events.js',
+        'astro/virtual-modules/transitions-router.js',
+        'astro/virtual-modules/transitions-swap-functions.js',
+        'astro/virtual-modules/transitions-types.js',
+        'jsqr',
+        'qrcode-generator'
       ],
       exclude: ['astro:transitions', '@astrojs/cloudflare', '@nba/ui', '@nba/club-ui']
     },
