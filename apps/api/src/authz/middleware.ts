@@ -61,7 +61,7 @@ function deny(
 const SERVICE_CALLERS = new Set(['storefront', 'website']);
 
 /** Workers dédiés à une application : bornés aux routes qui les nomment (`callers`). */
-const DEDICATED_CALLERS = new Set<string>(['caisse', 'buvette']);
+const DEDICATED_CALLERS = new Set<string>(['caisse', 'buvette', 'blackminton']);
 
 export function authorize(): MiddlewareHandler<{ Bindings: AuthzBindings }> {
   return async (c, next) => {

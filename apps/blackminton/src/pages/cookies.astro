@@ -1,0 +1,18 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { LEGAL_DATE_LABEL } from '../lib/legal';
+---
+
+<LegalPage title="Cookies" updated={LEGAL_DATE_LABEL}>
+  <section>
+    <p>Ce portail dépose deux cookies, strictement nécessaires à son fonctionnement. Ils ne demandent donc pas votre consentement.</p>
+    <ul>
+      <li><strong>nba_blackminton_code</strong> : relie le code reçu par e-mail à votre adresse, pendant 10 minutes.</li>
+      <li><strong>nba_blackminton</strong> : garde votre connexion sur ce navigateur pendant 30 jours, ou jusqu'à la déconnexion.</li>
+    </ul>
+    <p>
+      Aucun cookie de mesure d'audience ni de publicité. La vérification anti-robot de Cloudflare (Turnstile), sur la page de
+      connexion, ne sert qu'à bloquer les envois automatisés.
+    </p>
+  </section>
+</LegalPage>

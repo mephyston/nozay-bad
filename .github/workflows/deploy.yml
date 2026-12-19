@@ -131,6 +131,7 @@ jobs:
       admin: ${{ steps.affected.outputs.admin }}
       caisse: ${{ steps.affected.outputs.caisse }}
       buvette: ${{ steps.affected.outputs.buvette }}
+      blackminton: ${{ steps.affected.outputs.blackminton }}
       ds: ${{ steps.affected.outputs.ds }}
       # Tableau JSON des applications Astro à déployer, consommé par la matrice de
       # `deploy-apps`. Vaut '[]' quand aucune n'est affectée : le job est alors ignoré.
@@ -191,6 +192,7 @@ jobs:
             ADMIN_AFFECTED="true"
             CAISSE_AFFECTED="true"
             BUVETTE_AFFECTED="true"
+            BLACKMINTON_AFFECTED="true"
             DS_AFFECTED="true"
           else
             AFFECTED=$(npx nx show projects --affected --base="$NX_BASE" --head="$NX_HEAD" 2>/dev/null || echo "")
@@ -202,6 +204,7 @@ jobs:
             if echo "$AFFECTED" | grep -qx 'admin'; then ADMIN_AFFECTED="true"; else ADMIN_AFFECTED="false"; fi
             if echo "$AFFECTED" | grep -qx 'caisse'; then CAISSE_AFFECTED="true"; else CAISSE_AFFECTED="false"; fi
             if echo "$AFFECTED" | grep -qx 'buvette'; then BUVETTE_AFFECTED="true"; else BUVETTE_AFFECTED="false"; fi
+            if echo "$AFFECTED" | grep -qx 'blackminton'; then BLACKMINTON_AFFECTED="true"; else BLACKMINTON_AFFECTED="false"; fi
             # Le visual regression ne couvre que le design system : inutile de le jouer
             # quand seuls admin/storefront changent sans y toucher.
             #
@@ -231,6 +234,7 @@ jobs:
           if [ "$ADMIN_AFFECTED" = "true" ]; then LIST="$LIST admin"; fi
           if [ "$CAISSE_AFFECTED" = "true" ]; then LIST="$LIST caisse"; fi
           if [ "$BUVETTE_AFFECTED" = "true" ]; then LIST="$LIST buvette"; fi
+          if [ "$BLACKMINTON_AFFECTED" = "true" ]; then LIST="$LIST blackminton"; fi
           # $LIST volontairement sans guillemets : c'est le découpage en mots qui fait
           # une ligne par application.
           # shellcheck disable=SC2086
@@ -244,6 +248,7 @@ jobs:
             echo "admin=$ADMIN_AFFECTED"
             echo "caisse=$CAISSE_AFFECTED"
             echo "buvette=$BUVETTE_AFFECTED"
+            echo "blackminton=$BLACKMINTON_AFFECTED"
             echo "ds=$DS_AFFECTED"
           } >> "$GITHUB_OUTPUT"
 

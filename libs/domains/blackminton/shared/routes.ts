@@ -7,4 +7,6 @@ import type { EventInfo } from './evening';
  */
 export interface BlackmintonDeps {
   findEvent: (db: Db, eventId: number) => Promise<EventInfo | null | undefined>;
+  /** La prochaine soirée publiée de l'agenda, dont la date n'est pas passée. */
+  findNextEvent: (db: Db) => Promise<EventInfo | null | undefined>;
 }

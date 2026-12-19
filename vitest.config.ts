@@ -67,6 +67,7 @@ export default defineConfig({
       'apps/storefront/vitest.config.ts',
       'apps/caisse/vitest.config.ts',
       'apps/buvette/vitest.config.ts',
+      'apps/blackminton/vitest.config.ts',
       'apps/website/vitest.config.ts',
       'libs/shared/ui/vitest.config.ts',
       

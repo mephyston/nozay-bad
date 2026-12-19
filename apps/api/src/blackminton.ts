@@ -1,5 +1,6 @@
 import { createBlackmintonRouter, type EventInfo } from '@nba/blackminton-api';
-import { getEventById } from '@nba/events-api';
+import { getEventById, listEvents } from '@nba/events-api';
+import type { Db } from '@nba/db';
 
 /**
  * La soirée blackminton, composée avec l'agenda.
@@ -15,4 +16,13 @@ async function findEvent(db: Parameters<typeof getEventById>[0], eventId: number
   return { id: event.id, title: event.title, startsAt: event.startsAt, category: event.category, status: event.status };
 }
 
-export const blackmintonRouter = createBlackmintonRouter({ findEvent });
+/** La prochaine soirée publiée et pas encore passée : le portail n'en montre qu'une. */
+async function findNextEvent(db: Db): Promise<EventInfo | null> {
+  const upcoming = await listEvents(db, { limit: 200 });
+  const next = upcoming
+    .filter((e) => e.category === 'blackminton')
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  return next ? { id: next.id, title: next.title, startsAt: next.startsAt, category: next.category, status: next.status } : null;
+}
+
+export const blackmintonRouter = createBlackmintonRouter({ findEvent, findNextEvent });

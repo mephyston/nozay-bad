@@ -1,0 +1,55 @@
+---
+import { EnvBanner } from '@nba/ui';
+import '@fontsource-variable/outfit';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  /** Vrai sur la page de connexion : elle seule charge Turnstile. */
+  turnstile?: boolean;
+}
+
+const { title, turnstile = false } = Astro.props;
+const club = Astro.locals.club?.settings;
+const player = Astro.locals.player;
+---
+
+<!doctype html>
+<!-- Toujours sombre : c'est une soirée dans le noir. -->
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>{club?.shortName ? `${title} - ${club.shortName}` : title}</title>
+    {turnstile && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" is:inline async defer></script>}
+  </head>
+  <body class="bg-background text-foreground min-h-dvh">
+    <EnvBanner />
+    <header class="bg-background sticky top-0 z-40 border-b" style="padding-top: env(safe-area-inset-top, 0px)">
+      <div class="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
+        <a href="/" class="flex items-center gap-2">
+          <img src="/logo.png" alt="" class="size-7 shrink-0 object-contain" />
+          <span>
+            <span class="block text-sm font-bold tracking-tight">{club?.shortName || ''}</span>
+            <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Blackminton</span>
+          </span>
+        </a>
+        {player && (
+          <form method="post" action="/api/logout" class="ml-auto">
+            <button type="submit" class="text-muted-foreground hover:text-foreground min-h-11 px-2 text-sm">Se déconnecter</button>
+          </form>
+        )}
+      </div>
+    </header>
+    <main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
+      <slot />
+    </main>
+    <footer class="text-muted-foreground mx-auto flex max-w-2xl flex-wrap gap-x-4 gap-y-1 border-t p-4 text-xs">
+      <a href="/mentions-legales" class="hover:underline">Mentions légales</a>
+      <a href="/confidentialite" class="hover:underline">Confidentialité</a>
+      <a href="/cookies" class="hover:underline">Cookies</a>
+      <a href="/conditions" class="hover:underline">Conditions d'inscription</a>
+    </footer>
+  </body>
+</html>
