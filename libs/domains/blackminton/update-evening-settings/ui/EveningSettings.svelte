@@ -139,19 +139,19 @@
       <AmountInput id="bm-prix-deux" bind:value={prixDeux} />
     </FormField>
   {:else if groupe === 'schedule'}
-    <FormField id="bm-libre-debut"><DateTimeField id="bm-libre-debut" label="Début du jeu libre" type="time" bind:value={libreDebut} /></FormField>
-    <FormField id="bm-libre-fin"><DateTimeField id="bm-libre-fin" label="Fin du jeu libre" type="time" bind:value={libreFin} /></FormField>
-    <FormField id="bm-tournoi-debut"><DateTimeField id="bm-tournoi-debut" label="Début du tournoi" type="time" bind:value={tournoiDebut} /></FormField>
-    <FormField id="bm-tournoi-fin"><DateTimeField id="bm-tournoi-fin" label="Fin du tournoi" type="time" bind:value={tournoiFin} /></FormField>
+    <FormField id="bm-libre-debut" label="Début du jeu libre"><DateTimeField id="bm-libre-debut" label="Début du jeu libre" type="time" bind:value={libreDebut} /></FormField>
+    <FormField id="bm-libre-fin" label="Fin du jeu libre"><DateTimeField id="bm-libre-fin" label="Fin du jeu libre" type="time" bind:value={libreFin} /></FormField>
+    <FormField id="bm-tournoi-debut" label="Début du tournoi"><DateTimeField id="bm-tournoi-debut" label="Début du tournoi" type="time" bind:value={tournoiDebut} /></FormField>
+    <FormField id="bm-tournoi-fin" label="Fin du tournoi"><DateTimeField id="bm-tournoi-fin" label="Fin du tournoi" type="time" bind:value={tournoiFin} /></FormField>
   {:else if groupe === 'registrations'}
-    <FormField id="bm-ouverture" hint="Vide : les inscriptions en ligne ne sont pas ouvertes.">
+    <FormField id="bm-ouverture" label="Ouverture" hint="Vide : les inscriptions en ligne ne sont pas ouvertes.">
       <DateTimeField id="bm-ouverture" label="Ouverture" type="datetime-local" bind:value={ouverture} />
     </FormField>
-    <FormField id="bm-cloture" hint="Vide : la veille de la soirée à 23 h 59. Ensuite, seuls les organisateurs modifient.">
+    <FormField id="bm-cloture" label="Clôture" hint="Vide : la veille de la soirée à 23 h 59. Ensuite, seuls les organisateurs modifient.">
       <DateTimeField id="bm-cloture" label="Clôture" type="datetime-local" bind:value={cloture} min={ouverture || undefined} />
     </FormField>
   {:else if groupe === 'tournament'}
-    <FormField id="bm-limite" hint="Les organisateurs inscrivent les arrivants jusqu'à cette heure, puis forment les équipes.">
+    <FormField id="bm-limite" label="Limite des inscriptions sur place" hint="Les organisateurs inscrivent les arrivants jusqu'à cette heure, puis forment les équipes.">
       <DateTimeField id="bm-limite" label="Limite des inscriptions sur place" type="time" bind:value={limiteSurPlace} />
     </FormField>
     <FormField id="bm-terrains" label="Terrains"><Input id="bm-terrains" type="number" min="1" max="30" bind:value={terrains} /></FormField>
@@ -159,7 +159,7 @@
       <Input id="bm-duree" type="number" min="5" max="60" bind:value={dureeMatch} />
     </FormField>
   {:else if groupe === 'accounting'}
-    <FormField id="bm-categorie" hint="Les recettes de la soirée y sont passées à sa clôture, une par mode de paiement.">
+    <FormField id="bm-categorie" label="Catégorie de recette" hint="Les recettes de la soirée y sont passées à sa clôture, une par mode de paiement.">
       <ChoiceField
         id="bm-categorie"
         label="Catégorie de recette"
@@ -168,7 +168,7 @@
       />
     </FormField>
   {:else if groupe === 'rules'}
-    <FormField id="bm-reglement" hint="Tarifs payables sur place, annulation, déroulé et règles du tournoi. Une ligne vide sépare deux paragraphes.">
+    <FormField id="bm-reglement" label="Conditions d'inscription et règlement" hint="Tarifs payables sur place, annulation, déroulé et règles du tournoi. Une ligne vide sépare deux paragraphes.">
       <Textarea id="bm-reglement" rows={12} bind:value={reglement} />
     </FormField>
   {/if}
