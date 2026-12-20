@@ -90,6 +90,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'events:registrations:read': "Voir les inscrits à un événement",
   'blackminton:evenings:read': 'Consulter la soirée blackminton : réglages, inscrits et équipes',
   'blackminton:evenings:write': 'Organiser la soirée blackminton : réglages, inscrits, équipes et accueil',
+  'blackminton:payments:write': "Encaisser les joueurs en espèces à l'accueil de la soirée blackminton",
 
   'teams:teams:read': 'Consulter les équipes interclubs',
   'teams:teams:write': 'Créer et modifier une équipe, désigner son staff',

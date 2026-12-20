@@ -19,7 +19,9 @@ vi.mock('../../../../lib/api', () => ({
             { id: 4, adminLabel: 'Volants', receiptAccountClassId: null, expenseAccountClassId: 6, active: true },
             { id: 5, adminLabel: 'Ancienne soirée', receiptAccountClassId: 1, expenseAccountClassId: null, active: false }
           ]
-        : { id: 1, eventId: 12 };
+        : url.endsWith('/events/next')
+          ? { eventId: 15 }
+          : { id: 1, eventId: 12 };
       return Promise.resolve(new Response(JSON.stringify({ success: true, data }), { status: 200 }));
     }
   })
@@ -37,11 +39,11 @@ const lire = (query: string, permissions = ORGA) =>
     request: new Request(`https://admin.nozaybad.fr/admin/api/blackminton/evening${query}`)
   } as never);
 
-const ecrire = (body: unknown, permissions = ORGA) =>
+const ecrire = (body: unknown, permissions = ORGA, screen = 'evening') =>
   POST({
-    params: { screen: 'evening' },
+    params: { screen },
     locals: locals(permissions),
-    request: new Request('https://admin.nozaybad.fr/admin/api/blackminton/evening', {
+    request: new Request(`https://admin.nozaybad.fr/admin/api/blackminton/${screen}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     })
   } as never);
@@ -84,5 +86,28 @@ describe('relais de la soirée blackminton', () => {
 
   it("refuse l'écriture à qui ne fait que consulter", async () => {
     expect((await ecrire({ action: 'settings', eventId: 12, bothPriceCents: 900 }, ['blackminton:evenings:read'])).status).toBe(403);
+  });
+
+  it("ouvre la prochaine soirée quand l'adresse n'en désigne aucune (entrée du menu)", async () => {
+    const res = await lire('');
+    expect(res.status).toBe(200);
+    expect(appels.map((a) => a.url)).toEqual(['http://localhost/blackminton/events/next', 'http://localhost/blackminton/events/15/evening']);
+  });
+
+  describe('rôle Caissier·ère', () => {
+    const CAISSIER = ['blackminton:evenings:read', 'blackminton:payments:write'];
+
+    it("encaisse en espèces, quel que soit le mode envoyé : l'admin ne passe jamais par SumUp", async () => {
+      const res = await ecrire({ action: 'pay', eventId: 12, playerIds: [4, 5], method: 'sumup' }, CAISSIER, 'registrations');
+      expect(res.status).toBe(200);
+      expect(appels[0].url).toBe('http://localhost/blackminton/events/12/payments');
+      expect(JSON.parse(String(appels[0].init?.body))).toEqual({ playerIds: [4, 5], method: 'cash' });
+    });
+
+    it("n'offre pas et ne corrige aucun joueur", async () => {
+      expect((await ecrire({ action: 'offer', eventId: 12, playerIds: [4] }, CAISSIER, 'registrations')).status).toBe(403);
+      expect((await ecrire({ action: 'editPlayer', eventId: 12, playerId: 4, firstName: 'X' }, CAISSIER, 'registrations')).status).toBe(403);
+      expect(appels).toEqual([]);
+    });
   });
 });

@@ -112,6 +112,15 @@ export const NAV_GROUPS: NavGroup[] = [
     ]
   },
   {
+    // Rubrique à part, et non sous « Communication » : le rôle Caissier·ère n'a qu'elle.
+    // Elle ouvre la prochaine soirée, sans passer par l'agenda.
+    label: 'Soirées',
+    feature: 'blackminton',
+    items: [
+      { name: 'Soirée blackminton', icon: 'Banknote', href: '/admin/blackminton', permission: 'blackminton:evenings:read', keywords: ['blackminton', 'accueil', 'inscrits', 'encaisser', 'caisse', 'soiree'] }
+    ]
+  },
+  {
     // Rubrique à part, et non sous « Communication » : tenir les séances et lire qui
     // vient n'est pas communiquer. La grille hebdomadaire, elle, reste là-bas — c'est
     // bien ce que le site affiche.

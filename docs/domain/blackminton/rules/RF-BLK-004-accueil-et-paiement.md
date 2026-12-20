@@ -20,7 +20,14 @@ Tout se paie sur place, en espèces ou par SumUp. L'organisateur doit voir qui a
 
 **Accueil par groupe.** L'organisateur cherche un nom et voit tout le groupe : l'inscripteur et les joueurs qu'il a inscrits, avec la formule, le montant dû et l'état de paiement de chacun, ainsi que le total. Il encaisse tout le groupe d'un coup ou chaque joueur séparément. Le paiement reste enregistré joueur par joueur.
 
-**Modes de paiement.** Espèces, SumUp ou offert. Pour SumUp, l'écran ouvre l'application SumUp du téléphone avec le montant, par le même lien que la caisse. Le mode « offert » enregistre 0 €.
+**Modes de paiement.** Espèces, SumUp ou offert. Le mode « offert » enregistre 0 €.
+
+**Qui encaisse, et où.**
+
+- **L'application caisse** tient l'accueil : elle encaisse en espèces ou par SumUp. Pour SumUp, elle ouvre l'application SumUp du téléphone avec le montant, par le même lien que la buvette, et relit le paiement chez SumUp au retour.
+- **L'admin** sert à voir qui est là et, au besoin, à encaisser en espèces. Elle ne propose pas SumUp : installée en application (PWA), elle ne reçoit pas le retour de l'application SumUp.
+- **Le rôle « Caissier·ère »** de l'admin donne accès à la liste des inscrits et à l'encaissement en espèces, rien d'autre. Il y arrive par l'entrée de menu « Soirée blackminton », qui ouvre la prochaine soirée de l'agenda.
+- **Offrir** est une décision d'organisateur : le rôle Caissier·ère ne le peut pas, la caisse non plus. Corriger, ajouter ou retirer un joueur et annuler un paiement restent aussi aux organisateurs.
 
 **Le paiement vaut pointage.** Un joueur payé, ou offert, est présent. Il n'y a pas de pointage séparé.
 
@@ -61,6 +68,16 @@ Fonctionnalité: Accueil et paiement à la soirée blackminton
     Étant donné Léa payée par SumUp depuis la caisse
     Quand l'organisateur tente de l'encaisser depuis l'admin
     Alors l'admin affiche que Léa a déjà payé par SumUp
+
+  Scénario: Le rôle Caissier·ère encaisse sans organiser
+    Étant donné un bénévole qui n'a que le rôle « Caissier·ère »
+    Quand il ouvre le groupe de Marc depuis le menu « Soirée blackminton »
+    Alors il peut encaisser Marc en espèces
+    Mais il ne peut ni l'offrir, ni le modifier, ni annuler un paiement
+
+  Scénario: Pas de SumUp dans l'admin
+    Quand un organisateur ouvre l'accueil d'un groupe dans l'admin
+    Alors il encaisse en espèces ou offre, et SumUp n'est proposé que dans l'application caisse
 
   Scénario: Passer à la formule « Les deux » sur place
     Étant donné Léa payée 5 € pour « Tournoi »

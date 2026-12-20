@@ -17,6 +17,8 @@ const REGLAGES = [
 
 const JOUEUR = ['firstName', 'lastName', 'formula', 'level', 'photoConsent'] as const;
 
+const joueurs = (ids: unknown) => (Array.isArray(ids) ? ids.map((id: unknown) => identifiant(id, 'de joueur')) : []);
+
 /** Seul un 404 dit que le rendez-vous a disparu ; un refus ou une panne se disent tels quels. */
 const introuvable = (status: number) =>
   status === 404
@@ -25,12 +27,24 @@ const introuvable = (status: number) =>
       ? "Vous n'avez pas accès à cette soirée."
       : 'Le serveur ne répond pas. Réessayez dans un instant.';
 
+/**
+ * La soirée demandée, ou à défaut la prochaine de l'agenda : l'entrée du menu y mène sans
+ * passer par l'agenda, que le rôle Caissier·ère ne voit pas.
+ */
+async function soireeVisee(lire: Parameters<Ecran['charger']>[0], params: URLSearchParams): Promise<number> {
+  if (params.get('event')) return identifiant(params.get('event'), "d'événement");
+  const prochaine = await lire.detail('/blackminton/events/next');
+  if (prochaine.status === 404) throw new Refus("Aucune soirée blackminton n'est prévue : créez-la dans l'agenda.");
+  if (!prochaine.ok) throw new Refus(introuvable(prochaine.status));
+  return identifiant((prochaine.data as { eventId: number }).eventId, "d'événement");
+}
+
 export const ECRANS: Record<string, Ecran> = {
   evening: {
     feature: 'blackminton',
     permission: 'blackminton:evenings:read',
     charger: async (lire, locals, params) => {
-      const eventId = identifiant(params.get('event'), "d'événement");
+      const eventId = await soireeVisee(lire, params);
       const canReadAccounting = can(locals, 'accounting:config:read');
       const [soiree, categories] = await Promise.all([
         lire.detail(`/blackminton/events/${eventId}/evening`),
@@ -65,23 +79,35 @@ export const ECRANS: Record<string, Ecran> = {
     feature: 'blackminton',
     permission: 'blackminton:evenings:read',
     charger: async (lire, locals, params) => {
-      const eventId = identifiant(params.get('event'), "d'événement");
+      const eventId = await soireeVisee(lire, params);
       const liste = await lire.detail(`/blackminton/events/${eventId}/registrations`);
       if (liste.status === 400) throw new Refus("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.");
       if (!liste.ok) throw new Refus(introuvable(liste.status));
-      return { eventId, roster: liste.data, canWrite: can(locals, 'blackminton:evenings:write') };
+      return {
+        eventId,
+        roster: liste.data,
+        canWrite: can(locals, 'blackminton:evenings:write'),
+        canCollect: can(locals, 'blackminton:payments:write')
+      };
     },
     ecritures: {
       // L'accueil (RF-BLK-004) : l'API refuse elle-même un joueur déjà réglé ou une soirée clôturée.
+      // L'admin n'encaisse qu'en espèces : le retour de l'application SumUp ne revient pas dans
+      // une PWA installée, SumUp passe donc par l'application caisse.
       pay: {
-        permission: 'blackminton:evenings:write',
+        permission: 'blackminton:payments:write',
         route: (data) => ({
           chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/payments`,
           method: 'POST',
-          body: {
-            playerIds: Array.isArray(data.playerIds) ? data.playerIds.map((id: unknown) => identifiant(id, 'de joueur')) : [],
-            method: data.method
-          }
+          body: { playerIds: joueurs(data.playerIds), method: 'cash' }
+        })
+      },
+      offer: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/offers`,
+          method: 'POST',
+          body: { playerIds: joueurs(data.playerIds) }
         })
       },
       cancelPayment: {

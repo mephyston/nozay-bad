@@ -7,8 +7,15 @@
    * Les inscrits et l'accueil de la soirée (RF-BLK-002, RF-BLK-004) : la liste, au doigt le
    * groupe à encaisser, et depuis le groupe la correction d'un joueur ou l'ajout d'un
    * arrivant. Après chaque écriture, la liste est relue : un autre écran a pu écrire aussi.
+   * Le rôle Caissier·ère (`canCollect` sans `canWrite`) ouvre les groupes et encaisse en
+   * espèces, sans rien corriger, ajouter ni offrir.
    */
-  let { eventId, roster: initial, canWrite = false }: { eventId: number; roster: Roster; canWrite?: boolean } = $props();
+  let {
+    eventId,
+    roster: initial,
+    canWrite = false,
+    canCollect = false
+  }: { eventId: number; roster: Roster; canWrite?: boolean; canCollect?: boolean } = $props();
 
   const endpoint = '/admin/api/blackminton/registrations';
   let roster = $state<Roster>(initial);
@@ -67,7 +74,7 @@
 
 <RegistrationsRoster
   {roster}
-  onOpenGroup={canWrite ? (id) => { leadId = id; accueil = true; } : undefined}
+  onOpenGroup={canWrite || canCollect ? (id) => { leadId = id; accueil = true; } : undefined}
 />
 
 {#if groupe}
@@ -78,10 +85,12 @@
     players={groupe.players}
     {endpoint}
     canCancel={canWrite}
+    {canCollect}
+    canOffer={canWrite}
     closed={roster.closed}
     onchanged={relire}
-    onEditPlayer={(id) => { playerId = id; modif = true; }}
-    onAddToGroup={() => inscrire(groupe.leadId)}
+    onEditPlayer={canWrite ? (id) => { playerId = id; modif = true; } : undefined}
+    onAddToGroup={canWrite ? () => inscrire(groupe.leadId) : undefined}
   />
 {/if}
 

@@ -16,7 +16,7 @@ Les droits s'attribuent par fonction dans l'association, pas permission par perm
 
 ## 3. Définition de la Règle Métier
 
-**Sept rôles, cumulables.** `super_admin`, `president`, `tresorier`, `secretaire`, `coach`, `communication`, `membre`. Un compte peut en porter plusieurs ; ses droits sont l'union des leurs. Une même personne assurant deux fonctions reçoit deux rôles, plutôt qu'un rôle sur mesure.
+**Huit rôles, cumulables.** `super_admin`, `president`, `tresorier`, `secretaire`, `coach`, `communication`, `caissier`, `membre`. Un compte peut en porter plusieurs ; ses droits sont l'union des leurs. Une même personne assurant deux fonctions reçoit deux rôles, plutôt qu'un rôle sur mesure.
 
 **Pas de permission à l'unité.** Le modèle n'accorde des droits que par rôle. Une liste de permissions par compte, en plus des rôles, recréerait exactement le désordre que ce modèle remplace : des droits attribués au cas par cas, impossibles à auditer d'un coup d'œil. Si un besoin ne rentre dans aucun rôle, c'est le rôle qu'on ajuste — et la modification est alors relue.
 
@@ -29,6 +29,8 @@ Les droits s'attribuent par fonction dans l'association, pas permission par perm
 **La communication a son rôle.** Une notification part vers tous les téléphones du club ; le droit d'émission n'est jamais accordé implicitement. Il est attribué délibérément à la présidence, au secrétariat, et au rôle `communication`.
 
 **`communication` ne voit que la communication.** Contenu du site et notifications, rien d'autre : ni finances, ni fichier des adhérents. Il existe pour confier la communication du club à un bénévole sans lui ouvrir le secrétariat, qui était jusqu'ici le seul autre porteur de ces droits — et qui donne accès au fichier des adhérents et aux attestations.
+
+**`caissier` tient l'accueil de la soirée blackminton.** Il voit les inscrits et encaisse en espèces (`blackminton:payments:write`), rien d'autre. Offrir un joueur, le corriger, le retirer ou annuler un paiement restent aux organisateurs (`blackminton:evenings:write`). Il existe pour confier l'accueil à un bénévole, depuis son téléphone, sans lui ouvrir l'agenda ni l'organisation de la soirée.
 
 **`membre` est un socle, pas un métier.** Il ne correspond à aucune fonction : c'est le rôle attribué à un compte créé sans rôle explicite, pour qu'il puisse ouvrir son tableau de bord sans détenir le moindre droit métier. D'où son libellé « Accès minimal » à l'écran.
 
@@ -70,6 +72,10 @@ Les droits s'attribuent par fonction dans l'association, pas permission par perm
 | Réglages (accueil) | | | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Gestion des accès | | | | | | ✓ | ✓ |
 | Usurpation | | | | | | | ✓ |
+| Soirée blackminton — organisation | | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| Soirée blackminton — encaissement en espèces | | ✓ | | ✓ | ✓ | ✓ | ✓ |
+
+Le rôle **Caissier·ère** n'a pas de colonne : il ne porte que le tableau de bord, l'aide, la lecture de la soirée blackminton et l'encaissement en espèces à son accueil.
 
 Trois lectures de ce tableau méritent d'être dites.
 

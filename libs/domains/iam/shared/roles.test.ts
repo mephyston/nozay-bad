@@ -124,6 +124,17 @@ describe('définition des rôles', () => {
     }
   });
 
+  it("limite le caissier à l'accueil de la soirée blackminton", () => {
+    expect([...ROLE_PERMISSIONS.caissier].sort()).toEqual([
+      'blackminton:evenings:read',
+      'blackminton:payments:write',
+      'dashboard:overview:read',
+      'help:docs:read'
+    ]);
+    // Offrir, corriger, retirer un joueur ou clôturer : c'est organiser la soirée.
+    expect(ROLE_PERMISSIONS.caissier).not.toContain('blackminton:evenings:write');
+  });
+
   it("n'accorde aucune écriture comptable à la présidence (séparation des tâches)", () => {
     const writes: Permission[] = [
       'accounting:ledger:write',

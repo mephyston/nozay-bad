@@ -33,7 +33,7 @@
   <Tabs.Content value="inscrits">
     <EcranDistant domaine="blackminton" ecran="registrations" parametres={{ event: eventId }}>
       {#snippet pret(d)}
-        <BlackmintonDesk eventId={d.eventId} roster={d.roster} canWrite={d.canWrite} />
+        <BlackmintonDesk eventId={d.eventId} roster={d.roster} canWrite={d.canWrite} canCollect={d.canCollect} />
       {/snippet}
     </EcranDistant>
   </Tabs.Content>

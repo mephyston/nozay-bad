@@ -490,11 +490,14 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
 
   // ── Soirée blackminton ─────────────────────────────────────────────────────
   // L'écran des organisateurs dans l'admin. La soirée se crée à la première lecture.
+  { method: 'GET', path: '/blackminton/events/next', permission: 'blackminton:evenings:read', feature: 'blackminton' },
   { method: 'GET', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:read', feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'GET', path: '/blackminton/events/:eventId/registrations', permission: 'blackminton:evenings:read', feature: 'blackminton' },
-  // L'accueil encaisse depuis l'admin (RF-BLK-004) ; la caisse sera ajoutée avec son écran.
-  { method: 'POST', path: '/blackminton/events/:eventId/payments', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // L'accueil encaisse depuis l'admin (RF-BLK-004), y compris le rôle Caissier·ère, en espèces.
+  { method: 'POST', path: '/blackminton/events/:eventId/payments', permission: 'blackminton:payments:write', feature: 'blackminton' },
+  // Offrir n'est pas encaisser : réservé aux organisateurs, jamais au rôle Caissier·ère.
+  { method: 'POST', path: '/blackminton/events/:eventId/offers', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/payments/:paymentId/cancel', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // Modifier, inscrire sur place, retirer : l'organisateur, depuis l'admin (RF-BLK-002).
   { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', feature: 'blackminton' },

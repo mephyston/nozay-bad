@@ -1,14 +1,15 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { Button, Checkbox, ErrorAlert, ResponsiveSheet, uiConfirm } from '@nba/ui';
-  import { Banknote, CreditCard, Gift, UserPlus } from '@lucide/svelte';
+  import { Banknote, Gift, UserPlus } from '@lucide/svelte';
   import { methodLabel, paymentDisplay, type DeskPlayer } from '../../shared/payments';
   import { euros } from '../../shared/labels';
-  import { cancelPayment, pay } from './desk-api';
+  import { cancelPayment, offer, pay } from './desk-api';
 
   /**
    * L'accueil d'un groupe (RF-BLK-004) : ceux qui doivent sont cochés, on encaisse le tout
-   * d'un geste ou un joueur à la fois. Le paiement vaut pointage.
+   * d'un geste ou un joueur à la fois. Le paiement vaut pointage. Dans l'admin, on encaisse en
+   * espèces ou l'on offre : SumUp passe par l'application caisse, d'où son retour revient.
    */
   let {
     open = $bindable(false),
@@ -17,6 +18,8 @@
     players,
     endpoint,
     canCancel = false,
+    canCollect = false,
+    canOffer = false,
     closed = false,
     onchanged,
     onEditPlayer,
@@ -28,6 +31,9 @@
     players: DeskPlayer[];
     endpoint: string;
     canCancel?: boolean;
+    /** Encaisser en espèces (rôle Caissier·ère compris) ; offrir est réservé aux organisateurs. */
+    canCollect?: boolean;
+    canOffer?: boolean;
     closed?: boolean;
     onchanged: () => void;
     /** Modifier un joueur, ajouter un arrivant au groupe : fournis par l'écran qui compose. */
@@ -65,12 +71,12 @@
 
   const basculer = (id: number, v: boolean) => (selection = v ? [...selection, id] : selection.filter((x) => x !== id));
 
-  async function encaisser(method: 'cash' | 'sumup' | 'offered') {
+  async function encaisser(mode: 'cash' | 'offered') {
     if (!selection.length) return;
     busy = true;
     error = '';
     try {
-      const out = await pay(endpoint, eventId, selection, method);
+      const out = mode === 'cash' ? await pay(endpoint, eventId, selection) : await offer(endpoint, eventId, selection);
       notice = out.skipped.join(' ');
       onchanged();
       if (!notice) open = false;
@@ -101,7 +107,7 @@
     {#each players as p (p.id)}
       {@const d = paymentDisplay(p.payment, p.priceCents)}
       <li class="flex items-start gap-3 py-3">
-        {#if doit(p) && !closed}
+        {#if doit(p) && !closed && (canCollect || canOffer)}
           <Checkbox class="mt-1" checked={selection.includes(p.id)} onCheckedChange={(v) => basculer(p.id, v === true)} aria-label={`Encaisser ${p.firstName}`} />
         {/if}
         <div class="min-w-0 flex-1">
@@ -133,14 +139,14 @@
   {#if error}<ErrorAlert message={error} />{/if}
 
   {#snippet footer()}
-    {#if !closed && players.some(doit)}
+    {#if !closed && players.some(doit) && (canCollect || canOffer)}
       <div class="w-full space-y-2">
         <p class="text-center text-sm">À encaisser : <strong class="text-lg">{euros(total)}</strong></p>
-        <div class="grid grid-cols-3 gap-2">
-          <Button disabled={busy || !selection.length} onclick={() => encaisser('cash')}><Banknote />Espèces</Button>
-          <Button disabled={busy || !selection.length} onclick={() => encaisser('sumup')}><CreditCard />SumUp</Button>
-          <Button variant="outline" disabled={busy || !selection.length} onclick={() => encaisser('offered')}><Gift />Offert</Button>
+        <div class="grid gap-2" class:grid-cols-2={canCollect && canOffer}>
+          {#if canCollect}<Button disabled={busy || !selection.length} onclick={() => encaisser('cash')}><Banknote />Espèces</Button>{/if}
+          {#if canOffer}<Button variant="outline" disabled={busy || !selection.length} onclick={() => encaisser('offered')}><Gift />Offert</Button>{/if}
         </div>
+        <p class="text-muted-foreground text-center text-xs">Par carte : depuis l'application caisse.</p>
       </div>
     {/if}
   {/snippet}

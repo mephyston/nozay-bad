@@ -2,6 +2,12 @@
 
 exports[`matrice des droits > correspond à l’instantané validé 1`] = `
 {
+  "caissier": [
+    "blackminton:evenings:read",
+    "blackminton:payments:write",
+    "dashboard:overview:read",
+    "help:docs:read",
+  ],
   "coach": [
     "accounting:cash-receipts:write",
     "accounting:config:read",
@@ -37,6 +43,7 @@ exports[`matrice des droits > correspond à l’instantané validé 1`] = `
   "communication": [
     "blackminton:evenings:read",
     "blackminton:evenings:write",
+    "blackminton:payments:write",
     "cms:media:delete",
     "cms:media:read",
     "cms:media:write",
@@ -83,6 +90,7 @@ exports[`matrice des droits > correspond à l’instantané validé 1`] = `
     "ai:assistant:use",
     "blackminton:evenings:read",
     "blackminton:evenings:write",
+    "blackminton:payments:write",
     "buvette:items:read",
     "buvette:sessions:read",
     "buvette:settings:read",
@@ -137,6 +145,7 @@ exports[`matrice des droits > correspond à l’instantané validé 1`] = `
     "accounting:seasons:read",
     "blackminton:evenings:read",
     "blackminton:evenings:write",
+    "blackminton:payments:write",
     "cms:media:read",
     "cms:media:write",
     "cms:nav:read",
@@ -199,6 +208,7 @@ exports[`matrice des droits > correspond à l’instantané validé 1`] = `
     "ai:assistant:use",
     "blackminton:evenings:read",
     "blackminton:evenings:write",
+    "blackminton:payments:write",
     "buvette:cards:read",
     "buvette:cards:write",
     "buvette:items:read",
@@ -297,6 +307,7 @@ exports[`matrice des droits > correspond à l’instantané validé 1`] = `
     "ai:assistant:use",
     "blackminton:evenings:read",
     "blackminton:evenings:write",
+    "blackminton:payments:write",
     "buvette:cards:read",
     "buvette:cards:write",
     "buvette:items:read",

@@ -11,7 +11,7 @@ Trois applications s'appuient sur lui :
 
 - **le portail** (`blackminton.nozaybad.fr`, app `apps/blackminton`), pour les joueurs : inscription, équipe, suivi public et écran projeté ;
 - **l'admin**, pour les organisateurs, avec la permission « Organiser la soirée » : réglages, inscrits, accueil, formation des équipes, tournoi et scores ;
-- **la caisse**, pour l'écran « Accueil » : il enregistre les mêmes paiements que l'admin.
+- **la caisse**, pour l'écran « Accueil » : c'est là qu'on accueille et encaisse, en espèces ou par SumUp. L'admin enregistre les mêmes paiements, en espèces seulement, y compris avec le rôle « Caissier·ère ».
 
 **Rattachement à l'agenda.** Une soirée est un rendez-vous de l'agenda (domaine `events`) de catégorie « Soirée blackminton ». Le domaine ne garde que son identifiant. Le titre, la date et la publication sur le site restent ceux de l'agenda. C'est `apps/api` qui compose les deux domaines.
 
@@ -39,6 +39,7 @@ Trois applications s'appuient sur lui :
 | **Joueur en recherche d'équipe** | Joueur inscrit au tournoi qui laisse l'organisateur lui proposer une équipe. | État du joueur |
 | **Clôture des inscriptions** | Le moment où les joueurs ne peuvent plus rien modifier eux-mêmes, par défaut la veille à minuit. Ensuite, seul l'organisateur modifie. | `datetime` |
 | **Limite sur place** | L'heure jusqu'à laquelle l'organisateur ajoute des inscrits le jour même. C'est aussi l'heure de formation des équipes (19h45 par défaut). | `time` |
+| **Caissier·ère** | Rôle de l'admin d'un bénévole de l'accueil : il voit les inscrits et encaisse en espèces, sans rien organiser. | Rôle (`caissier`) |
 | **Paiement** | L'encaissement de la formule d'un joueur, en espèces, par SumUp ou offert. Il vaut pointage de présence. | `Enum` (`cash`, `sumup`, `offered`) |
 | **Rotation** | Un créneau pendant lequel tous les terrains jouent un match chacun. Sa durée est celle d'un match (12 min par défaut). | Durée |
 | **Format** | La structure du tournoi choisie par l'organisateur : taille des poules, nombre de phases de poules, classement complet ou partiel des tableaux. | `Entity` |
