@@ -5,3 +5,4 @@ export type { Roster } from '../list-registrations/dto';
 export { default as PlayerSheet } from '../edit-player/ui/PlayerSheet.svelte';
 export { default as OnsiteSheet } from '../add-onsite-player/ui/OnsiteSheet.svelte';
 export { removePlayer } from '../remove-player/ui/remove-api';
+export { TEAM_MAX } from './teams';

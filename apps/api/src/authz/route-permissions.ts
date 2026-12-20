@@ -507,6 +507,8 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'DELETE', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Placer un joueur dans une équipe : organisateurs, et la caisse qui tient l'accueil (RF-BLK-005).
+  { method: 'POST', path: '/blackminton/events/:eventId/players/:playerId/team', permission: 'blackminton:evenings:write', callers: ['caisse'], feature: 'blackminton' },
   // `blackminton` : Worker du portail des joueurs, ouvert aux externes. Il vérifie l'adresse
   // par code et tient la session. La soirée publique ne porte ni nom ni courriel.
   { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },

@@ -16,6 +16,7 @@ import { createEditPlayerRoute } from './edit-player/route';
 import { createAddOnsitePlayerRoute } from './add-onsite-player/route';
 import { createRemovePlayerRoute } from './remove-player/route';
 import { createPayByCardRoute } from './pay-by-card/route';
+import { createPlacePlayerRoute } from './place-player/route';
 import type { BlackmintonDeps } from './shared/routes';
 
 export type Bindings = { DB: D1Database };
@@ -54,5 +55,6 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createAddOnsitePlayerRoute(deps));
   router.route('/', createRemovePlayerRoute(deps));
   router.route('/', createPayByCardRoute(deps));
+  router.route('/', createPlacePlayerRoute(deps));
   return router;
 }

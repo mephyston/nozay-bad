@@ -134,6 +134,14 @@ export const ECRANS: Record<string, Ecran> = {
           body: Object.fromEntries([...JOUEUR, 'isMinor', 'email', 'registrantId', 'teamId'].filter((cle) => data[cle] !== undefined).map((cle) => [cle, data[cle]]))
         })
       },
+      placePlayer: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/players/${identifiant(data.playerId, 'de joueur')}/team`,
+          method: 'POST',
+          body: { teamId: data.teamId === null ? null : identifiant(data.teamId, "d'équipe") }
+        })
+      },
       removePlayer: {
         permission: 'blackminton:evenings:write',
         route: (data) => ({

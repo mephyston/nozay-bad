@@ -23,13 +23,16 @@
 **Proposition de l'outil**, dans cet ordre :
 1. **Compléter.** Les équipes complétables de moins de 3 joueurs présents reçoivent des joueurs en recherche d'équipe, en commençant par l'équipe la plus faible, jusqu'à 3 joueurs. Celles de 3 à 5 joueurs ne sont complétées que s'il reste des joueurs une fois l'étape 2 faite.
 2. **Former.** Les joueurs restants forment des équipes de 4. S'il en reste 3, ils forment une équipe de 3. S'il en reste 1 ou 2, ils complètent des équipes formées jusqu'à 5. Les forces des équipes formées sont aussi proches que possible, avec un confirmé au plus par équipe tant que c'est possible.
-3. **Signaler** les équipes non complétables de moins de 3 joueurs présents : l'organisateur les complète à la main, les fusionne avec une autre ou les retire du tournoi.
+3. **Viser un nombre pair d'équipes.** Le tournoi fait jouer toutes les équipes à chaque tour (RF-BLK-006) : avec un nombre impair, l'une d'elles est au repos. Si le nombre d'équipes est impair, l'outil propose, quand c'est possible, de couper une équipe formée de 6 en deux équipes de 3, ou de former une équipe de 3 de plus avec les joueurs en recherche d'équipe.
+4. **Signaler** les équipes non complétables de moins de 3 joueurs présents : l'organisateur les complète à la main, les fusionne avec une autre ou les retire du tournoi.
 
-Les équipes formées reçoivent un nom provisoire, « Équipe 1 », « Équipe 2 »…, que l'organisateur peut changer. Avant le lancement, il désigne un capitaine adulte dans chaque équipe qui n'en a pas (RF-BLK-003).
+Les équipes formées reçoivent un nom tiré au sort, comme toute équipe (RF-BLK-003). Avant le lancement, il désigne un capitaine adulte dans chaque équipe qui n'en a pas (RF-BLK-003).
 
 **L'organisateur décide.** La proposition s'affiche avant d'être appliquée. L'organisateur peut déplacer un joueur, relancer la proposition ou l'appliquer. Après application, il peut encore déplacer des joueurs tant que le tournoi n'a pas commencé (RF-BLK-006).
 
-**Arrivées tardives.** Un joueur arrivé après la formation est ajouté à la main à une équipe de moins de 6 joueurs.
+**Placer à la main.** Depuis l'admin (organisateurs) ou depuis la caisse (accueil), à toute heure jusqu'à la clôture de la soirée, un joueur inscrit au tournoi peut être placé dans n'importe quelle équipe de moins de 6 joueurs, complétable ou non, changé d'équipe, ou remis en recherche d'équipe. Le placement se fait joueur par joueur : les mineurs d'un inscripteur ne le suivent pas. Le joueur sorti perd le capitanat s'il l'avait ; une équipe restée sans adulte est dissoute et ses joueurs repassent en recherche d'équipe (RF-BLK-003).
+
+**Arrivées tardives.** Un joueur arrivé après la formation est placé ainsi dans une équipe de moins de 6 joueurs.
 
 ---
 
@@ -66,4 +69,25 @@ Fonctionnalité: Formation des équipes
   Scénario: La proposition n'est rien tant qu'elle n'est pas appliquée
     Quand l'organisateur lance la proposition puis quitte l'écran sans l'appliquer
     Alors aucune équipe n'est modifiée
+
+  Scénario: Placer un joueur depuis la caisse
+    Étant donné Léa, en recherche d'équipe, et « Les Comètes » avec 5 joueurs
+    Quand l'accueil place Léa dans « Les Comètes » depuis la caisse
+    Alors Léa est dans « Les Comètes », qui compte 6 joueurs
+
+  Scénario: Une équipe pleine refuse
+    Étant donné « Bad Guys » avec 6 joueurs
+    Quand l'organisateur y place Hugo
+    Alors le placement est refusé : 6 joueurs au plus
+
+  Scénario: Le dernier adulte change d'équipe
+    Étant donné « Les Éclairs » avec Alice, capitaine, et Jade, sa fille mineure
+    Quand l'organisateur place Alice dans « Les Comètes »
+    Alors « Les Éclairs » est dissoute
+    Et Jade passe en recherche d'équipe
+
+  Scénario: Viser un nombre pair d'équipes
+    Étant donné 7 équipes, dont une de 6 joueurs formée par l'outil
+    Quand l'outil propose la formation
+    Alors il propose de couper l'équipe de 6 en deux équipes de 3
 ```

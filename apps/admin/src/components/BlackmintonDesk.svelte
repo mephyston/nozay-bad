@@ -95,7 +95,7 @@
 {/if}
 
 {#if joueur}
-  <PlayerSheet bind:open={modif} {eventId} player={joueur} prices={roster.prices} {endpoint} onchanged={relire} onremove={retirer} />
+  <PlayerSheet bind:open={modif} {eventId} player={joueur} prices={roster.prices} teams={roster.teams} {endpoint} onchanged={relire} onremove={retirer} />
 {/if}
 
 <OnsiteSheet
