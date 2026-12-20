@@ -8,7 +8,14 @@ import type { Roster, RosterGroup, RosterPlayer } from '../dto';
 export interface RosterLine extends ListRowModel {
   id: number;
   groupKey: string;
+  /** Le groupe que l'accueil ouvre : celui de l'inscripteur. */
+  leadId: number;
 }
+
+/** La section qui réunit les inscriptions individuelles : une section chacune émiettait la liste. */
+export const SOLO = 'individuelles';
+
+const keyOf = (g: RosterGroup) => (g.players.length === 1 ? SOLO : String(g.leadId));
 
 export { TEAM_MAX };
 
@@ -31,7 +38,8 @@ export function toLine(p: RosterPlayer, group: RosterGroup): RosterLine {
   const photo = p.photoConsent ? '' : ' · pas de photo';
   return {
     id: p.id,
-    groupKey: String(group.leadId),
+    groupKey: keyOf(group),
+    leadId: group.leadId,
     title: `${p.firstName} ${p.lastName}`,
     ...accueil(p),
     // L'âge et l'adresse passent en sous-titre : à droite, l'état du paiement.
@@ -45,8 +53,10 @@ export function filterGroups(groups: RosterGroup[], terme: string): RosterGroup[
   return groups.filter((g) => g.players.some((p) => correspondA(terme, p.firstName, p.lastName, `${p.firstName} ${p.lastName}`, p.email ?? '', p.teamName ?? '')));
 }
 
+/** Les groupes d'abord, puis les inscriptions individuelles réunies en une section. */
 export function lines(groups: RosterGroup[]): RosterLine[] {
-  return groups.flatMap((g) => g.players.map((p) => toLine(p, g)));
+  const ordered = [...groups.filter((g) => g.players.length > 1), ...groups.filter((g) => g.players.length === 1)];
+  return ordered.flatMap((g) => g.players.map((p) => toLine(p, g)));
 }
 
 /**
@@ -55,19 +65,23 @@ export function lines(groups: RosterGroup[]): RosterLine[] {
  * groupe à annoncer.
  */
 export function groupLabel(groups: RosterGroup[], key: string): string {
+  if (key === SOLO) {
+    const n = groups.filter((g) => g.players.length === 1).length;
+    return n > 1 ? `Inscriptions individuelles · ${n} joueurs` : 'Inscription individuelle';
+  }
   const g = groups.find((x) => String(x.leadId) === key);
   if (!g) return '';
   const lead = g.players[0];
-  if (g.players.length === 1) return 'Inscription individuelle';
   const de = /^[aeiouyhàâäéèêëîïôöûü]/i.test(lead.firstName) ? "d'" : 'de ';
   return `Groupe ${de}${lead.firstName} · ${g.players.length} joueurs`;
 }
 
 /** À droite de l'intitulé : ce que le groupe doit encore, ou « réglé ». */
 export const groupTotal = (groups: RosterGroup[], key: string) => {
-  const g = groups.find((x) => String(x.leadId) === key);
-  if (!g) return undefined;
-  return g.dueCents > 0 ? `${euros(g.dueCents)} à encaisser` : 'réglé';
+  const membres = key === SOLO ? groups.filter((g) => g.players.length === 1) : groups.filter((x) => String(x.leadId) === key);
+  if (membres.length === 0) return undefined;
+  const due = membres.reduce((s, g) => s + g.dueCents, 0);
+  return due > 0 ? `${euros(due)} à encaisser` : 'réglé';
 };
 
 /** Les chiffres en tête d'écran. */

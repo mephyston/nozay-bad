@@ -52,7 +52,7 @@
           value={ligne.value}
           valueTone={ligne.valueTone}
           valueCaption={ligne.valueCaption}
-          onclick={onOpenGroup ? () => onOpenGroup(Number(ligne.groupKey)) : undefined}
+          onclick={onOpenGroup ? () => onOpenGroup(ligne.leadId) : undefined}
           chevron={onOpenGroup ? undefined : 'none'}
         />
       {/snippet}
