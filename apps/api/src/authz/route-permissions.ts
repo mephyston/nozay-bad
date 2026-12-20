@@ -511,6 +511,7 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'GET', path: '/blackminton/events/:eventId/team-formation', permission: 'blackminton:evenings:read', feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/team-formation', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/events/:eventId/teams/:teamId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/team-moves', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // Le suivi public du portail lit le même tournoi : il n'y a là que des noms d'équipe.
   { method: 'GET', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:write', feature: 'blackminton' },

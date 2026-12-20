@@ -18,17 +18,21 @@
 
 **Qui compte.** Seuls les joueurs présents, c'est-à-dire payés ou offerts (RF-BLK-004), inscrits au tournoi, entrent dans la formation. Un absent reste inscrit mais n'est placé nulle part.
 
+**Un groupe joue ensemble.** Les joueurs inscrits ensemble, par un même inscripteur (RF-BLK-002), veulent jouer dans la même équipe. L'outil ne les sépare jamais ; seul l'organisateur peut le faire, à la main. Un groupe de plus de 6 joueurs est coupé en parts de 6.
+
 **Valeur d'un niveau.** Débutant = 1, intermédiaire = 2, confirmé = 3. La force d'une équipe est la moyenne des valeurs de ses joueurs présents.
 
 **Proposition de l'outil**, dans cet ordre :
 1. **Compléter.** Les équipes complétables de moins de 3 joueurs présents reçoivent des joueurs en recherche d'équipe, en commençant par l'équipe la plus faible, jusqu'à 3 joueurs. Celles de 3 à 5 joueurs ne sont complétées que s'il reste des joueurs une fois l'étape 2 faite.
-2. **Former.** Les joueurs restants forment des équipes de 4. S'il en reste 3, ils forment une équipe de 3. S'il en reste 1 ou 2, ils complètent des équipes formées jusqu'à 5. Les forces des équipes formées sont aussi proches que possible, avec un confirmé au plus par équipe tant que c'est possible.
+2. **Former.** Les joueurs restants forment des équipes de 4. Les groupes sont placés d'abord, chacun dans l'équipe qui a le plus de place ; une équipe peut monter à 5, puis 6, plutôt que de couper un groupe. S'il en reste 3, ils forment une équipe de 3. S'il en reste 1 ou 2, ils complètent des équipes formées jusqu'à 5. Les forces des équipes formées sont aussi proches que possible, avec un confirmé au plus par équipe tant que c'est possible.
 3. **Viser un nombre pair d'équipes.** Le tournoi fait jouer toutes les équipes à chaque tour (RF-BLK-006) : avec un nombre impair, l'une d'elles est au repos. L'outil choisit le nombre d'équipes à former pour que le total des équipes engagées soit pair : d'abord avec des équipes de 3 à 5, à défaut de 3 à 6. Si aucun choix ne le permet, le total reste impair.
 4. **Signaler** les équipes non complétables de moins de 3 joueurs présents : l'organisateur les complète à la main, les fusionne avec une autre ou les retire du tournoi.
 
 Les équipes formées reçoivent un nom tiré au sort, comme toute équipe (RF-BLK-003). Avant le lancement, il désigne un capitaine adulte dans chaque équipe qui n'en a pas (RF-BLK-003).
 
 **L'organisateur décide.** La proposition s'affiche, dans l'onglet Équipes de l'admin, avant d'être appliquée. L'organisateur peut déplacer un joueur, relancer la proposition (l'ordre change entre joueurs de même niveau) ou l'appliquer. Une fois le tournoi lancé, la proposition n'est plus offerte. Après application, il peut encore déplacer des joueurs tant que le tournoi n'a pas commencé (RF-BLK-006).
+
+**Glisser-déposer.** Dans l'onglet Équipes de l'admin, sur ordinateur, l'organisateur glisse un groupe par son en-tête (tout le groupe passe, ou personne) ou un joueur par son nom (lui seul) vers une autre équipe, vers « Sans équipe », ou vers « Nouvelle équipe », qui crée une équipe complétable au nom tiré au sort. Une équipe qui dépasserait 6 joueurs refuse le dépôt. Une fois le tournoi lancé, plus rien ne se glisse.
 
 **Placer à la main.** Depuis l'admin (organisateurs) ou depuis la caisse (accueil), à toute heure jusqu'à la clôture de la soirée, un joueur inscrit au tournoi peut être placé dans n'importe quelle équipe de moins de 6 joueurs, complétable ou non, changé d'équipe, ou remis en recherche d'équipe. Le placement se fait joueur par joueur : les mineurs d'un inscripteur ne le suivent pas. Le joueur sorti perd le capitanat s'il l'avait ; une équipe restée sans adulte est dissoute et ses joueurs repassent en recherche d'équipe (RF-BLK-003).
 
@@ -91,4 +95,26 @@ Fonctionnalité: Formation des équipes
     Quand l'organisateur lance la proposition
     Alors l'outil forme 3 équipes de 3, pour 8 équipes en tout
     Et non 2 équipes de 5 et 4, qui en feraient 7
+
+  Scénario: Un groupe inscrit ensemble reste ensemble
+    Étant donné Léa, qui a inscrit Tom et Zoé, tous trois présents et sans équipe
+    Quand l'organisateur lance la proposition
+    Alors Léa, Tom et Zoé sont dans la même équipe
+
+  Scénario: Glisser tout un groupe
+    Étant donné Léa et Tom, inscrits ensemble, dans « Les Comètes », dont Léa est capitaine
+    Quand l'organisateur glisse leur groupe vers « Les Zèbres », qui compte 1 joueur
+    Alors Léa et Tom sont dans « Les Zèbres »
+    Et « Les Comètes » n'a plus de capitaine
+
+  Scénario: Un groupe trop nombreux pour l'équipe visée
+    Étant donné un groupe de 3 joueurs et « Les Zèbres », qui en compte 4
+    Quand l'organisateur glisse le groupe vers « Les Zèbres »
+    Alors le dépôt est refusé et personne ne bouge
+
+  Scénario: Former une équipe en glissant
+    Étant donné Jade, seule dans « Les Comètes »
+    Quand l'organisateur la glisse vers « Nouvelle équipe »
+    Alors Jade est dans une équipe nouvelle au nom tiré au sort
+    Et « Les Comètes », restée sans adulte, est dissoute
 ```

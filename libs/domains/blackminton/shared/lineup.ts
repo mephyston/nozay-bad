@@ -16,6 +16,8 @@ export interface LineupPlayer {
   /** Payé ou offert : présent (RF-BLK-004). */
   present: boolean;
   teamId: number | null;
+  /** Le groupe d'inscription (l'inscripteur) : un groupe veut jouer dans la même équipe (RF-BLK-005). */
+  groupId: number;
 }
 
 export interface LineupTeam {
@@ -59,7 +61,8 @@ export function buildLineup(players: PlayerRow[], teams: TeamRowLike[], paid: Ma
     level: p.level,
     isMinor: p.isMinor,
     present: (paid.get(p.id) ?? []).length > 0,
-    teamId: p.teamId
+    teamId: p.teamId,
+    groupId: p.registrantId ?? p.id
   });
   const tournament = players.filter((p) => includesTournament(p.formula)).map(view);
   return {

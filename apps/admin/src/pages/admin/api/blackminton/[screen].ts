@@ -193,6 +193,19 @@ export const ECRANS: Record<string, Ecran> = {
           method: 'POST',
           body: { teamId: data.teamId === null ? null : identifiant(data.teamId, "d'équipe") }
         })
+      },
+      // Le glisser-déposer : un joueur ou tout un groupe, vers une équipe, une nouvelle, ou hors des équipes.
+      movePlayers: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/team-moves`,
+          method: 'POST',
+          body: {
+            playerIds: joueurs(data.playerIds),
+            teamId: data.teamId === null || data.teamId === undefined ? null : identifiant(data.teamId, "d'équipe"),
+            ...(data.newTeam === true ? { newTeam: true } : {})
+          }
+        })
       }
     }
   },

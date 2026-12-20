@@ -44,14 +44,28 @@ export function formedCount(count: number, others: number): number {
   return closest(usual.filter(even)) ?? closest(range(TEAM_MIN, TEAM_MAX).filter(even)) ?? closest(usual) ?? 1;
 }
 
+/**
+ * Les présents en recherche d'équipe, par groupe d'inscription : un groupe veut jouer ensemble
+ * et ne se sépare jamais. Au-delà de 6, il est coupé en parts de 6. Les plus gros d'abord,
+ * puis les plus forts : les groupes trouvent leur place avant que les équipes ne se remplissent.
+ */
+function unitsOf(players: LineupPlayer[], essai: number): LineupPlayer[][] {
+  const groups = new Map<number, LineupPlayer[]>();
+  for (const p of players) groups.set(p.groupId, [...(groups.get(p.groupId) ?? []), p]);
+  const units = [...groups.values()].flatMap((g) => Array.from({ length: Math.ceil(g.length / TEAM_MAX) }, (_, i) => g.slice(i * TEAM_MAX, (i + 1) * TEAM_MAX)));
+  const mean = (u: LineupPlayer[]) => u.reduce((s, p) => s + levelValue(p), 0) / u.length;
+  return shuffled(units, essai + 1).sort((a, b) => b.length - a.length || mean(b) - mean(a));
+}
+
 export function proposeFormation(lineup: Lineup, essai = 0): Formation {
-  const order = (players: LineupPlayer[]) => shuffled(players, essai + 1).sort((a, b) => levelValue(b) - levelValue(a));
-  let free = order(lineup.seeking.filter((p) => p.present));
+  let free = unitsOf(lineup.seeking.filter((p) => p.present), essai);
   const present = new Map(lineup.teams.map((t) => [t.id, t.players.filter((p) => p.present)]));
   const completions = new Map<number, number[]>();
-  const add = (teamId: number, p: LineupPlayer) => {
-    completions.set(teamId, [...(completions.get(teamId) ?? []), p.id]);
-    present.set(teamId, [...(present.get(teamId) ?? []), p]);
+  const sizeOf = (teamId: number) => lineup.teams.find((t) => t.id === teamId)!.players.length + (completions.get(teamId)?.length ?? 0);
+  const add = (teamId: number, unit: LineupPlayer[]) => {
+    completions.set(teamId, [...(completions.get(teamId) ?? []), ...unit.map((p) => p.id)]);
+    present.set(teamId, [...present.get(teamId)!, ...unit]);
+    free = free.filter((u) => u !== unit);
   };
 
   // 1. Compléter les équipes complétables de moins de 3 présents, la plus faible d'abord.
@@ -59,48 +73,42 @@ export function proposeFormation(lineup: Lineup, essai = 0): Formation {
     .filter((t) => t.completable && t.present < TEAM_MIN && t.players.length < TEAM_MAX)
     .sort((a, b) => (a.strength ?? 0) - (b.strength ?? 0));
   for (const team of small) {
-    while (free.length > 0 && present.get(team.id)!.length < TEAM_MIN && team.players.length + (completions.get(team.id)?.length ?? 0) < TEAM_MAX) {
-      add(team.id, free.shift()!);
-    }
+    let unit: LineupPlayer[] | undefined;
+    while (present.get(team.id)!.length < TEAM_MIN && (unit = free.find((u) => sizeOf(team.id) + u.length <= TEAM_MAX))) add(team.id, unit);
   }
 
-  // 2. Former des équipes avec les autres, en serpentin par niveau : un confirmé par équipe tant que possible.
+  // 2. Former des équipes avec les autres : chaque groupe va dans l'équipe qui a le plus de
+  // place, à place égale la plus faible. Les joueurs seuls, rangés par niveau, équilibrent.
   const engaged = lineup.teams.filter((t) => present.get(t.id)!.length > 0).length;
-  const t = formedCount(free.length, engaged);
-  const newTeams: LineupPlayer[][] = Array.from({ length: t }, () => []);
-  const sizes = newTeams.map((_, i) => Math.floor(free.length / t) + (i < free.length % t ? 1 : 0));
-  let i = 0;
-  let step = 1;
-  for (const p of t > 0 ? free : []) {
-    while (newTeams[i].length >= sizes[i]) [i, step] = advance(i, step, t);
-    newTeams[i].push(p);
-    [i, step] = advance(i, step, t);
+  const count = free.reduce((n, u) => n + u.length, 0);
+  const t = formedCount(count, engaged);
+  const formed: LineupPlayer[][] = Array.from({ length: t }, () => []);
+  const sizes = formed.map((_, i) => Math.floor(count / Math.max(t, 1)) + (i < count % Math.max(t, 1) ? 1 : 0));
+  const left: LineupPlayer[][] = [];
+  for (const unit of t > 0 ? free : []) {
+    const room = (i: number, cap: number) => cap - formed[i].length;
+    const pick = (cap: (i: number) => number) =>
+      formed.map((_, i) => i).filter((i) => room(i, cap(i)) >= unit.length)
+        .sort((a, b) => room(b, cap(b)) - room(a, cap(a)) || (strengthOf(formed[a]) ?? 0) - (strengthOf(formed[b]) ?? 0))[0];
+    // D'abord dans la taille visée ; sinon jusqu'à 5, puis 6, plutôt que de couper un groupe.
+    const i = pick((k) => sizes[k]) ?? pick(() => 5) ?? pick(() => TEAM_MAX);
+    if (i === undefined) left.push(unit);
+    else formed[i].push(...unit);
   }
-  if (t > 0) free = [];
+  if (t > 0) free = left;
 
-  // Un ou deux restants : ils complètent les équipes complétables les plus petites, jusqu'à 5.
-  for (const p of [...free]) {
+  // 3. Les restants complètent les équipes complétables les plus petites, jusqu'à 5.
+  for (const unit of [...free]) {
     const target = lineup.teams
-      .filter((team) => team.completable && present.get(team.id)!.length >= 1 && team.players.length + (completions.get(team.id)?.length ?? 0) < 5)
+      .filter((team) => team.completable && present.get(team.id)!.length >= 1 && sizeOf(team.id) + unit.length <= 5)
       .sort((a, b) => present.get(a.id)!.length - present.get(b.id)!.length || (strengthOf(present.get(a.id)!) ?? 0) - (strengthOf(present.get(b.id)!) ?? 0))[0];
-    if (!target) break;
-    add(target.id, p);
-    free = free.filter((x) => x.id !== p.id);
+    if (target) add(target.id, unit);
   }
 
   return {
     completions: [...completions].map(([teamId, playerIds]) => ({ teamId, playerIds })),
-    newTeams: newTeams.map((team) => ({ playerIds: team.map((p) => p.id) })),
+    newTeams: formed.filter((team) => team.length > 0).map((team) => ({ playerIds: team.map((p) => p.id) })),
     incomplete: lineup.teams.filter((team) => present.get(team.id)!.length < TEAM_MIN).map((team) => team.id),
-    unplaced: free.map((p) => p.id)
+    unplaced: free.flat().map((p) => p.id)
   };
-}
-
-/** Le serpentin : 0, 1, … t−1, t−1, … 1, 0, 0, 1… */
-function advance(i: number, step: number, t: number): [number, number] {
-  if (t === 1) return [0, 1];
-  const next = i + step;
-  if (next >= t) return [t - 1, -1];
-  if (next < 0) return [0, 1];
-  return [next, step];
 }

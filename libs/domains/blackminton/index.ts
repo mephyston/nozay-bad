@@ -19,6 +19,7 @@ import { createPayByCardRoute } from './pay-by-card/route';
 import { createPlacePlayerRoute } from './place-player/route';
 import { createProposeTeamsRoute } from './propose-teams/route';
 import { createApplyFormationRoute } from './apply-formation/route';
+import { createMovePlayersRoute } from './move-players/route';
 import { createOrganizeTeamRoute } from './organize-team/route';
 import { createLaunchTournamentRoute } from './launch-tournament/route';
 import { createGetTournamentRoute } from './get-tournament/route';
@@ -68,6 +69,7 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createPlacePlayerRoute(deps));
   router.route('/', createProposeTeamsRoute(deps));
   router.route('/', createApplyFormationRoute(deps));
+  router.route('/', createMovePlayersRoute(deps));
   router.route('/', createOrganizeTeamRoute(deps));
   router.route('/', createLaunchTournamentRoute(deps));
   router.route('/', createGetTournamentRoute(deps));

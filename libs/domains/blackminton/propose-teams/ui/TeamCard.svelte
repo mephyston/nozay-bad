@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Badge, Button, Select } from '@nba/ui';
-  import { Crown, Shuffle } from '@lucide/svelte';
+  import { Shuffle } from '@lucide/svelte';
+  import PlayerUnits from './PlayerUnits.svelte';
   import type { LineupTeam } from '../../shared/lineup';
-  import { LEVEL_LABELS } from '../../shared/labels';
   import { TEAM_MAX, TEAM_MIN } from '../../shared/teams';
 
   /**
@@ -14,13 +14,18 @@
     canWrite = false,
     busy = false,
     onCaptain,
-    onRedraw
+    onRedraw,
+    onDrag,
+    onDragEnd
   }: {
     team: LineupTeam;
     canWrite?: boolean;
     busy?: boolean;
     onCaptain: (playerId: number | null) => void;
     onRedraw: () => void;
+    /** Le glisser-déposer : absent une fois le tournoi lancé. */
+    onDrag?: (ids: number[], e: DragEvent) => void;
+    onDragEnd?: () => void;
   } = $props();
 
   const adultes = $derived(team.players.filter((p) => !p.isMinor));
@@ -28,7 +33,7 @@
   const tropPetite = $derived(team.present < TEAM_MIN);
 </script>
 
-<article class="bg-card space-y-3 rounded-xl border p-4">
+<article class="bg-card h-full space-y-3 rounded-xl border p-4">
   <header class="space-y-1.5">
     <h3 class="font-semibold">{team.name}</h3>
     <p class="text-muted-foreground text-xs">
@@ -41,15 +46,7 @@
     </div>
   </header>
 
-  <ul class="space-y-1 text-sm">
-    {#each team.players as p (p.id)}
-      <li class="flex items-center gap-2" class:text-muted-foreground={!p.present}>
-        {#if team.captainPlayerId === p.id}<Crown class="text-primary size-3.5 shrink-0" aria-label="Capitaine" />{/if}
-        <span class="truncate">{p.firstName} {p.lastName}</span>
-        <span class="text-muted-foreground ml-auto shrink-0 text-xs">{p.level ? LEVEL_LABELS[p.level] : ''}{p.present ? '' : ' · absent'}</span>
-      </li>
-    {/each}
-  </ul>
+  <PlayerUnits players={team.players} captainId={team.captainPlayerId} {onDrag} {onDragEnd} />
 
   {#if canWrite}
     <div class="flex items-center gap-2 border-t pt-3">
