@@ -1,6 +1,7 @@
 <script lang="ts">
   import { PageHeader, Tabs } from '@nba/ui';
-  import { EveningSettings, RegistrationsRoster } from '@nba/blackminton-ui';
+  import { EveningSettings } from '@nba/blackminton-ui';
+  import BlackmintonDesk from './BlackmintonDesk.svelte';
   import EcranDistant from './EcranDistant.svelte';
 
   /*
@@ -32,7 +33,7 @@
   <Tabs.Content value="inscrits">
     <EcranDistant domaine="blackminton" ecran="registrations" parametres={{ event: eventId }}>
       {#snippet pret(d)}
-        <RegistrationsRoster roster={d.roster} />
+        <BlackmintonDesk eventId={d.eventId} roster={d.roster} canWrite={d.canWrite} />
       {/snippet}
     </EcranDistant>
   </Tabs.Content>

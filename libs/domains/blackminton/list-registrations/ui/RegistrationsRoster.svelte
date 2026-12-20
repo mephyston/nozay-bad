@@ -8,7 +8,7 @@
    * Les inscrits d'une soirée blackminton (RF-BLK-002) : chaque groupe sous celui qui l'a
    * ouvert, comme l'accueil les encaissera, puis les équipes. Lecture seule pour l'instant.
    */
-  let { roster }: { roster: Roster } = $props();
+  let { roster, onOpenGroup }: { roster: Roster; /** Appui sur un joueur : l'accueil de son groupe. */ onOpenGroup?: (leadId: number) => void } = $props();
 
   let terme = $state('');
   const groupes = $derived(filterGroups(roster.groups, terme));
@@ -17,7 +17,7 @@
 </script>
 
 <div class="space-y-6">
-  <dl class="grid grid-cols-2 gap-3 md:grid-cols-5">
+  <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
     {#each chiffres as c (c.label)}
       <div class="bg-card rounded-lg border p-3">
         <dt class="text-muted-foreground text-xs">{c.label}</dt>
@@ -45,7 +45,16 @@
       emptyDescription={terme ? undefined : 'Les inscriptions se prennent sur le portail de la soirée.'}
     >
       {#snippet listRow(ligne)}
-        <ListRow item={ligne} title={ligne.title} subtitle={ligne.subtitle} value={ligne.value} valueCaption={ligne.valueCaption} chevron="none" />
+        <ListRow
+          item={ligne}
+          title={ligne.title}
+          subtitle={ligne.subtitle}
+          value={ligne.value}
+          valueTone={ligne.valueTone}
+          valueCaption={ligne.valueCaption}
+          onclick={onOpenGroup ? () => onOpenGroup(Number(ligne.groupKey)) : undefined}
+          chevron={onOpenGroup ? undefined : 'none'}
+        />
       {/snippet}
     </ListView>
   </section>

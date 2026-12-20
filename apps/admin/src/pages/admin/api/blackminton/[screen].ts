@@ -62,12 +62,33 @@ export const ECRANS: Record<string, Ecran> = {
   registrations: {
     feature: 'blackminton',
     permission: 'blackminton:evenings:read',
-    charger: async (lire, _locals, params) => {
+    charger: async (lire, locals, params) => {
       const eventId = identifiant(params.get('event'), "d'événement");
       const liste = await lire.detail(`/blackminton/events/${eventId}/registrations`);
       if (liste.status === 400) throw new Refus("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.");
       if (!liste.ok) throw new Refus(introuvable(liste.status));
-      return { roster: liste.data };
+      return { eventId, roster: liste.data, canWrite: can(locals, 'blackminton:evenings:write') };
+    },
+    ecritures: {
+      // L'accueil (RF-BLK-004) : l'API refuse elle-même un joueur déjà réglé ou une soirée clôturée.
+      pay: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/payments`,
+          method: 'POST',
+          body: {
+            playerIds: Array.isArray(data.playerIds) ? data.playerIds.map((id: unknown) => identifiant(id, 'de joueur')) : [],
+            method: data.method
+          }
+        })
+      },
+      cancelPayment: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/payments/${identifiant(data.paymentId, 'de paiement')}/cancel`,
+          method: 'POST'
+        })
+      }
     }
   }
 };

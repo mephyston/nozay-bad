@@ -39,3 +39,9 @@ export class TeamNameTakenError extends AppError {
     super(`Le nom « ${name} » est déjà pris par une autre équipe.`, 409);
   }
 }
+
+export class EveningClosedError extends AppError {
+  constructor() {
+    super('La soirée est clôturée : plus aucun paiement ne peut être saisi ni annulé.', 409);
+  }
+}

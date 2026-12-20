@@ -4,19 +4,21 @@ import type { RosterGroup, RosterPlayer } from '../dto';
 
 const joueur = (o: Partial<RosterPlayer>): RosterPlayer => ({
   id: 1, firstName: 'Alice', lastName: 'Martin', email: 'alice@example.org', isMinor: false, formula: 'both', level: 'confirmed',
-  teamId: null, photoConsent: false, priceCents: 800, registrantId: null, teamName: null, isCaptain: false, registeredAt: '', ...o
+  teamId: null, photoConsent: false, priceCents: 800, registrantId: null, teamName: null, isCaptain: false, registeredAt: '',
+  payment: { paidCents: 0, dueCents: 800, status: 'unpaid', payments: [] }, ...o
 });
 
 describe('modèle de la liste des inscrits', () => {
   const groupe: RosterGroup = {
     leadId: 1,
     players: [joueur({}), joueur({ id: 2, firstName: 'Léo', email: null, isMinor: true, formula: 'tournament', teamName: 'Éclairs', registrantId: 1 })],
-    totalCents: 1300
+    totalCents: 1300,
+    dueCents: 1300
   };
 
   it("signale un joueur du tournoi sans équipe et nomme l'équipe des autres", () => {
-    expect(toLine(groupe.players[0], groupe)).toMatchObject({ subtitle: "Les deux confirmé · en recherche d'équipe · pas de photo", value: '8 €', valueCaption: 'alice@example.org' });
-    expect(toLine(groupe.players[1], groupe)).toMatchObject({ subtitle: 'Tournoi confirmé · Éclairs · pas de photo', valueCaption: 'mineur' });
+    expect(toLine(groupe.players[0], groupe)).toMatchObject({ subtitle: "Les deux confirmé · en recherche d'équipe · pas de photo · alice@example.org", value: '8 €', valueCaption: 'à payer' });
+    expect(toLine(groupe.players[1], groupe)).toMatchObject({ subtitle: 'Tournoi confirmé · Éclairs · pas de photo · mineur' });
   });
 
   it('une recherche sur un enfant rend tout son groupe, sans tenir compte des accents', () => {

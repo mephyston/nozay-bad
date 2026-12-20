@@ -88,6 +88,7 @@ describe("autorisation de l'API", () => {
     it("le portail n'atteint ni les réglages de la soirée, ni le reste de l'API", async () => {
       expect((await callAs(asPortal, '/blackminton/events/1/evening')).status).toBe(403);
       expect((await callAs(asPortal, '/blackminton/events/1/registrations')).status).toBe(403);
+      expect((await callAs({ 'x-caller': 'caisse', 'x-user-email': 'benevole@example.org' }, '/blackminton/events/1/registrations')).status).toBe(403);
       expect((await callAs(asPortal, '/members')).status).toBe(403);
       expect((await callAs(asPortal, '/buvette/items')).status).toBe(403);
     });

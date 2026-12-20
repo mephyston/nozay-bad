@@ -1,4 +1,5 @@
 import type { PlayerView } from '../shared/player-view';
+import type { PaymentState } from '../shared/payments';
 
 /** Un inscrit vu par les organisateurs : son adresse, son équipe, la date de son inscription. */
 export interface RosterPlayer extends PlayerView {
@@ -6,6 +7,7 @@ export interface RosterPlayer extends PlayerView {
   teamName: string | null;
   isCaptain: boolean;
   registeredAt: string;
+  payment: PaymentState;
 }
 
 /** Un groupe : un inscripteur et ceux qu'il a inscrits, ce que l'accueil encaissera ensemble. */
@@ -14,6 +16,8 @@ export interface RosterGroup {
   leadId: number;
   players: RosterPlayer[];
   totalCents: number;
+  /** Ce que le groupe doit encore, à l'accueil. */
+  dueCents: number;
 }
 
 export interface RosterTeam {
@@ -43,4 +47,8 @@ export interface Roster {
   /** Mineurs inscrits deux fois par le même inscripteur (même prénom, même nom) : à trancher. */
   minorDuplicates: { firstName: string; lastName: string; ids: number[] }[];
   totalCents: number;
+  /** L'accueil : présents (payés ou offerts), encaissé par mode, et ce qui reste à encaisser. */
+  desk: { present: number; offered: number; cashCents: number; sumupCents: number; dueCents: number };
+  /** Soirée clôturée : plus aucun paiement (RF-BLK-004). */
+  closed: boolean;
 }

@@ -10,6 +10,8 @@ import { createCreateTeamRoute } from './create-team/route';
 import { createSetPlayerTeamRoute } from './set-player-team/route';
 import { createUpdateTeamRoute } from './update-team/route';
 import { createListRegistrationsRoute } from './list-registrations/route';
+import { createRecordPaymentsRoute } from './record-payments/route';
+import { createCancelPaymentRoute } from './cancel-payment/route';
 import type { BlackmintonDeps } from './shared/routes';
 
 export type Bindings = { DB: D1Database };
@@ -21,6 +23,8 @@ export type { RegisterPlayersInput, RegisterPlayersOutput, RegistrationNotice, A
 export type { MyRegistration } from './get-my-registration/dto';
 export type { PlayerView } from './shared/player-view';
 export type { TeamView } from './shared/team-view';
+export type { RecordPaymentsOutput } from './record-payments/handler';
+export type { PaymentState, PaymentStatus, PaymentLine } from './shared/payments';
 export type { Roster, RosterGroup, RosterPlayer, RosterTeam } from './list-registrations/dto';
 export { FORMULAS, LEVELS, PAYMENT_METHODS, type Formula, type Level, type PaymentMethod } from './shared/schema';
 
@@ -38,5 +42,7 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createSetPlayerTeamRoute(deps));
   router.route('/', createUpdateTeamRoute(deps));
   router.route('/', createListRegistrationsRoute(deps));
+  router.route('/', createRecordPaymentsRoute(deps));
+  router.route('/', createCancelPaymentRoute(deps));
   return router;
 }

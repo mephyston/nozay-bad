@@ -4,6 +4,8 @@ import { openEvening } from '../shared/open-evening';
 import { toPlayerView, type PlayerRow } from '../shared/player-view';
 import { teamNameKey, TEAM_MIN } from '../shared/teams';
 import type { Roster, RosterGroup, RosterPlayer } from './dto';
+import { PaymentRepository } from '../shared/payment.repository';
+import { isPresent, paymentState } from '../shared/payments';
 import { ListRegistrationsRepository } from './repository';
 
 /**
@@ -13,7 +15,7 @@ import { ListRegistrationsRepository } from './repository';
 export async function listRegistrations(db: Db, event: EventInfo | null | undefined, now: Date = new Date()): Promise<Roster> {
   const evening = await openEvening(db, event, now);
   const repo = new ListRegistrationsRepository();
-  const [rows, teamRows] = await Promise.all([repo.players(db, evening.id), repo.teams(db, evening.id)]);
+  const [rows, teamRows, paid] = await Promise.all([repo.players(db, evening.id), repo.teams(db, evening.id), new PaymentRepository().activeByPlayer(db, evening.id)]);
   const teams = new Map(teamRows.map((t) => [t.id, t]));
   const byId = new Map(rows.map((p) => [p.id, p]));
 
@@ -27,17 +29,20 @@ export async function listRegistrations(db: Db, event: EventInfo | null | undefi
   const groups = new Map<number, RosterGroup>();
   for (const p of rows) {
     const team = p.teamId ? teams.get(p.teamId) : undefined;
+    const view = toPlayerView(p, evening);
     const player: RosterPlayer = {
-      ...toPlayerView(p, evening),
+      ...view,
+      payment: paymentState(view.priceCents, paid.get(p.id) ?? []),
       registrantId: p.registrantId,
       teamName: team?.name ?? null,
       isCaptain: !!team && team.captainPlayerId === p.id,
       registeredAt: p.createdAt.toISOString()
     };
     const id = lead(p);
-    const group = groups.get(id) ?? { leadId: id, players: [], totalCents: 0 };
+    const group = groups.get(id) ?? { leadId: id, players: [], totalCents: 0, dueCents: 0 };
     group.players.push(player);
     group.totalCents += player.priceCents;
+    group.dueCents += player.payment.dueCents;
     groups.set(id, group);
   }
   // Dans un groupe, celui qui l'a ouvert passe en tête.
@@ -78,6 +83,20 @@ export async function listRegistrations(db: Db, event: EventInfo | null | undefi
     minorDuplicates: [...duplicates.values()]
       .filter((d) => d.length > 1)
       .map((d) => ({ firstName: d[0].firstName, lastName: d[0].lastName, ids: d.map((p) => p.id) })),
-    totalCents: list.reduce((sum, g) => sum + g.totalCents, 0)
+    totalCents: list.reduce((sum, g) => sum + g.totalCents, 0),
+    desk: desk(list.flatMap((g) => g.players)),
+    closed: evening.closedAt != null
+  };
+}
+
+function desk(players: RosterPlayer[]): Roster['desk'] {
+  const lines = players.flatMap((p) => p.payment.payments);
+  const sum = (m: string) => lines.filter((l) => l.method === m).reduce((s, l) => s + l.amountCents, 0);
+  return {
+    present: players.filter((p) => isPresent(p.payment)).length,
+    offered: players.filter((p) => p.payment.status === 'offered').length,
+    cashCents: sum('cash'),
+    sumupCents: sum('sumup'),
+    dueCents: players.reduce((s, p) => s + p.payment.dueCents, 0)
   };
 }
