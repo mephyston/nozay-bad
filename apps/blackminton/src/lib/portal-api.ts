@@ -1,5 +1,5 @@
 import { createApiClient } from '@nba/api-client';
-import type { MyRegistration, PublicEvening, RegisterPlayersInput, RegisterPlayersOutput } from '@nba/blackminton-api';
+import type { MyRegistration, PublicEvening, RegisterPlayersInput, RegisterPlayersOutput, TournamentView } from '@nba/blackminton-api';
 
 const client = (env: Record<string, any>) => createApiClient(env as any, { caller: 'blackminton' });
 
@@ -8,6 +8,14 @@ export async function nextEvening(env: Record<string, any>): Promise<PublicEveni
   const res = await client(env).fetch('http://localhost/blackminton/portal/evening');
   if (!res.ok) return null;
   const { data } = (await res.json()) as { data: PublicEvening | null };
+  return data;
+}
+
+/** Le tournoi de la soirée, en lecture seule : des noms d'équipe, aucun joueur (RF-BLK-007). */
+export async function tournament(env: Record<string, any>, eventId: number): Promise<TournamentView | null> {
+  const res = await client(env).fetch(`http://localhost/blackminton/events/${eventId}/tournament`);
+  if (!res.ok) return null;
+  const { data } = (await res.json()) as { data: TournamentView };
   return data;
 }
 

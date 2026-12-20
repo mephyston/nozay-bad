@@ -57,6 +57,8 @@ const economie = evening ? evening.prices.freePlay + evening.prices.tournament -
         {evening.registrationState === 'closed' && <p>Les inscriptions en ligne sont closes. Il reste possible de s'inscrire sur place, dans la limite annoncée.</p>}
       </section>
 
+      <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>
+
       {evening.rulesHtml && (
         <p class="text-sm"><a href="/conditions" class="text-primary underline">Conditions d'inscription et règlement du tournoi</a></p>
       )}

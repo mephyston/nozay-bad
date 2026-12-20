@@ -4,8 +4,8 @@ import { applySecurityHeaders } from './lib/security';
 import { isSameOrigin, json, resolveEnv, sessionSecret } from './lib/http';
 import { PLAYER_COOKIE, readCookie, verifyPlayerSession } from './lib/session';
 
-/** Lisibles sans session : l'accueil annonce la soirée à tout visiteur. */
-const OPEN_PAGES = new Set(['/', '/connexion', '/mentions-legales', '/confidentialite', '/cookies', '/conditions']);
+/** Lisibles sans session : l'accueil annonce la soirée à tout visiteur, le suivi du tournoi est public (RF-BLK-007). */
+const OPEN_PAGES = new Set(['/', '/connexion', '/mentions-legales', '/confidentialite', '/cookies', '/conditions', '/tournoi', '/ecran']);
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const env = resolveEnv<Record<string, any>>(context.locals);

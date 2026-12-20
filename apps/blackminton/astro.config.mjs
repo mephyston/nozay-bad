@@ -60,7 +60,7 @@ export default defineConfig({
         'jsqr',
         'qrcode-generator'
       ],
-      exclude: ['astro:transitions', '@astrojs/cloudflare', '@nba/ui', '@nba/club-ui']
+      exclude: ['astro:transitions', '@astrojs/cloudflare', '@nba/ui', '@nba/club-ui', '@nba/blackminton-ui']
     },
     ssr: { external: ['@astrojs/cloudflare'] }
   },

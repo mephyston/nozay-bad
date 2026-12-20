@@ -16,7 +16,8 @@ export default defineConfig({
       '@nba/runtime-env': path.resolve(__dirname, '../../libs/shared/runtime-env/src/index.ts'),
       '@nba/mailer': path.resolve(__dirname, '../../libs/shared/mailer/src/index.ts'),
       '@nba/otp': path.resolve(__dirname, '../../libs/shared/otp/src/index.ts'),
-      '@nba/blackminton-api': path.resolve(__dirname, '../../libs/domains/blackminton/index.ts')
+      '@nba/blackminton-api': path.resolve(__dirname, '../../libs/domains/blackminton/index.ts'),
+      '@nba/blackminton-ui': path.resolve(__dirname, '../../libs/domains/blackminton/shared/ui.ts')
     },
     conditions: ['browser']
   },

@@ -6,6 +6,7 @@
   // Nx ne lit pas les imports des fichiers .astro et .svelte (cf. scripts/check-nx-deps.js).
   "implicitDependencies": [
     "@nba/blackminton-api",
+    "@nba/blackminton-ui",
     "@nba/club",
     "@nba/mailer",
     "@nba/otp",
