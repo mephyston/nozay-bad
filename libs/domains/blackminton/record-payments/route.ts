@@ -7,7 +7,8 @@ import { eventIdParam, refuseInvalid } from '../shared/validation';
 import type { BlackmintonDeps } from '../shared/routes';
 
 const playerIds = Type.Array(Type.Integer({ minimum: 1 }), { minItems: 1, maxItems: 30 });
-const paymentBody = Type.Object({ playerIds, method: Type.Union([Type.Literal('cash'), Type.Literal('sumup')]) });
+// SumUp n'entre jamais par ici : seule la relecture chez SumUp l'enregistre (pay-by-card).
+const paymentBody = Type.Object({ playerIds, method: Type.Literal('cash') });
 const offerBody = Type.Object({ playerIds });
 
 /**

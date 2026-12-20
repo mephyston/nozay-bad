@@ -141,3 +141,29 @@ export const blackmintonPaymentsTable = sqliteTable('blackminton_payments', {
   index('blackminton_payments_evening_idx').on(table.eveningId),
   check('blackminton_payments_amount_check', sql`${table.amountCents} >= 0 AND (${table.method} <> 'offered' OR ${table.amountCents} = 0)`)
 ]);
+
+export const CARD_ATTEMPT_STATUSES = ['pending', 'successful', 'failed', 'expired'] as const;
+export type CardAttemptStatus = (typeof CARD_ATTEMPT_STATUSES)[number];
+
+/**
+ * Un envoi d'un montant vers l'application SumUp depuis l'accueil de la caisse (RF-BLK-004).
+ * Les joueurs encaissés et leur dû sont figés à l'envoi (`items`, JSON) : seule la relecture
+ * chez SumUp les fait entrer en paiements. `anomaly` : `amount`, SumUp a pris un autre
+ * montant ; `late`, l'argent est pris pour un joueur déjà réglé entre-temps, à rembourser.
+ */
+export const blackmintonCardAttemptsTable = sqliteTable('blackminton_card_attempts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  eveningId: integer('evening_id').notNull().references(() => blackmintonEveningsTable.id),
+  foreignTxId: text('foreign_tx_id').notNull().unique(),
+  items: text('items').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  status: text('status', { enum: CARD_ATTEMPT_STATUSES }).notNull().default('pending'),
+  anomaly: text('anomaly', { enum: ['amount', 'late'] }),
+  transactionCode: text('transaction_code'),
+  createdBy: text('created_by').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  checkedAt: integer('checked_at', { mode: 'timestamp' })
+}, (table) => [
+  index('blackminton_card_attempts_evening_idx').on(table.eveningId),
+  index('blackminton_card_attempts_status_idx').on(table.status)
+]);

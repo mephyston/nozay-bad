@@ -7,10 +7,10 @@ import { resolveEnv } from '../lib/http';
 // Elle passe dans l'adresse du paiement : elle n'est pas secrète.
 const env = resolveEnv<Record<string, string>>(Astro.locals);
 const affiliateKey = env.SUMUP_AFFILIATE_KEY || '';
-const { settings } = await loadClubContext(env as any, 'storefront');
+const { settings, features } = await loadClubContext(env as any, 'storefront');
 const clubName = settings.shortName || settings.name;
 ---
 
 <Layout title="Caisse">
-  <CaisseApp client:only="svelte" {affiliateKey} {clubName} />
+  <CaisseApp client:only="svelte" {affiliateKey} {clubName} soiree={features.blackminton !== false} />
 </Layout>

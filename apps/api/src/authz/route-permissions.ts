@@ -490,12 +490,16 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
 
   // ── Soirée blackminton ─────────────────────────────────────────────────────
   // L'écran des organisateurs dans l'admin. La soirée se crée à la première lecture.
-  { method: 'GET', path: '/blackminton/events/next', permission: 'blackminton:evenings:read', feature: 'blackminton' },
+  { method: 'GET', path: '/blackminton/events/next', permission: 'blackminton:evenings:read', callers: ['caisse'], feature: 'blackminton' },
   { method: 'GET', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:read', feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:write', feature: 'blackminton' },
-  { method: 'GET', path: '/blackminton/events/:eventId/registrations', permission: 'blackminton:evenings:read', feature: 'blackminton' },
-  // L'accueil encaisse depuis l'admin (RF-BLK-004), y compris le rôle Caissier·ère, en espèces.
-  { method: 'POST', path: '/blackminton/events/:eventId/payments', permission: 'blackminton:payments:write', feature: 'blackminton' },
+  { method: 'GET', path: '/blackminton/events/:eventId/registrations', permission: 'blackminton:evenings:read', callers: ['caisse'], feature: 'blackminton' },
+  // L'accueil encaisse en espèces depuis l'admin (rôle Caissier·ère compris) et depuis la
+  // caisse, derrière Access (RF-BLK-004). SumUp n'entre que par la relecture, caisse seule.
+  { method: 'POST', path: '/blackminton/events/:eventId/payments', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/card-attempts', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'GET', path: '/blackminton/events/:eventId/card-attempts', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/card-attempts/verify', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
   // Offrir n'est pas encaisser : réservé aux organisateurs, jamais au rôle Caissier·ère.
   { method: 'POST', path: '/blackminton/events/:eventId/offers', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/payments/:paymentId/cancel', permission: 'blackminton:evenings:write', feature: 'blackminton' },

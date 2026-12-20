@@ -1,5 +1,6 @@
 import { createBlackmintonRouter, type EventInfo } from '@nba/blackminton-api';
 import { getEventById, listEvents } from '@nba/events-api';
+import { createSumUpClient, type SumUpBindings } from '@nba/buvette-api';
 import type { Db } from '@nba/db';
 
 /**
@@ -25,4 +26,10 @@ async function findNextEvent(db: Db): Promise<EventInfo | null> {
   return next ? { id: next.id, title: next.title, startsAt: next.startsAt, category: next.category, status: next.status } : null;
 }
 
-export const blackmintonRouter = createBlackmintonRouter({ findEvent, findNextEvent });
+/**
+ * La relecture SumUp est celle de la buvette : un même compte marchand, une même clé, qui ne
+ * sort jamais de l'API. Le domaine blackminton n'importe pas la buvette, l'API compose.
+ */
+const cardLookup = (env: unknown) => createSumUpClient(env as SumUpBindings);
+
+export const blackmintonRouter = createBlackmintonRouter({ findEvent, findNextEvent, cardLookup });

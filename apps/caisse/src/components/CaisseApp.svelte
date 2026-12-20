@@ -11,6 +11,8 @@
   interface Props {
     affiliateKey: string;
     clubName: string;
+    /** L'accueil de la soirée blackminton est allumé : un lien y mène depuis l'en-tête. */
+    soiree?: boolean;
   }
 
   interface InProgress {
@@ -111,7 +113,7 @@
   type Screen = 'loading' | 'closed' | 'sell' | 'cart' | 'recharge' | 'scan' | 'pay' | 'cash' | 'cb' | 'done' | 'sales' | 'sale' | 'saleConfirm' | 'handover' | 'orders' | 'order' | 'refund';
   type ScanPurpose = 'prepaid' | 'recharge' | 'refund' | 'order';
 
-  let { affiliateKey, clubName }: Props = $props();
+  let { affiliateKey, clubName, soiree = false }: Props = $props();
 
   const RECHARGES = [500, 1000, 2000, 5000];
 
@@ -619,7 +621,10 @@
       Sortie de secours de Cloudflare Access : une connexion restée d'avant un changement
       d'adresse bloque certains téléphones. Navigation dure, la page efface les cookies.
     -->
-    <a href="/reconnexion?depuis=entete" class="text-muted-foreground -mr-2 flex min-h-11 items-center px-2 text-xs font-medium">Se reconnecter</a>
+    <div class="flex items-center">
+      {#if soiree}<a href="/soiree" class="text-primary flex min-h-11 items-center px-2 text-xs font-semibold">Soirée</a>{/if}
+      <a href="/reconnexion?depuis=entete" class="text-muted-foreground -mr-2 flex min-h-11 items-center px-2 text-xs font-medium">Se reconnecter</a>
+    </div>
   </div>
 </header>
 

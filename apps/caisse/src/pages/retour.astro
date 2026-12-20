@@ -32,7 +32,7 @@
         } finally {
           window.close();
           setTimeout(function () {
-            location.replace('/');
+            location.replace(id && id.indexOf('blk-') === 0 ? '/soiree' : '/');
           }, 400);
         }
       })();

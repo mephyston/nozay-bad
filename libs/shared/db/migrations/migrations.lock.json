@@ -55,6 +55,7 @@
     "0051_cash_receipts.sql": "b58cf2bee1dab0e4",
     "0052_order_supplier_settlement.sql": "de1a1b31294ecf47",
     "0053_blackminton.sql": "66dd4f3edf27f464",
-    "0054_blackminton_cashier.sql": "8e840801e189e3e8"
+    "0054_blackminton_cashier.sql": "8e840801e189e3e8",
+    "0055_blackminton_card_attempts.sql": "dc360734e2038cef"
   }
 }

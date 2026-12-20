@@ -29,6 +29,13 @@ Tout se paie sur place, en espèces ou par SumUp. L'organisateur doit voir qui a
 - **Le rôle « Caissier·ère »** de l'admin donne accès à la liste des inscrits et à l'encaissement en espèces, rien d'autre. Il y arrive par l'entrée de menu « Soirée blackminton », qui ouvre la prochaine soirée de l'agenda.
 - **Offrir** est une décision d'organisateur : le rôle Caissier·ère ne le peut pas, la caisse non plus. Corriger, ajouter ou retirer un joueur et annuler un paiement restent aussi aux organisateurs.
 
+**SumUp à la caisse.** L'écran « Soirée » de la caisse fige, à l'envoi, les joueurs cochés et leur dû, puis ouvre l'application SumUp avec le total. Rien n'est payé avant la relecture chez SumUp, au retour de son application, à la demande du bénévole (« Vérifier le paiement »), à chaque ouverture de l'écran, et toutes les 5 minutes par le serveur pendant 24 h.
+
+- Paiement acquis au bon montant : chaque joueur reçoit un paiement SumUp de son dû.
+- SumUp ne connaît pas le paiement 2 minutes après l'envoi : il n'a pas abouti, on peut relancer. Un paiement qui apparaîtrait plus tard est encore rattaché.
+- Montant différent : rien n'est enregistré, la caisse demande de rembourser dans l'application SumUp.
+- Joueur réglé entre-temps (en espèces depuis l'admin, par exemple) ou soirée clôturée : il n'est pas payé deux fois, et la caisse signale le trop-perçu à rembourser.
+
 **Le paiement vaut pointage.** Un joueur payé, ou offert, est présent. Il n'y a pas de pointage séparé.
 
 **Deux écrans, une seule donnée.** La page d'accueil de l'admin et l'écran « Accueil » de la caisse lisent et écrivent les mêmes paiements. Un joueur déjà payé ne peut pas l'être une deuxième fois, quel que soit l'écran.
@@ -78,6 +85,18 @@ Fonctionnalité: Accueil et paiement à la soirée blackminton
   Scénario: Pas de SumUp dans l'admin
     Quand un organisateur ouvre l'accueil d'un groupe dans l'admin
     Alors il encaisse en espèces ou offre, et SumUp n'est proposé que dans l'application caisse
+
+  Scénario: Payer par SumUp depuis la caisse
+    Étant donné Marc et sa fille Jade, qui doivent 13 €
+    Quand le bénévole encaisse leur groupe par SumUp et que SumUp confirme 13 €
+    Alors Marc est payé 8 € et Jade 5 €, par SumUp
+
+  Scénario: Payé en espèces pendant que SumUp tournait
+    Étant donné un paiement SumUp de 5 € lancé pour Léa
+    Et Léa encaissée en espèces depuis l'admin entre-temps
+    Quand SumUp confirme les 5 €
+    Alors Léa n'a qu'un paiement, en espèces
+    Et la caisse signale 5 € à rembourser dans l'application SumUp
 
   Scénario: Passer à la formule « Les deux » sur place
     Étant donné Léa payée 5 € pour « Tournoi »

@@ -15,6 +15,7 @@ import { createCancelPaymentRoute } from './cancel-payment/route';
 import { createEditPlayerRoute } from './edit-player/route';
 import { createAddOnsitePlayerRoute } from './add-onsite-player/route';
 import { createRemovePlayerRoute } from './remove-player/route';
+import { createPayByCardRoute } from './pay-by-card/route';
 import type { BlackmintonDeps } from './shared/routes';
 
 export type Bindings = { DB: D1Database };
@@ -28,6 +29,8 @@ export type { PlayerView } from './shared/player-view';
 export type { TeamView } from './shared/team-view';
 export type { RecordPaymentsOutput } from './record-payments/handler';
 export type { PaymentState, PaymentStatus, PaymentLine } from './shared/payments';
+export type { CardLookup, CardTransaction, CardAttemptState, NewCardAttempt } from './pay-by-card/dto';
+export { verifyPendingCardPayments } from './pay-by-card/handler';
 export type { Roster, RosterGroup, RosterPlayer, RosterTeam } from './list-registrations/dto';
 export { FORMULAS, LEVELS, PAYMENT_METHODS, type Formula, type Level, type PaymentMethod } from './shared/schema';
 
@@ -50,5 +53,6 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createEditPlayerRoute(deps));
   router.route('/', createAddOnsitePlayerRoute(deps));
   router.route('/', createRemovePlayerRoute(deps));
+  router.route('/', createPayByCardRoute(deps));
   return router;
 }
