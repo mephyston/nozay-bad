@@ -2,49 +2,46 @@
 
 ## 1. Description et Objectif Métier
 
-Le nombre d'équipes n'est connu qu'à 19h45, et le tournoi doit tenir entre 20h et 22h30 sur 7 terrains. L'outil calcule les formats qui tiennent dans ce temps et l'organisateur en choisit un. Le format suit une phase de poules puis une phase finale où personne n'est éliminé.
+Le nombre d'équipes n'est connu qu'à 19h45, et le tournoi doit tenir entre 20h et 22h30 sur 7 terrains. La soirée est festive : chaque équipe doit jouer autant que possible, contre des équipes de son niveau, et finir classée. Le format est unique, quel que soit le nombre d'équipes : deux poules qui s'affrontent, des tours tirés au fil des résultats, puis des finales de classement. L'outil calcule combien de tours tiennent dans le temps.
 
 ---
 
 ## 2. Domaine Fonctionnel
 
 - **Domaine** : blackminton
-- **Agrégat / Entité clé** : Format, Poule, Tableau
+- **Agrégat / Entité clé** : Tournoi, Poule, Tour, Finale de classement
 - **Statut** : Draft
 
 ---
 
 ## 3. Définition de la Règle Métier
 
-**Capacité.** Le nombre de rotations disponibles est la durée du tournoi divisée par la durée d'un match, arrondie à l'entier inférieur : 150 min / 12 min = 12 rotations. Une rotation joue au plus autant de matchs qu'il y a de terrains, et une équipe ne joue qu'un match par rotation.
+**Deux poules.** Au lancement, les équipes sont triées par force (RF-BLK-005), puis distribuées en serpentin entre la poule A et la poule B : 1ʳᵉ en A, 2ᵉ et 3ᵉ en B, 4ᵉ et 5ᵉ en A, etc. Avec un nombre impair, la poule A compte une équipe de plus. Une équipe ne rencontre que les équipes de la poule d'en face, jamais deux fois la même.
 
-**Variables d'un format :**
-- la taille des poules : 3, 4 ou 5 équipes, les poules d'une même phase ne différant que d'une équipe au plus ;
-- le nombre de phases de poules : 1, ou 2 si le tournoi compte 8 équipes ou moins ;
-- la phase finale : classement complet, où chaque tour se joue entre toutes les équipes du tableau, ou classement partiel, où seules les places du podium se disputent jusqu'au bout.
+**Tours.** À chaque tour, chaque équipe joue un match, sauf l'équipe au repos.
+- **Premier tour** : les équipes de A, de la plus forte à la plus faible, rencontrent les équipes de B dans le même ordre.
+- **Tours suivants** : le tour est tiré dès que tous les scores du tour précédent sont saisis. Les équipes de A, dans l'ordre de leur classement, rencontrent chacune l'équipe de B la mieux classée encore libre qu'elles n'ont pas déjà rencontrée. Les gagnants se retrouvent ainsi entre eux, les perdants aussi, et les écarts de niveau se resserrent de tour en tour.
 
-**Proposition.** L'outil estime le nombre de rotations de chaque format possible, en tenant compte des terrains et du repos imposé entre deux tours. Il ne propose que les formats qui tiennent dans la capacité. Celui qu'il met en avant donne le plus de matchs à l'équipe qui en joue le moins, puis finit le plus tôt. L'organisateur choisit, et le format est figé au lancement du tournoi.
+**Repos.** Avec un nombre impair d'équipes, une équipe de A est au repos à chaque tour : la moins bien classée de celles qui n'ont pas encore eu de repos, jamais deux fois la même tant que toutes n'en ont pas eu un. Le repos ne donne ni victoire ni points : le classement se fait à la moyenne, et une équipe qui a joué un match de moins n'y perd ni n'y gagne.
 
-> Exemple. 16 équipes : 4 poules de 4 (24 matchs, 4 rotations), puis deux tableaux de 8 en classement complet (3 tours de 4 matchs par tableau, soit 8 matchs par tour sur 7 terrains, donc 2 rotations par tour : 6 rotations). Total : 10 rotations sur 12, chaque équipe joue 6 matchs.
-
-**Répartition dans les poules.** Les équipes sont triées par force (RF-BLK-005), puis distribuées en serpentin : 1ʳᵉ dans la poule A, 2ᵉ dans la B…, puis retour de la dernière poule vers la A.
-
-**Classement de poule :**
-1. le nombre de victoires ;
-2. la différence de points (points marqués moins points encaissés) ;
+**Classement de poule**, mis à jour à chaque score :
+1. le taux de victoires (victoires sur matchs joués) ;
+2. la différence de points par match joué ;
 3. la confrontation directe entre les équipes encore à égalité, si elles ne sont que deux ;
 4. le tirage au sort par l'organisateur.
 
-**Deuxième phase de poules : poules de niveau.** Si elle est choisie, toutes les équipes sont classées à l'issue de la première phase, par rang dans leur poule, puis à la différence de points. Ce classement est coupé dans l'ordre :
-- la moitié haute forme la **poule haute** ;
-- le reste forme la **poule basse** ;
-- avec un nombre impair, la poule haute prend une équipe de plus.
+Avant le premier match, le classement est celui de la force.
 
-Deux équipes qui se sont déjà rencontrées en première phase rejouent : la deuxième phase sert à jouer davantage, et ses matchs seuls comptent pour son classement.
+**Finales de classement.** Après le dernier tour, le 1ᵉʳ de A rencontre le 1ᵉʳ de B, le 2ᵉ de A le 2ᵉ de B, et ainsi de suite. Le gagnant de la finale du rang *r* est classé 2*r* − 1, le perdant 2*r*. Avec un nombre impair, la dernière équipe de A, sans adversaire, est classée dernière. Ce sont les finales qui donnent le classement final de toutes les équipes.
 
-**Phase finale.** Après deux phases de poules, la poule haute alimente le tableau des gagnants et la poule basse celui des perdants. Après une seule phase, dans chaque poule, la première moitié (arrondie au supérieur) va au tableau des gagnants, le reste au tableau des perdants. Le placement dans les tableaux suit le rang de poule, puis la différence de points. Quand l'effectif d'un tableau n'est pas une puissance de 2, les mieux placés sont exemptés du premier tour. Chaque tour fait jouer les gagnants entre eux et les perdants entre eux, pour donner un classement final de tous.
+**Nombre de tours.** Un tour de *n* équipes compte ⌊*n*/2⌋ matchs ; il prend autant de rotations qu'il faut pour les jouer sur les terrains (⌈matchs / terrains⌉). Les finales aussi. La capacité est la durée du tournoi divisée par la durée d'un match, arrondie à l'entier inférieur : 150 min / 12 min = 12 rotations. L'outil propose le plus grand nombre de tours qui laisse la place aux finales, sans dépasser la taille de la poule B (au-delà, une équipe devrait rejouer un adversaire). L'organisateur peut le baisser ou le relever dans cette limite, jusqu'au tirage du dernier tour.
 
-**Lancement.** L'organisateur lance le tournoi : les poules et le premier tour du planning sont créés. Ensuite, la composition des équipes n'affecte plus le format. Retirer une équipe en cours de route lui fait perdre ses matchs restants 21-0.
+> Exemples, 7 terrains, 12 rotations :
+> - 12 équipes : 6 matchs par tour, 1 rotation par tour ; 6 tours (toutes les équipes d'en face rencontrées) + 1 rotation de finales = 7 rotations, chaque équipe joue 7 matchs ;
+> - 16 équipes : 8 matchs par tour, 2 rotations par tour ; 5 tours (10 rotations) + 2 rotations de finales = 12, chaque équipe joue 6 matchs ;
+> - 9 équipes : 5 en A, 4 en B, 4 matchs par tour et une équipe au repos ; 4 tours au plus (taille de B) + 1 rotation de finales.
+
+**Lancement.** L'organisateur lance le tournoi : les poules et le premier tour sont créés. Ensuite, la composition des équipes n'affecte plus les poules. Une équipe retirée en cours de route n'est plus tirée dans les tours suivants, ses matchs déjà joués comptent, et sa finale de classement est perdue 21-0.
 
 ---
 
@@ -53,53 +50,63 @@ Deux équipes qui se sont déjà rencontrées en première phase rejouent : la d
 ```gherkin
 # language: fr
 
-Fonctionnalité: Choix du format du tournoi
-
-  Scénario: Proposer un format qui tient dans le temps
-    Étant donné 16 équipes, 7 terrains, 150 min et des matchs de 12 min
-    Quand l'organisateur demande les formats possibles
-    Alors l'outil met en avant 4 poules de 4 puis deux tableaux de 8 en classement complet
-    Et annonce 10 rotations, avec une fin estimée à 22h
-
-  Scénario: Écarter un format trop long
-    Étant donné 28 équipes et 12 rotations disponibles
-    Quand l'outil calcule les formats
-    Alors aucun format en classement complet sur deux tableaux de 14 n'est proposé
-
-  Scénario: Deuxième phase de poules pour un petit effectif
-    Étant donné 6 équipes
-    Quand l'organisateur demande les formats possibles
-    Alors un format à deux phases de poules fait partie des propositions
-
-  Scénario: Poules de niveau en deuxième phase
-    Étant donné 8 équipes en 2 poules de 4, A et B, après la première phase
-    Quand la deuxième phase est lancée
-    Alors la poule haute réunit A1, A2, B1 et B2
-    Et la poule basse réunit A3, A4, B3 et B4
-    Et A1 et A2 se rencontrent à nouveau
-
-  Scénario: Nombre impair en deuxième phase
-    Étant donné 7 équipes après la première phase
-    Quand la deuxième phase est lancée
-    Alors la poule haute compte 4 équipes et la poule basse 3
-
-  Scénario: Les poules de niveau alimentent les tableaux
-    Étant donné une deuxième phase terminée
-    Alors les équipes de la poule haute entrent dans le tableau des gagnants
-    Et celles de la poule basse dans le tableau des perdants
+Fonctionnalité: Format du tournoi
 
   Scénario: Répartition en serpentin
-    Étant donné 8 équipes triées par force de 1 à 8 et 2 poules
+    Étant donné 8 équipes triées par force de 1 à 8
     Quand le tournoi est lancé
     Alors la poule A reçoit les équipes 1, 4, 5 et 8
     Et la poule B reçoit les équipes 2, 3, 6 et 7
 
+  Scénario: Premier tour par force
+    Étant donné la poule A (1, 4, 5, 8) et la poule B (2, 3, 6, 7)
+    Quand le tournoi est lancé
+    Alors le premier tour oppose 1-2, 4-3, 5-6 et 8-7
+
+  Scénario: Les gagnants se rencontrent entre eux
+    Étant donné un premier tour terminé
+    Et A1 et B3 ont gagné, A2 et B1 ont perdu
+    Quand le deuxième tour est tiré
+    Alors A1 rencontre B3
+    Et A2 rencontre B1, si elles ne se sont pas déjà rencontrées
+
+  Scénario: Jamais deux fois le même adversaire
+    Étant donné A1 qui a déjà rencontré B1
+    Et A1 et B1 en tête de leur poule
+    Quand le tour suivant est tiré
+    Alors A1 rencontre la meilleure équipe de B qu'elle n'a pas encore jouée
+
+  Scénario: Le tour suivant attend le dernier score
+    Étant donné un tour dont un match n'a pas de score
+    Alors le tour suivant n'est pas tiré
+
+  Scénario: Repos tournant
+    Étant donné 9 équipes, 5 en A et 4 en B
+    Quand les tours sont tirés
+    Alors une équipe de A est au repos à chaque tour
+    Et aucune n'est au repos deux fois avant que toutes l'aient été
+
+  Scénario: Classement à la moyenne
+    Étant donné une équipe à 2 victoires sur 3 matchs et une autre à 2 victoires sur 2
+    Alors l'équipe à 2 sur 2 est classée devant
+
   Scénario: Départage à la différence de points
-    Étant donné deux équipes d'une poule à 2 victoires chacune
+    Étant donné deux équipes d'une poule à 2 victoires sur 3 matchs chacune
     Et des différences de points de +15 et +9
     Alors l'équipe à +15 est classée devant
 
-  Scénario: Exemption en tableau
-    Étant donné un tableau des gagnants de 6 équipes
-    Alors les 2 mieux placées sont exemptées du premier tour
+  Scénario: Nombre de tours proposé
+    Étant donné 16 équipes, 7 terrains, 150 min et des matchs de 12 min
+    Quand le tournoi est lancé
+    Alors l'outil propose 5 tours puis les finales, soit 12 rotations
+
+  Scénario: Pas plus de tours que d'adversaires
+    Étant donné 8 équipes, 4 dans chaque poule
+    Alors l'outil propose 4 tours au plus
+
+  Scénario: Finales de classement
+    Étant donné le dernier tour terminé
+    Quand les finales sont tirées
+    Alors le 1ᵉʳ de A rencontre le 1ᵉʳ de B, le 2ᵉ de A le 2ᵉ de B, et ainsi de suite
+    Et le gagnant de la finale des 2ᵉˢ est classé 3ᵉ, le perdant 4ᵉ
 ```

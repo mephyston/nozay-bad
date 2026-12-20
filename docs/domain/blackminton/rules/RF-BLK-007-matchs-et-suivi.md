@@ -16,7 +16,7 @@ Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel matc
 
 ## 3. Définition de la Règle Métier
 
-**Planning.** L'outil attribue à chaque match un terrain et une rotation. Il fait jouer d'abord les matchs dont les deux équipes sont libres, en évitant autant que possible qu'une équipe joue deux rotations de suite. Les matchs d'un tour de tableau n'entrent au planning que lorsque le tour précédent qui les alimente est terminé.
+**Planning.** L'outil attribue à chaque match un terrain et une rotation. Il fait jouer d'abord les matchs dont les deux équipes sont libres, en évitant autant que possible qu'une équipe joue deux rotations de suite. Les matchs d'un tour n'entrent au planning qu'une fois tous les scores du tour précédent saisis : c'est alors que le tour est tiré (RF-BLK-006). Les finales de classement suivent le dernier tour.
 
 **Match en 21 points.** Le premier à 21 gagne. Le changement de joueurs tous les 7 points (un simple jusqu'à 7, un double jusqu'à 14, un double jusqu'à 21) est annoncé en début de soirée et n'est pas suivi par l'outil.
 
@@ -26,13 +26,14 @@ Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel matc
 
 **Suivi public sur le portail**, en lecture seule, sans connexion :
 - les terrains : le match en cours et le suivant, terrain par terrain ;
-- les poules : les matchs, les scores et le classement ;
-- les tableaux : les tours, les scores et le classement final ;
+- les poules : le classement de A et de B, mis à jour à chaque score ;
+- les tours : les matchs et les scores, tour par tour ;
+- les finales : les rencontres de classement, puis le classement final ;
 - pour un joueur connecté, son équipe est mise en évidence.
 
 Il n'affiche que les noms d'équipe.
 
-**Écran projeté.** La page `/ecran` du portail est en plein écran, sur fond sombre, avec de gros caractères. Elle fait défiler seule les vues terrains, poules et tableaux, et se met à jour toutes les 15 s, sans aucune action.
+**Écran projeté.** La page `/ecran` du portail est en plein écran, sur fond sombre, avec de gros caractères. Elle fait défiler seule les vues terrains, poules, tours et finales, et se met à jour toutes les 15 s, sans aucune action.
 
 ---
 
@@ -54,8 +55,8 @@ Fonctionnalité: Matchs et suivi du tournoi
     Alors le score est refusé avec « Un match se gagne à 21, le perdant a moins de 21 »
 
   Scénario: Le tour suivant attend le précédent
-    Étant donné un quart de finale encore en cours dans le tableau des gagnants
-    Alors la demi-finale qui en dépend n'est pas au planning
+    Étant donné un match du tour 3 encore en cours
+    Alors aucun match du tour 4 n'est au planning
 
   Scénario: Le suivi public ne montre pas les joueurs
     Quand un visiteur non connecté ouvre le suivi des poules
