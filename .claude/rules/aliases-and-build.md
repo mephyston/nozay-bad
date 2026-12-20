@@ -10,6 +10,7 @@ paths:
   - "libs/shared/ui/**"
   - "**/project.json"
   - "nx.json"
+  - "package.json"
 ---
 
 # Alias `@nba/*`, builds et cache Nx
@@ -32,3 +33,8 @@ Il n'y a pas de workspaces npm : `libs/*` ne se résout que par alias, et chaque
 - `@lucide/svelte` n'exporte plus les logos de marques : seul le build le voit (« Missing export »).
 - Une dépendance découverte tard par Vite fait tomber `astro dev` (chunk périmé côté workerd) : la pré-déclarer dans `vite.optimizeDeps.include`, la liste se lit dans `apps/<app>/.astro/dev.log` (`dependency optimized:`).
 - Cache CI d'un outil téléchargé (navigateurs Playwright…) : clé sur **la version de l'outil**, jamais sur `hashFiles('package-lock.json')` — sinon chaque mise à jour de dépendance le jette (12 min de réinstallation sur le chemin du déploiement). Tout `apt` (`install-deps`) est borné par `timeout-minutes` et `continue-on-error`.
+
+## Surcharges npm (`overrides`)
+
+- Une surcharge globale d'une dépendance (ex. `minimatch`) atteint aussi Nx. Nx 23 épingle `minimatch` 10.2.5 et appelle `makeRe`, que la version 11 a retiré : la surcharge globale `^11` le faisait planter (`makeRe is not a function`). Nx garde donc sa version par une surcharge propre (`overrides.nx.minimatch`) ; à retirer au passage à Nx 24, qui accepte minimatch 11.
+- Après toute surcharge : `npx nx show projects` doit répondre.
