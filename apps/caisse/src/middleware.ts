@@ -55,17 +55,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   // Éteinte par le club, la caisse le dit, au lieu d'un « ressource introuvable » sur chaque
   // appel. Le contexte du club est gardé une minute : une lecture par minute, pas par requête.
-  // L'accueil de la soirée blackminton suit sa propre fonctionnalité : sans buvette, la caisse
-  // ne sert plus qu'à lui.
+  // La buvette et le tournoi blackminton suivent chacun leur fonctionnalité ; l'accueil propose
+  // ceux qui restent, et mène tout droit au seul allumé.
   const club = await loadClubContext(env as any, 'storefront');
   const path = context.url.pathname;
-  const soiree = path === '/soiree' || path.startsWith('/api/blackminton/');
-  if (soiree ? club.features.blackminton === false : club.features.buvette === false) {
-    if (!soiree && path === '/' && club.features.blackminton !== false) return context.redirect('/soiree', 302);
+  const buvette = club.features.buvette !== false;
+  const blackminton = club.features.blackminton !== false;
+  if (path === '/') {
+    if (buvette && !blackminton) return context.redirect('/buvette', 302);
+    if (blackminton && !buvette) return context.redirect('/blackminton', 302);
+    if (buvette && blackminton) return applySecurityHeaders(await next());
+  }
+  const soiree = path === '/blackminton' || path.startsWith('/api/blackminton/');
+  if (path === '/' || (soiree ? !blackminton : !buvette)) {
     return applySecurityHeaders(buvetteClosedResponse({
-      title: soiree ? "L'accueil de la soirée est désactivé" : 'La caisse est désactivée',
-      message: soiree ? 'La soirée blackminton a été désactivée dans les réglages du club.' : 'La buvette a été désactivée dans les réglages du club.',
-      hint: "Un membre du bureau peut la réactiver dans l'admin : Réglages du club, puis Fonctionnalités.",
+      title: path === '/' ? 'La caisse est désactivée' : soiree ? 'Le tournoi blackminton est désactivé' : 'La buvette est désactivée',
+      message: path === '/' ? 'La buvette et le tournoi blackminton ont été désactivés dans les réglages du club.' : `${soiree ? 'Le tournoi blackminton a été désactivé' : 'La buvette a été désactivée'} dans les réglages du club.`,
+      hint: "Un membre du bureau peut changer cela dans l'admin : Réglages du club, puis Fonctionnalités.",
       clubName: club.settings.name
     }, context.request));
   }

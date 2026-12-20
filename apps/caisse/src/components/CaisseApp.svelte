@@ -622,7 +622,7 @@
       d'adresse bloque certains téléphones. Navigation dure, la page efface les cookies.
     -->
     <div class="flex items-center">
-      {#if soiree}<a href="/soiree" class="text-primary flex min-h-11 items-center px-2 text-xs font-semibold">Soirée</a>{/if}
+      {#if soiree}<a href="/blackminton" class="text-primary flex min-h-11 items-center px-2 text-xs font-semibold">Blackminton</a>{/if}
       <a href="/reconnexion?depuis=entete" class="text-muted-foreground -mr-2 flex min-h-11 items-center px-2 text-xs font-medium">Se reconnecter</a>
     </div>
   </div>

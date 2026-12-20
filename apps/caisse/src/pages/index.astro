@@ -1,16 +1,34 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import CaisseApp from '../components/CaisseApp.svelte';
+import { CupSoda, Trophy } from '@lucide/svelte';
 import { loadClubContext } from '@nba/club/context';
 import { resolveEnv } from '../lib/http';
 
-// Elle passe dans l'adresse du paiement : elle n'est pas secrète.
+// L'accueil de la caisse : la buvette ou le tournoi blackminton. Le middleware y mène tout
+// droit quand le club n'utilise que l'un des deux.
 const env = resolveEnv<Record<string, string>>(Astro.locals);
-const affiliateKey = env.SUMUP_AFFILIATE_KEY || '';
-const { settings, features } = await loadClubContext(env as any, 'storefront');
+const { settings } = await loadClubContext(env as any, 'storefront');
 const clubName = settings.shortName || settings.name;
+const choix = [
+  { href: '/buvette', titre: 'Buvette', texte: 'Vendre au comptoir, recharger les cartes.', icone: CupSoda },
+  { href: '/blackminton', titre: 'Tournoi blackminton', texte: 'Accueillir les joueurs, encaisser, former les équipes.', icone: Trophy }
+];
 ---
 
 <Layout title="Caisse">
-  <CaisseApp client:only="svelte" {affiliateKey} {clubName} soiree={features.blackminton !== false} />
+  <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+    <header class="mb-2 text-center">
+      <p class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">{clubName}</p>
+      <h1 class="text-2xl font-bold">Caisse</h1>
+    </header>
+    {choix.map(({ href, titre, texte, icone: Icone }) => (
+      <a href={href} class="bg-card hover:border-primary flex items-center gap-4 rounded-xl border p-5 transition-colors">
+        <span class="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-full"><Icone class="size-6" /></span>
+        <span class="min-w-0">
+          <span class="block text-lg font-semibold">{titre}</span>
+          <span class="text-muted-foreground block text-sm">{texte}</span>
+        </span>
+      </a>
+    ))}
+  </main>
 </Layout>

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Banknote, Check, ChevronLeft, CreditCard } from '@lucide/svelte';
-  import { Button } from '@nba/ui';
-  import { RegistrationsRoster, type Roster } from '@nba/blackminton-ui';
+  import { Button, Select } from '@nba/ui';
+  import { RegistrationsRoster, TEAM_MAX, type Roster } from '@nba/blackminton-ui';
   import { isIosDevice, sumUpLink } from '../lib/sumup-link';
   import { callApi, formatEuros } from '../lib/cart';
 
@@ -56,6 +56,16 @@
     leadId = id;
     notice = '';
     selection = (roster?.groups.find((g) => g.leadId === id)?.players ?? []).filter(doit).map((p) => p.id);
+  }
+
+  const tournoi = (p: { formula: string }) => p.formula !== 'free_play';
+
+  /** Placer un joueur du tournoi dans une équipe, ou le remettre en recherche (RF-BLK-005). */
+  function placer(playerId: number, valeur: string) {
+    run(async () => {
+      await callApi(`blackminton/events/${eventId}/players/${playerId}/team`, { teamId: valeur ? Number(valeur) : null });
+      await relire();
+    });
   }
 
   const basculer = (id: number) => (selection = selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id]);
@@ -116,11 +126,11 @@
       <img src="/logo.png" alt="" class="size-7 shrink-0 object-contain" />
       <div>
         <span class="text-foreground block text-sm font-bold tracking-tight">{clubName}</span>
-        <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Accueil de la soirée</span>
+        <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Blackminton</span>
       </div>
     </div>
     <div class="flex items-center">
-      {#if buvette}<a href="/" class="text-muted-foreground flex min-h-11 items-center px-2 text-xs font-medium">Buvette</a>{/if}
+      {#if buvette}<a href="/buvette" class="text-muted-foreground flex min-h-11 items-center px-2 text-xs font-medium">Buvette</a>{/if}
       <a href="/reconnexion?depuis=soiree" class="text-muted-foreground -mr-2 flex min-h-11 items-center px-2 text-xs font-medium">Se reconnecter</a>
     </div>
   </div>
@@ -157,6 +167,17 @@
                 <span class="text-muted-foreground block text-sm">{doit(p) ? `${formatEuros(p.payment.dueCents)} à payer` : p.payment.status === 'offered' ? 'Offert' : 'Payé'}</span>
               </span>
             </button>
+            {#if tournoi(p) && !roster?.closed}
+              <label class="flex items-center gap-2 px-4 pb-3 pl-13 text-sm">
+                <span class="text-muted-foreground shrink-0">Équipe</span>
+                <Select class="grow" value={p.teamId ? String(p.teamId) : ''} disabled={busy} onchange={(e: Event) => placer(p.id, (e.currentTarget as HTMLSelectElement).value)}>
+                  <option value="">En recherche d'équipe</option>
+                  {#each roster?.teams ?? [] as t (t.id)}
+                    {#if t.size < TEAM_MAX || t.id === p.teamId}<option value={String(t.id)}>{t.name} ({t.size}/{TEAM_MAX})</option>{/if}
+                  {/each}
+                </Select>
+              </label>
+            {/if}
           </li>
         {/each}
       </ul>
