@@ -28,6 +28,8 @@ export class PlayerRepository {
     const teams = blackmintonTeamsTable;
     const teamId = player.teamId;
     const adultsLeft = sql`(SELECT COUNT(*) FROM blackminton_players WHERE team_id = ${teamId} AND is_minor = 0)`;
+    // Une équipe engagée au tournoi n'est jamais dissoute : ses matchs la nomment (RF-BLK-006).
+    const notEntered = sql`NOT EXISTS (SELECT 1 FROM blackminton_entries WHERE team_id = ${teamId})`;
     const results = await db.batch([
       db.update(players).set({ registrantId: null }).where(and(eq(players.registrantId, id), eq(players.isMinor, false), noActivePayment)),
       db.delete(blackmintonPaymentsTable).where(and(eq(blackmintonPaymentsTable.playerId, id), noActivePayment)),
@@ -35,8 +37,8 @@ export class PlayerRepository {
       ...(teamId
         ? [
             db.update(teams).set({ captainPlayerId: null }).where(and(eq(teams.id, teamId), eq(teams.captainPlayerId, id), gone)),
-            db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, teamId), sql`${adultsLeft} = 0`, gone)),
-            db.delete(teams).where(and(eq(teams.id, teamId), sql`${adultsLeft} = 0`, gone))
+            db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, teamId), sql`${adultsLeft} = 0`, gone, notEntered)),
+            db.delete(teams).where(and(eq(teams.id, teamId), sql`${adultsLeft} = 0`, gone, notEntered))
           ]
         : [])
     ] as unknown as Parameters<Db['batch']>[0]);

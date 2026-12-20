@@ -50,3 +50,26 @@ export async function addTeam(d1: D1Database, eveningId: number, name: string, c
 export async function teamOf(d1: D1Database, playerId: number): Promise<number | null> {
   return (await d1.prepare('SELECT team_id FROM blackminton_players WHERE id = ?').bind(playerId).first<{ team_id: number | null }>())?.team_id ?? null;
 }
+
+/** Marque un joueur présent : un paiement en espèces de 5 €. */
+export async function markPresent(d1: D1Database, eveningId: number, playerId: number): Promise<void> {
+  await d1
+    .prepare("INSERT INTO blackminton_payments (evening_id, player_id, amount_cents, method, formula, recorded_by, created_at) VALUES (?, ?, 500, 'cash', 'tournament', 'test', 0)")
+    .bind(eveningId, playerId)
+    .run();
+}
+
+/** `count` équipes de 3 joueurs présents, nommées « Équipe 1 »… ; rend leurs ids. */
+export async function presentTeams(d1: D1Database, eveningId: number, count: number): Promise<number[]> {
+  const ids: number[] = [];
+  for (let t = 1; t <= count; t++) {
+    const players: number[] = [];
+    for (let p = 1; p <= 3; p++) {
+      const id = await addPlayer(d1, eveningId, { first: `T${t}P${p}`, formula: 'tournament' });
+      await markPresent(d1, eveningId, id);
+      players.push(id);
+    }
+    ids.push(await addTeam(d1, eveningId, `Équipe ${t}`, `TEAM${String(t).padStart(2, '0')}`, players));
+  }
+  return ids;
+}

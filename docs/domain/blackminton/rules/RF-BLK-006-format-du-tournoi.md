@@ -27,10 +27,9 @@ Le nombre d'équipes n'est connu qu'à 19h45, et le tournoi doit tenir entre 20h
 **Classement de poule**, mis à jour à chaque score :
 1. le taux de victoires (victoires sur matchs joués) ;
 2. la différence de points par match joué ;
-3. la confrontation directe entre les équipes encore à égalité, si elles ne sont que deux ;
-4. le tirage au sort par l'organisateur.
+3. le rang de force au lancement.
 
-Avant le premier match, le classement est celui de la force.
+Deux équipes d'une même poule ne se rencontrent jamais : il n'y a pas de confrontation directe pour les départager. Avant le premier match, le classement est celui de la force. Une équipe retirée passe en dernier.
 
 **Finales de classement.** Après le dernier tour, le 1ᵉʳ de A rencontre le 1ᵉʳ de B, le 2ᵉ de A le 2ᵉ de B, et ainsi de suite. Le gagnant de la finale du rang *r* est classé 2*r* − 1, le perdant 2*r*. Avec un nombre impair, la dernière équipe de A, sans adversaire, est classée dernière. Ce sont les finales qui donnent le classement final de toutes les équipes.
 
@@ -41,7 +40,7 @@ Avant le premier match, le classement est celui de la force.
 > - 16 équipes : 8 matchs par tour, 2 rotations par tour ; 5 tours (10 rotations) + 2 rotations de finales = 12, chaque équipe joue 6 matchs ;
 > - 9 équipes : 5 en A, 4 en B, 4 matchs par tour et une équipe au repos ; 4 tours au plus (taille de B) + 1 rotation de finales.
 
-**Lancement.** L'organisateur lance le tournoi : les poules et le premier tour sont créés. Ensuite, la composition des équipes n'affecte plus les poules. Une équipe retirée en cours de route n'est plus tirée dans les tours suivants, ses matchs déjà joués comptent, et sa finale de classement est perdue 21-0.
+**Lancement.** L'organisateur lance le tournoi depuis l'onglet Tournoi de l'admin : les équipes qui comptent au moins un joueur présent sont engagées, les poules et le premier tour sont créés. Les premiers matchs du tour prennent les terrains ; les suivants attendent qu'un terrain se libère. Ensuite, la composition des équipes n'affecte plus les poules. Une équipe retirée en cours de route n'est plus tirée dans les tours suivants, ses matchs déjà joués comptent, et sa finale de classement est perdue 21-0.
 
 ---
 

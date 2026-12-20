@@ -507,6 +507,16 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'DELETE', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Formation des équipes et tournoi (RF-BLK-005 à 007) : l'onglet Équipes et l'onglet Tournoi de l'admin.
+  { method: 'GET', path: '/blackminton/events/:eventId/team-formation', permission: 'blackminton:evenings:read', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/team-formation', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/teams/:teamId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Le suivi public du portail lit le même tournoi : il n'y a là que des noms d'équipe.
+  { method: 'GET', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/matches/:matchId/score', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/tournament/teams/:teamId/withdraw', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // Placer un joueur dans une équipe : organisateurs, et la caisse qui tient l'accueil (RF-BLK-005).
   { method: 'POST', path: '/blackminton/events/:eventId/players/:playerId/team', permission: 'blackminton:evenings:write', callers: ['caisse'], feature: 'blackminton' },
   // `blackminton` : Worker du portail des joueurs, ouvert aux externes. Il vérifie l'adresse

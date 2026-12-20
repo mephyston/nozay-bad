@@ -167,3 +167,6 @@ export const blackmintonCardAttemptsTable = sqliteTable('blackminton_card_attemp
   index('blackminton_card_attempts_evening_idx').on(table.eveningId),
   index('blackminton_card_attempts_status_idx').on(table.status)
 ]);
+
+/** Le tournoi : poules, tours et matchs, ré-exportés depuis `tournament-schema.ts`. */
+export * from './tournament-schema';

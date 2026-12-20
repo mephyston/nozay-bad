@@ -17,6 +17,14 @@ import { createAddOnsitePlayerRoute } from './add-onsite-player/route';
 import { createRemovePlayerRoute } from './remove-player/route';
 import { createPayByCardRoute } from './pay-by-card/route';
 import { createPlacePlayerRoute } from './place-player/route';
+import { createProposeTeamsRoute } from './propose-teams/route';
+import { createApplyFormationRoute } from './apply-formation/route';
+import { createOrganizeTeamRoute } from './organize-team/route';
+import { createLaunchTournamentRoute } from './launch-tournament/route';
+import { createGetTournamentRoute } from './get-tournament/route';
+import { createRecordScoreRoute } from './record-score/route';
+import { createUpdateTournamentRoute } from './update-tournament/route';
+import { createWithdrawTeamRoute } from './withdraw-team/route';
 import type { BlackmintonDeps } from './shared/routes';
 
 export type Bindings = { DB: D1Database };
@@ -33,6 +41,8 @@ export type { PaymentState, PaymentStatus, PaymentLine } from './shared/payments
 export type { CardLookup, CardTransaction, CardAttemptState, NewCardAttempt } from './pay-by-card/dto';
 export { verifyPendingCardPayments } from './pay-by-card/handler';
 export type { Roster, RosterGroup, RosterPlayer, RosterTeam } from './list-registrations/dto';
+export type { TeamFormation } from './propose-teams/dto';
+export type { TournamentView, TournamentLive, TournamentDraft, MatchView, StandingView, RoundView } from './get-tournament/dto';
 export { FORMULAS, LEVELS, PAYMENT_METHODS, type Formula, type Level, type PaymentMethod } from './shared/schema';
 
 /** Le routeur du domaine, monté sous `/blackminton` par l'API qui lui fournit l'agenda. */
@@ -56,5 +66,13 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createRemovePlayerRoute(deps));
   router.route('/', createPayByCardRoute(deps));
   router.route('/', createPlacePlayerRoute(deps));
+  router.route('/', createProposeTeamsRoute(deps));
+  router.route('/', createApplyFormationRoute(deps));
+  router.route('/', createOrganizeTeamRoute(deps));
+  router.route('/', createLaunchTournamentRoute(deps));
+  router.route('/', createGetTournamentRoute(deps));
+  router.route('/', createRecordScoreRoute(deps));
+  router.route('/', createUpdateTournamentRoute(deps));
+  router.route('/', createWithdrawTeamRoute(deps));
   return router;
 }

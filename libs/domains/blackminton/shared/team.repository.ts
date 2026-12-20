@@ -84,6 +84,8 @@ export class TeamRepository {
     const teamId = player.teamId;
     if (!teamId) return [];
     const adultsLeft = sql`(SELECT COUNT(*) FROM blackminton_players WHERE team_id = ${teamId} AND is_minor = 0)`;
+    // Une équipe engagée au tournoi n'est jamais dissoute : ses matchs la nomment (RF-BLK-006).
+    const notEntered = sql`NOT EXISTS (SELECT 1 FROM blackminton_entries WHERE team_id = ${teamId})`;
     const players = blackmintonPlayersTable;
     return [
       db
@@ -94,8 +96,8 @@ export class TeamRepository {
         .update(blackmintonTeamsTable)
         .set({ captainPlayerId: null })
         .where(and(eq(blackmintonTeamsTable.id, teamId), eq(blackmintonTeamsTable.captainPlayerId, player.id))),
-      db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, teamId), sql`${adultsLeft} = 0`)),
-      db.delete(blackmintonTeamsTable).where(and(eq(blackmintonTeamsTable.id, teamId), sql`${adultsLeft} = 0`))
+      db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, teamId), sql`${adultsLeft} = 0`, notEntered)),
+      db.delete(blackmintonTeamsTable).where(and(eq(blackmintonTeamsTable.id, teamId), sql`${adultsLeft} = 0`, notEntered))
     ] as const;
   }
 

@@ -150,6 +150,95 @@ export const ECRANS: Record<string, Ecran> = {
         })
       }
     }
+  },
+  // La formation des équipes (RF-BLK-005) : la proposition se relance par `essai`.
+  teams: {
+    feature: 'blackminton',
+    permission: 'blackminton:evenings:read',
+    charger: async (lire, locals, params) => {
+      const eventId = await soireeVisee(lire, params);
+      const essai = /^[0-9]{1,4}$/.test(params.get('essai') ?? '') ? params.get('essai') : '0';
+      const formation = await lire.detail(`/blackminton/events/${eventId}/team-formation?essai=${essai}`);
+      if (!formation.ok) throw new Refus(introuvable(formation.status));
+      return { eventId, formation: formation.data, canWrite: can(locals, 'blackminton:evenings:write') };
+    },
+    ecritures: {
+      applyFormation: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/team-formation`,
+          method: 'POST',
+          body: {
+            completions: (Array.isArray(data.completions) ? data.completions : []).map((c: any) => ({ teamId: identifiant(c?.teamId, "d'équipe"), playerIds: joueurs(c?.playerIds) })),
+            newTeams: (Array.isArray(data.newTeams) ? data.newTeams : []).map((t: any) => ({ playerIds: joueurs(t?.playerIds) }))
+          }
+        })
+      },
+      organizeTeam: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/teams/${identifiant(data.teamId, "d'équipe")}`,
+          method: 'PUT',
+          body: {
+            ...(data.captainPlayerId !== undefined ? { captainPlayerId: data.captainPlayerId === null ? null : identifiant(data.captainPlayerId, 'de joueur') } : {}),
+            ...(data.redrawName === true ? { redrawName: true } : {}),
+            ...(typeof data.completable === 'boolean' ? { completable: data.completable } : {})
+          }
+        })
+      },
+      placePlayer: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/players/${identifiant(data.playerId, 'de joueur')}/team`,
+          method: 'POST',
+          body: { teamId: data.teamId === null ? null : identifiant(data.teamId, "d'équipe") }
+        })
+      }
+    }
+  },
+  // Le tournoi (RF-BLK-006, RF-BLK-007) : lancement, tours, scores, finales.
+  tournament: {
+    feature: 'blackminton',
+    permission: 'blackminton:evenings:read',
+    charger: async (lire, locals, params) => {
+      const eventId = await soireeVisee(lire, params);
+      const tournoi = await lire.detail(`/blackminton/events/${eventId}/tournament`);
+      if (!tournoi.ok) throw new Refus(introuvable(tournoi.status));
+      return { eventId, tournament: tournoi.data, canWrite: can(locals, 'blackminton:evenings:write') };
+    },
+    ecritures: {
+      launch: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/tournament`,
+          method: 'POST',
+          body: data.rounds === undefined ? {} : { rounds: identifiant(data.rounds, 'de tours') }
+        })
+      },
+      setRounds: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/tournament`,
+          method: 'PUT',
+          body: { rounds: identifiant(data.rounds, 'de tours') }
+        })
+      },
+      score: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/matches/${identifiant(data.matchId, 'de match')}/score`,
+          method: 'POST',
+          body: { scoreA: Number(data.scoreA), scoreB: Number(data.scoreB) }
+        })
+      },
+      withdraw: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/tournament/teams/${identifiant(data.teamId, "d'équipe")}/withdraw`,
+          method: 'POST'
+        })
+      }
+    }
   }
 };
 

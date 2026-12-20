@@ -2,6 +2,8 @@
   import { PageHeader, Tabs } from '@nba/ui';
   import { EveningSettings } from '@nba/blackminton-ui';
   import BlackmintonDesk from './BlackmintonDesk.svelte';
+  import BlackmintonTeams from './BlackmintonTeams.svelte';
+  import BlackmintonTournament from './BlackmintonTournament.svelte';
   import EcranDistant from './EcranDistant.svelte';
 
   /*
@@ -28,6 +30,8 @@
 <Tabs.Root bind:value={onglet} class="mt-6 space-y-6">
   <Tabs.List>
     <Tabs.Trigger value="inscrits">Inscrits</Tabs.Trigger>
+    <Tabs.Trigger value="equipes">Équipes</Tabs.Trigger>
+    <Tabs.Trigger value="tournoi">Tournoi</Tabs.Trigger>
     <Tabs.Trigger value="reglages">Réglages</Tabs.Trigger>
   </Tabs.List>
   <Tabs.Content value="inscrits">
@@ -36,6 +40,25 @@
         <BlackmintonDesk eventId={d.eventId} roster={d.roster} canWrite={d.canWrite} canCollect={d.canCollect} />
       {/snippet}
     </EcranDistant>
+  </Tabs.Content>
+  <!-- Chaque onglet se charge à son ouverture, et se relit à chaque retour : un autre écran a pu écrire. -->
+  <Tabs.Content value="equipes">
+    {#if onglet === 'equipes'}
+      <EcranDistant domaine="blackminton" ecran="teams" parametres={{ event: eventId }}>
+        {#snippet pret(d)}
+          <BlackmintonTeams eventId={d.eventId} formation={d.formation} canWrite={d.canWrite} />
+        {/snippet}
+      </EcranDistant>
+    {/if}
+  </Tabs.Content>
+  <Tabs.Content value="tournoi">
+    {#if onglet === 'tournoi'}
+      <EcranDistant domaine="blackminton" ecran="tournament" parametres={{ event: eventId }}>
+        {#snippet pret(d)}
+          <BlackmintonTournament eventId={d.eventId} tournament={d.tournament} canWrite={d.canWrite} />
+        {/snippet}
+      </EcranDistant>
+    {/if}
   </Tabs.Content>
 </Tabs.Root>
 

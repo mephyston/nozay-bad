@@ -27,10 +27,12 @@ export class PlacePlayerRepository {
     if (oldTeam !== null) {
       const parti = sql`NOT EXISTS (SELECT 1 FROM blackminton_players WHERE id = ${player.id} AND team_id = ${oldTeam})`;
       const adultsLeft = sql`(SELECT COUNT(*) FROM blackminton_players WHERE team_id = ${oldTeam} AND is_minor = 0)`;
+      // Une équipe engagée au tournoi n'est jamais dissoute : ses matchs la nomment (RF-BLK-006).
+      const notEntered = sql`NOT EXISTS (SELECT 1 FROM blackminton_entries WHERE team_id = ${oldTeam})`;
       statements.push(
         db.update(teams).set({ captainPlayerId: null }).where(and(eq(teams.id, oldTeam), eq(teams.captainPlayerId, player.id), parti)),
-        db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, oldTeam), sql`${adultsLeft} = 0`)),
-        db.delete(teams).where(and(eq(teams.id, oldTeam), sql`${adultsLeft} = 0`))
+        db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, oldTeam), sql`${adultsLeft} = 0`, notEntered)),
+        db.delete(teams).where(and(eq(teams.id, oldTeam), sql`${adultsLeft} = 0`, notEntered))
       );
     }
     const results = (await db.batch(statements as unknown as Parameters<Db['batch']>[0])) as unknown as unknown[][];
