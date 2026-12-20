@@ -49,12 +49,18 @@ export function lines(groups: RosterGroup[]): RosterLine[] {
   return groups.flatMap((g) => g.players.map((p) => toLine(p, g)));
 }
 
-/** L'intitulé d'un groupe : celui qui l'a ouvert, le nombre de joueurs et ce qu'ils doivent. */
+/**
+ * L'intitulé d'un groupe. Pas le nom complet de qui l'a ouvert : il est repris juste dessous,
+ * sur sa propre ligne, et le titre passait pour un groupe de plus. Un joueur seul n'a pas de
+ * groupe à annoncer.
+ */
 export function groupLabel(groups: RosterGroup[], key: string): string {
   const g = groups.find((x) => String(x.leadId) === key);
   if (!g) return '';
   const lead = g.players[0];
-  return g.players.length > 1 ? `${lead.firstName} ${lead.lastName} · ${g.players.length} joueurs` : `${lead.firstName} ${lead.lastName}`;
+  if (g.players.length === 1) return 'Inscription individuelle';
+  const de = /^[aeiouyhàâäéèêëîïôöûü]/i.test(lead.firstName) ? "d'" : 'de ';
+  return `Groupe ${de}${lead.firstName} · ${g.players.length} joueurs`;
 }
 
 /** À droite de l'intitulé : ce que le groupe doit encore, ou « réglé ». */

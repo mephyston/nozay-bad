@@ -24,6 +24,8 @@ describe('modèle de la liste des inscrits', () => {
   it('une recherche sur un enfant rend tout son groupe, sans tenir compte des accents', () => {
     expect(filterGroups([groupe], 'leo')).toHaveLength(1);
     expect(filterGroups([groupe], 'zoé')).toHaveLength(0);
-    expect(groupLabel([groupe], '1')).toBe('Alice Martin · 2 joueurs');
+    expect(groupLabel([groupe], '1')).toBe("Groupe d'Alice · 2 joueurs");
+    expect(groupLabel([{ ...groupe, players: [{ ...groupe.players[0], firstName: 'Marc' }, groupe.players[1]] }], '1')).toBe('Groupe de Marc · 2 joueurs');
+    expect(groupLabel([{ ...groupe, players: [groupe.players[0]] }], '1')).toBe('Inscription individuelle');
   });
 });
