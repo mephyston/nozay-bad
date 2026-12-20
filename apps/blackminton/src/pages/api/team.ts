@@ -19,7 +19,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   let result;
   switch (body.action) {
     case 'create':
-      result = await portalWrite(env, 'POST', '/blackminton/portal/teams', { ...base, name: String(body.name ?? ''), completable: body.completable === true });
+      result = await portalWrite(env, 'POST', '/blackminton/portal/teams', { ...base, completable: body.completable === true });
       break;
     case 'join':
     case 'leave': {
@@ -32,8 +32,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     case 'update-team': {
       const teamId = id(body.teamId);
       if (!teamId) return json({ ok: false, error: 'Demande invalide.' }, 400);
-      const { name, completable, captain } = body;
-      result = await portalWrite(env, 'PUT', `/blackminton/portal/teams/${teamId}`, { ...base, name, completable, captain });
+      const { completable, captain } = body;
+      const redrawName = body.redrawName === true ? true : undefined;
+      result = await portalWrite(env, 'PUT', `/blackminton/portal/teams/${teamId}`, { ...base, redrawName, completable, captain });
       break;
     }
     case 'update-player': {

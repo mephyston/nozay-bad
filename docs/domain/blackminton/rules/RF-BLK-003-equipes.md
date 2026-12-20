@@ -18,17 +18,17 @@ Le tournoi se joue par équipes de 3 à 6 joueurs. Les joueurs qui se connaissen
 
 **Taille.** Une équipe compte de 3 à 6 joueurs inscrits au tournoi (formule « Tournoi » ou « Les deux »). Il n'y a aucun quota de femmes, d'hommes ou d'enfants. Une équipe de moins de 3 joueurs peut exister pendant les inscriptions, mais doit être complète au lancement du tournoi (RF-BLK-005). Un 7ᵉ joueur est refusé.
 
-**Créer une équipe.** Un joueur adulte qui s'inscrit lui-même au tournoi peut créer une équipe. Il choisit le nom (30 caractères au plus), indique si l'équipe est complétable, et reçoit le code d'équipe de 6 caractères à partager. **Le code ne change jamais.**
+**Créer une équipe.** Un joueur adulte qui s'inscrit lui-même au tournoi peut créer une équipe. Le nom est tiré au sort (voir « Noms d'équipe »). Il indique si l'équipe est complétable, et reçoit le code d'équipe de 6 caractères à partager. **Le code ne change jamais.**
 
 **Rejoindre une équipe.** Un joueur adulte qui s'inscrit lui-même saisit le code d'équipe. Un adulte ajouté par un autre peut le faire ensuite depuis son propre accès. Un mineur ne rejoint que l'équipe de son inscripteur : c'est l'inscripteur qui l'y place, et le mineur en sort avec lui. Un joueur déjà dans une équipe la quitte avant d'en rejoindre une autre.
 
-**Gérer l'équipe.** Tout adulte de l'équipe peut la renommer et changer son caractère complétable. Un joueur quitte l'équipe lui-même, ou l'inscripteur le retire pour lui : il passe en recherche d'équipe. Personne d'autre ne retire un joueur, sauf l'organisateur.
+**Gérer l'équipe.** Tout adulte de l'équipe peut lui tirer un autre nom et changer son caractère complétable. Un joueur quitte l'équipe lui-même, ou l'inscripteur le retire pour lui : il passe en recherche d'équipe. Personne d'autre ne retire un joueur, sauf l'organisateur.
 
 **Capitaine facultatif.** Un adulte de l'équipe peut se déclarer capitaine, ou abandonner le rôle. L'équipe a au plus un capitaine. Si l'équipe n'en a pas, l'organisateur en désigne un avant le lancement du tournoi, y compris dans les équipes qu'il a formées (RF-BLK-005). Un mineur n'est jamais capitaine. Le capitaine qui quitte l'équipe perd le rôle, sans qu'il soit transmis automatiquement.
 
 **Une équipe sans adulte** est dissoute, et ses joueurs passent en recherche d'équipe.
 
-**Noms d'équipe.** Les noms sont affichés en public pendant la soirée. Deux équipes d'une même soirée ne portent pas le même nom, sans distinction de majuscules ni d'accents. L'organisateur peut renommer n'importe quelle équipe.
+**Noms d'équipe.** Personne n'écrit le nom d'une équipe : il est tiré au sort, à la création, dans une liste fixe d'une quarantaine de noms festifs (« Les Fous du volant », « Plumes en folie », « Bad Guys »…). Les noms sont affichés en public pendant la soirée : la liste évite les noms déplacés. Deux équipes d'une même soirée ne portent pas le même nom, sans distinction de majuscules ni d'accents : le tirage écarte les noms pris. Tant que les inscriptions sont ouvertes, l'équipe peut tirer un autre nom, différent de l'actuel. L'organisateur fait de même, sans saisie libre. Liste épuisée, un numéro départage (« Les Comètes 2 »).
 
 **Visibilité.** La composition d'une équipe, avec le prénom et l'initiale du nom et la mention du capitaine, n'est visible que par ses membres et par les organisateurs.
 
@@ -84,8 +84,13 @@ Fonctionnalité: Équipes de la soirée blackminton
     Alors l'équipe est dissoute
     Et Jade passe en recherche d'équipe
 
-  Scénario: Nom déjà pris
-    Étant donné une équipe « Les Fluos » dans la soirée
-    Quand une équipe veut s'appeler « les fluos »
-    Alors le nom est refusé avec « Ce nom est déjà pris »
+  Scénario: Le nom est tiré au sort, jamais en double
+    Étant donné une équipe « Les Comètes » dans la soirée
+    Quand Alice crée une équipe
+    Alors son équipe reçoit un nom de la liste, autre que « Les Comètes »
+
+  Scénario: Tirer un autre nom
+    Étant donné l'équipe d'Alice nommée « Bad Guys », inscriptions ouvertes
+    Quand Alice tire un autre nom
+    Alors l'équipe change de nom, pour un nom libre de la liste
 ```

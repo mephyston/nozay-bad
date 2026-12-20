@@ -9,7 +9,6 @@ import type { BlackmintonDeps } from '../shared/routes';
 const body = Type.Object({
   eventId: Type.Integer({ minimum: 1 }),
   email: Type.String({ minLength: 3, maxLength: 254 }),
-  name: Type.String({ minLength: 1, maxLength: 60 }),
   completable: Type.Boolean()
 });
 

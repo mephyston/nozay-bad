@@ -40,6 +40,12 @@ export class TeamRepository {
     return db.select().from(blackmintonPlayersTable).where(eq(blackmintonPlayersTable.teamId, teamId)).orderBy(blackmintonPlayersTable.id);
   }
 
+  /** Les noms déjà pris dans la soirée, comparés par leur clé : de quoi tirer un nom libre. */
+  async nameKeys(db: Db, eveningId: number): Promise<Set<string>> {
+    const rows = await db.select({ key: blackmintonTeamsTable.nameKey }).from(blackmintonTeamsTable).where(eq(blackmintonTeamsTable.eveningId, eveningId));
+    return new Set(rows.map((r) => r.key));
+  }
+
   async nameTaken(db: Db, eveningId: number, nameKey: string, exceptTeamId?: number): Promise<boolean> {
     const [row] = await db
       .select({ id: blackmintonTeamsTable.id })

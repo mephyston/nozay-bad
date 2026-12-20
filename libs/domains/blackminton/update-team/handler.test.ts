@@ -3,6 +3,7 @@ import { setupMockDb } from '@nba/db/test-utils';
 import { type Db } from '@nba/db';
 import { updateTeam } from './handler';
 import { addPlayer, addTeam, EVENT, NOW, openRegistrations } from '../shared/test-fixtures';
+import { TEAM_NAMES } from '../shared/team-names';
 
 describe("gestion d'une équipe", () => {
   let db: Db;
@@ -18,11 +19,13 @@ describe("gestion d'une équipe", () => {
 
   const gerer = (email: string, teamId: number, changes: Record<string, unknown>) => updateTeam(db, EVENT, { eventId: EVENT.id, email, teamId, ...changes }, NOW);
 
-  it('tout adulte de l\'équipe la renomme ; un capitaine au plus', async () => {
+  it('tout adulte de l\'équipe lui tire un autre nom de la liste ; un capitaine au plus', async () => {
     const alice = await addPlayer(d1, eveningId, { first: 'Alice' });
     const bruno = await addPlayer(d1, eveningId, { first: 'Bruno' });
     const team = await addTeam(d1, eveningId, 'Éclairs', 'K7MQ2P', [alice, bruno]);
-    expect((await gerer('bruno@example.org', team, { name: 'Tonnerre', completable: true })).name).toBe('Tonnerre');
+    const tire = await gerer('bruno@example.org', team, { redrawName: true, completable: true });
+    expect(TEAM_NAMES).toContain(tire.name);
+    expect((await gerer('bruno@example.org', team, { redrawName: true })).name).not.toBe(tire.name);
     const view = await gerer('alice@example.org', team, { captain: 'take' });
     expect(view.members.find((m) => m.isCaptain)?.name).toBe('Alice T.');
     await expect(gerer('bruno@example.org', team, { captain: 'take' })).rejects.toMatchObject({ status: 409 });
@@ -33,6 +36,6 @@ describe("gestion d'une équipe", () => {
     const alice = await addPlayer(d1, eveningId, { first: 'Alice' });
     await addPlayer(d1, eveningId, { first: 'Dan' });
     const team = await addTeam(d1, eveningId, 'Éclairs', 'K7MQ2P', [alice]);
-    await expect(gerer('dan@example.org', team, { name: 'Volé' })).rejects.toMatchObject({ status: 404 });
+    await expect(gerer('dan@example.org', team, { redrawName: true })).rejects.toMatchObject({ status: 404 });
   });
 });
