@@ -1,5 +1,6 @@
 import type { PlayerView } from '../shared/player-view';
 import type { PaymentState } from '../shared/payments';
+import type { EveningPrices } from '../shared/evening';
 
 /** Un inscrit vu par les organisateurs : son adresse, son équipe, la date de son inscription. */
 export interface RosterPlayer extends PlayerView {
@@ -51,4 +52,10 @@ export interface Roster {
   desk: { present: number; offered: number; cashCents: number; sumupCents: number; dueCents: number };
   /** Soirée clôturée : plus aucun paiement (RF-BLK-004). */
   closed: boolean;
+  /** Les tarifs du moment, pour les formulaires de l'organisateur. */
+  prices: EveningPrices;
+  /** Passé la limite sur place, un arrivant au tournoi rejoint une équipe existante (RF-BLK-002). */
+  teamsFormed: boolean;
+  /** « 19:45 » */
+  onsiteLimitAt: string;
 }

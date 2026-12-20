@@ -1,6 +1,7 @@
 import { correspondA, type ListRowModel, type Tone } from '@nba/ui';
 import { TEAM_MAX } from '../../shared/teams';
 import { paymentDisplay } from '../../shared/payments';
+import { euros, FORMULA_LABELS as FORMULES, LEVEL_LABELS } from '../../shared/labels';
 import type { Roster, RosterGroup, RosterPlayer } from '../dto';
 
 /** Une ligne de la liste des inscrits : un joueur, rangé sous le groupe de son inscripteur. */
@@ -9,12 +10,9 @@ export interface RosterLine extends ListRowModel {
   groupKey: string;
 }
 
-const FORMULES: Record<RosterPlayer['formula'], string> = { free_play: 'Jeu libre', tournament: 'Tournoi', both: 'Les deux' };
-const NIVEAUX: Record<string, string> = { beginner: 'débutant', intermediate: 'intermédiaire', confirmed: 'confirmé' };
-
 export { TEAM_MAX };
 
-export const euros = (cents: number) => `${(cents / 100).toFixed(2).replace('.', ',').replace(',00', '')} €`;
+export { euros };
 
 function equipe(p: RosterPlayer): string {
   if (p.formula === 'free_play') return '';
@@ -28,7 +26,7 @@ function accueil(p: RosterPlayer): Pick<RosterLine, 'value' | 'valueTone' | 'val
 }
 
 export function toLine(p: RosterPlayer, group: RosterGroup): RosterLine {
-  const niveau = p.level ? ` ${NIVEAUX[p.level]}` : '';
+  const niveau = p.level ? ` ${LEVEL_LABELS[p.level].toLowerCase()}` : '';
   // Le consentement photo est facultatif : l'organisateur doit voir qui l'a refusé (RF-BLK-008).
   const photo = p.photoConsent ? '' : ' · pas de photo';
   return {

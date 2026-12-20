@@ -122,7 +122,7 @@ export const blackmintonPlayersTable = sqliteTable('blackminton_players', {
 /**
  * Un encaissement sur place (RF-BLK-004). Un joueur peut en avoir plusieurs : le
  * complément d'un changement de formule est un paiement à part. Un paiement annulé
- * garde sa ligne pour la trace.
+ * garde sa ligne pour la trace, tant que le joueur reste inscrit.
  */
 export const blackmintonPaymentsTable = sqliteTable('blackminton_payments', {
   id: integer('id').primaryKey({ autoIncrement: true }),

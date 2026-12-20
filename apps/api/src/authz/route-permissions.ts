@@ -496,6 +496,10 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   // L'accueil encaisse depuis l'admin (RF-BLK-004) ; la caisse sera ajoutée avec son écran.
   { method: 'POST', path: '/blackminton/events/:eventId/payments', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/payments/:paymentId/cancel', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Modifier, inscrire sur place, retirer : l'organisateur, depuis l'admin (RF-BLK-002).
+  { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'DELETE', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // `blackminton` : Worker du portail des joueurs, ouvert aux externes. Il vérifie l'adresse
   // par code et tient la session. La soirée publique ne porte ni nom ni courriel.
   { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },

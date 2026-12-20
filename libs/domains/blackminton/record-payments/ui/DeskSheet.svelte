@@ -1,8 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { Button, Checkbox, ErrorAlert, ResponsiveSheet, uiConfirm } from '@nba/ui';
-  import { Banknote, CreditCard, Gift } from '@lucide/svelte';
+  import { Banknote, CreditCard, Gift, UserPlus } from '@lucide/svelte';
   import { methodLabel, paymentDisplay, type DeskPlayer } from '../../shared/payments';
+  import { euros } from '../../shared/labels';
   import { cancelPayment, pay } from './desk-api';
 
   /**
@@ -17,7 +18,9 @@
     endpoint,
     canCancel = false,
     closed = false,
-    onchanged
+    onchanged,
+    onEditPlayer,
+    onAddToGroup
   }: {
     open?: boolean;
     eventId: number;
@@ -27,6 +30,9 @@
     canCancel?: boolean;
     closed?: boolean;
     onchanged: () => void;
+    /** Modifier un joueur, ajouter un arrivant au groupe : fournis par l'écran qui compose. */
+    onEditPlayer?: (playerId: number) => void;
+    onAddToGroup?: () => void;
   } = $props();
 
   let selection = $state<number[]>([]);
@@ -35,7 +41,6 @@
   /** Un joueur déjà réglé depuis un autre écran : dit dans le tiroir, qui reste ouvert. */
   let notice = $state('');
 
-  const euros = (c: number) => `${(c / 100).toFixed(2).replace('.', ',').replace(',00', '')} €`;
   const doit = (p: DeskPlayer) => p.payment.status === 'unpaid' || p.payment.status === 'owes';
   const total = $derived(players.filter((p) => selection.includes(p.id)).reduce((s, p) => s + p.payment.dueCents, 0));
 
@@ -100,7 +105,13 @@
           <Checkbox class="mt-1" checked={selection.includes(p.id)} onCheckedChange={(v) => basculer(p.id, v === true)} aria-label={`Encaisser ${p.firstName}`} />
         {/if}
         <div class="min-w-0 flex-1">
-          <p class="font-medium">{p.firstName} {p.lastName}{p.isMinor ? ' · mineur' : ''}</p>
+          {#if onEditPlayer && !closed}
+            <Button variant="link" class="text-foreground h-auto px-0 text-base font-medium" onclick={() => onEditPlayer(p.id)}>
+              {p.firstName} {p.lastName}{p.isMinor ? ' · mineur' : ''}
+            </Button>
+          {:else}
+            <p class="font-medium">{p.firstName} {p.lastName}{p.isMinor ? ' · mineur' : ''}</p>
+          {/if}
           <p class="text-muted-foreground text-sm">{d.value}{d.caption ? ` · ${d.caption}` : ''}</p>
           {#if canCancel && !closed}
             {#each p.payment.payments as line (line.id)}
@@ -114,6 +125,9 @@
       </li>
     {/each}
   </ul>
+  {#if onAddToGroup && !closed}
+    <Button variant="outline" size="sm" onclick={onAddToGroup}><UserPlus />Ajouter un arrivant à ce groupe</Button>
+  {/if}
 
   {#if notice}<p role="status" class="border-warning/40 bg-warning/10 text-warning rounded-md border p-3 text-sm">{notice}</p>{/if}
   {#if error}<ErrorAlert message={error} />{/if}

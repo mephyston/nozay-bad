@@ -1,5 +1,6 @@
 import { type Db } from '@nba/db';
-import type { EventInfo } from '../shared/evening';
+import { parisNow, type EventInfo } from '../shared/evening';
+import { onsiteLimit } from '../shared/organizer';
 import { openEvening } from '../shared/open-evening';
 import { toPlayerView, type PlayerRow } from '../shared/player-view';
 import { teamNameKey, TEAM_MIN } from '../shared/teams';
@@ -85,7 +86,10 @@ export async function listRegistrations(db: Db, event: EventInfo | null | undefi
       .map((d) => ({ firstName: d[0].firstName, lastName: d[0].lastName, ids: d.map((p) => p.id) })),
     totalCents: list.reduce((sum, g) => sum + g.totalCents, 0),
     desk: desk(list.flatMap((g) => g.players)),
-    closed: evening.closedAt != null
+    closed: evening.closedAt != null,
+    prices: { freePlayPriceCents: evening.freePlayPriceCents, tournamentPriceCents: evening.tournamentPriceCents, bothPriceCents: evening.bothPriceCents },
+    teamsFormed: parisNow(now) > onsiteLimit(evening),
+    onsiteLimitAt: evening.onsiteLimitAt
   };
 }
 

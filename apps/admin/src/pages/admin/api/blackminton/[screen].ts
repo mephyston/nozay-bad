@@ -15,6 +15,8 @@ const REGLAGES = [
   'revenueCategoryId', 'rulesHtml'
 ] as const;
 
+const JOUEUR = ['firstName', 'lastName', 'formula', 'level', 'photoConsent'] as const;
+
 /** Seul un 404 dit que le rendez-vous a disparu ; un refus ou une panne se disent tels quels. */
 const introuvable = (status: number) =>
   status === 404
@@ -87,6 +89,30 @@ export const ECRANS: Record<string, Ecran> = {
         route: (data) => ({
           chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/payments/${identifiant(data.paymentId, 'de paiement')}/cancel`,
           method: 'POST'
+        })
+      },
+      // L'organisateur corrige, inscrit sur place, retire (RF-BLK-002).
+      editPlayer: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/players/${identifiant(data.playerId, 'de joueur')}`,
+          method: 'PUT',
+          body: Object.fromEntries(JOUEUR.filter((cle) => data[cle] !== undefined).map((cle) => [cle, data[cle]]))
+        })
+      },
+      addPlayer: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/players`,
+          method: 'POST',
+          body: Object.fromEntries([...JOUEUR, 'isMinor', 'email', 'registrantId', 'teamId'].filter((cle) => data[cle] !== undefined).map((cle) => [cle, data[cle]]))
+        })
+      },
+      removePlayer: {
+        permission: 'blackminton:evenings:write',
+        route: (data) => ({
+          chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/players/${identifiant(data.playerId, 'de joueur')}`,
+          method: 'DELETE'
         })
       }
     }

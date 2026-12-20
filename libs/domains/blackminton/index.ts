@@ -12,6 +12,9 @@ import { createUpdateTeamRoute } from './update-team/route';
 import { createListRegistrationsRoute } from './list-registrations/route';
 import { createRecordPaymentsRoute } from './record-payments/route';
 import { createCancelPaymentRoute } from './cancel-payment/route';
+import { createEditPlayerRoute } from './edit-player/route';
+import { createAddOnsitePlayerRoute } from './add-onsite-player/route';
+import { createRemovePlayerRoute } from './remove-player/route';
 import type { BlackmintonDeps } from './shared/routes';
 
 export type Bindings = { DB: D1Database };
@@ -44,5 +47,8 @@ export function createBlackmintonRouter(deps: BlackmintonDeps) {
   router.route('/', createListRegistrationsRoute(deps));
   router.route('/', createRecordPaymentsRoute(deps));
   router.route('/', createCancelPaymentRoute(deps));
+  router.route('/', createEditPlayerRoute(deps));
+  router.route('/', createAddOnsitePlayerRoute(deps));
+  router.route('/', createRemovePlayerRoute(deps));
   return router;
 }

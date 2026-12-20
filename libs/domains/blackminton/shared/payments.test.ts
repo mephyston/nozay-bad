@@ -18,5 +18,6 @@ describe("état de paiement d'un joueur", () => {
   it("ce que l'accueil affiche", () => {
     expect(paymentDisplay(paymentState(800, [ligne(800, 'sumup')]), 800)).toMatchObject({ value: 'Payé', caption: '8 € par SumUp' });
     expect(paymentDisplay(paymentState(800, [ligne(500)]), 800)).toMatchObject({ value: 'Doit 3 €', tone: 'warning' });
+    expect(paymentDisplay(paymentState(500, [ligne(800)]), 500)).toMatchObject({ value: 'À rendre 3 €', tone: 'warning' });
   });
 });

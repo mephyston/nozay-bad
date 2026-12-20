@@ -57,4 +57,11 @@ describe("annulation d'une inscription", () => {
     const row = await d1.prepare('SELECT registrant_id FROM blackminton_players WHERE id = ?').bind(bruno).first<{ registrant_id: number | null }>();
     expect(row?.registrant_id).toBeNull();
   });
+
+  it("un joueur déjà encaissé sur place n'annule plus seul", async () => {
+    const alice = await addPlayer(d1, eveningId, { first: 'Alice' });
+    await d1.prepare("INSERT INTO blackminton_payments (evening_id, player_id, amount_cents, method, formula, recorded_by, created_at) VALUES (?, ?, 800, 'cash', 'both', 'orga@example.org', 0)").bind(eveningId, alice).run();
+    await expect(annuler('alice@example.org', alice)).rejects.toMatchObject({ status: 409 });
+    expect(await count()).toBe(1);
+  });
 });

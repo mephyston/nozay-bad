@@ -47,6 +47,10 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 **Après la clôture.** Seul un organisateur modifie, y compris juste avant la soirée pour retirer un absent. Le jour même, il inscrit les arrivants sur place jusqu'à la limite sur place, avec les mêmes informations, l'acceptation se faisant oralement.
 
+**Ce que fait l'organisateur.** Depuis l'admin, jusqu'à la clôture de la soirée, il corrige le nom, la formule, le niveau ou le consentement photo d'un inscrit, inscrit un arrivant et retire un inscrit. Un arrivant adulte donne son courriel ; un mineur arrive avec un adulte déjà inscrit, dans son groupe. Jusqu'à la limite sur place, un arrivant au tournoi est en recherche d'équipe ; après, il rejoint une équipe qui a de la place, ou s'inscrit au jeu libre.
+
+**Un joueur payé reste inscrit.** Un joueur qui a un paiement en vigueur n'annule pas lui-même son inscription (« Cette inscription est déjà payée : adressez-vous à l'organisateur »). L'organisateur annule d'abord le paiement, puis retire le joueur ; les paiements annulés partent avec l'inscription, la comptabilité n'ayant reçu que la synthèse de la clôture.
+
 **Pas de paiement en ligne.** L'inscription annonce le montant à payer sur place.
 
 ---
@@ -101,6 +105,11 @@ Fonctionnalité: Inscription à la soirée blackminton
     Étant donné le jour de la soirée, à 19h30
     Quand un organisateur inscrit un arrivant à « Tournoi », niveau « débutant »
     Alors le joueur est inscrit en recherche d'équipe
+
+  Scénario: Retirer un absent payé
+    Étant donné Léa payée 8 € en espèces, absente
+    Quand l'organisateur la retire
+    Alors le retrait est refusé tant que son paiement n'est pas annulé
 
   Scénario: Trop tard pour s'inscrire sur place
     Étant donné le jour de la soirée, à 20h05, après la limite sur place
