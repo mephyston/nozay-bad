@@ -1,71 +1,91 @@
 /**
- * Le volant de l'affiche, en fonctions pures (testables sans navigateur).
+ * Le mini-jeu de l'affiche, en fonctions pures (testables sans navigateur).
  *
- * Trois temps, rejoués sans fin :
- *   - « suit »      : le volant rejoint la raquette, plus lentement que la souris (vitesse plafonnée) ;
- *   - la frappe     : au contact de la tête de raquette, il est projeté loin d'elle ;
- *   - « élastique » : un ressort amorti le ramène vers la raquette, comme s'il y était attaché.
- * Les vitesses sont en pixels par image à 60 i/s ; `dt` compte en images (1 = 16,7 ms).
+ * Un filet au milieu, un volant soumis à la pesanteur et freiné par l'air. Chaque coup de
+ * raquette le renvoie en cloche de l'autre côté du filet ; le joueur passe la raquette
+ * par-dessus le filet pour le reprendre. L'échange s'arrête quand le volant touche le sol,
+ * d'un côté ou de l'autre. Vitesses en pixels par image à 60 i/s ; `dt` compte en images.
  */
 
 export interface Point { x: number; y: number }
-export interface Volant {
+export interface Terrain { largeur: number; hauteur: number }
+export interface Jeu {
   pos: Point;
   vit: Point;
-  mode: 'suit' | 'elastique';
-  /** Temps écoulé depuis la dernière frappe, en images. */
-  depuis: number;
+  /** Passages réussis au-dessus du filet depuis le service. */
+  echanges: number;
+  /** Images écoulées depuis la dernière frappe (on ne frappe pas deux fois d'un coup). */
+  depuisFrappe: number;
+  /** Images écoulées depuis que le volant est tombé ; null pendant l'échange. */
+  auSol: number | null;
+  evenement: 'frappe' | 'passage' | 'filet' | 'faute' | null;
 }
 
 export const REGLAGES = {
-  vitesseSuivi: 5, // la souris va bien plus vite : le volant traîne derrière
-  rayonContact: 24, // rayon de la tête de raquette
-  elanFrappe: 15,
-  elanMax: 32,
-  raideur: 0.006, // tension de l'élastique
-  amorti: 0.975,
-  dureeElastique: 55, // images avant de pouvoir être frappé à nouveau
-  rebondBord: 0.7,
+  gravite: 0.32,
+  freinAir: 0.99, // le volant ralentit vite : il retombe presque à la verticale
+  rayonContact: 26, // tête de raquette
+  attente: 6, // images entre deux frappes
+  depasseFilet: 150, // la frappe vise ce nombre de pixels au-delà du filet
+  elanY: 11,
+  elanXMax: 18,
+  elanYMax: 17,
+  hauteurFilet: 0.32, // part de la hauteur de l'affiche
+  pauseFaute: 70, // images avant le service suivant
+  rebondBord: 0.6,
 } as const;
 
-const norme = (p: Point) => Math.hypot(p.x, p.y);
+export const filet = (t: Terrain) => ({ x: t.largeur / 2, haut: t.hauteur * (1 - REGLAGES.hauteurFilet) });
 
-export function nouveauVolant(pos: Point): Volant {
-  return { pos: { ...pos }, vit: { x: 0, y: 0 }, mode: 'suit', depuis: Infinity };
+/** Le service : le volant tombe du haut, du côté où se trouve la raquette. */
+export function servir(raquette: Point, t: Terrain): Jeu {
+  const cote = raquette.x < t.largeur / 2 ? 0.25 : 0.75;
+  return { pos: { x: t.largeur * cote, y: 0 }, vit: { x: 0, y: 1 }, echanges: 0, depuisFrappe: Infinity, auSol: null, evenement: null };
 }
 
-/** Avance le volant de `dt` images. `elanRaquette` = déplacement de la raquette sur la dernière image. */
-export function avancer(v: Volant, raquette: Point, elanRaquette: Point, dt: number, bords: Point): Volant {
+/** Élan horizontal qui, freiné par l'air, parcourt `distance` pendant un vol d'environ 70 images. */
+const portee = (distance: number) => (distance * (1 - REGLAGES.freinAir)) / (1 - REGLAGES.freinAir ** 70);
+
+export function avancer(j: Jeu, raquette: Point, elanRaquette: Point, dt: number, t: Terrain): Jeu {
   const R = REGLAGES;
-  const vers = { x: raquette.x - v.pos.x, y: raquette.y - v.pos.y };
-  const distance = norme(vers);
-  let { vit, mode } = v;
-  let depuis = v.depuis + dt;
+  if (j.auSol !== null) {
+    const auSol = j.auSol + dt;
+    return auSol > R.pauseFaute ? servir(raquette, t) : { ...j, auSol, evenement: null };
+  }
+  const f = filet(t);
+  let { echanges } = j;
+  let evenement: Jeu['evenement'] = null;
+  let depuisFrappe = j.depuisFrappe + dt;
+  let vit = j.vit;
 
-  if (mode === 'elastique' && depuis > R.dureeElastique && distance < R.rayonContact * 3) mode = 'suit';
-
-  if (mode === 'suit' && distance < R.rayonContact) {
-    // Frappe : loin de la raquette, plus fort si la raquette bouge vite.
-    const d = distance > 0.5 ? { x: -vers.x / distance, y: -vers.y / distance } : { x: 0, y: -1 };
-    const elan = Math.min(R.elanMax, R.elanFrappe + norme(elanRaquette) * 0.8);
-    vit = { x: d.x * elan + elanRaquette.x * 0.5, y: d.y * elan + elanRaquette.y * 0.5 };
-    mode = 'elastique';
-    depuis = 0;
-  } else if (mode === 'suit') {
-    const pas = Math.min(R.vitesseSuivi, distance * 0.12);
-    vit = { x: (vers.x / distance) * pas, y: (vers.y / distance) * pas };
-  } else {
-    const amorti = R.amorti ** dt;
-    vit = { x: (vit.x + vers.x * R.raideur * dt) * amorti, y: (vit.y + vers.y * R.raideur * dt) * amorti };
+  const distance = Math.hypot(raquette.x - j.pos.x, raquette.y - j.pos.y);
+  if (distance < R.rayonContact && depuisFrappe > R.attente) {
+    // Toujours vers l'autre côté du filet, en cloche ; un geste vif frappe plus fort.
+    const sens = j.pos.x < f.x ? 1 : -1;
+    vit = {
+      x: sens * Math.min(R.elanXMax, portee(Math.abs(f.x - j.pos.x) + R.depasseFilet) + Math.abs(elanRaquette.x) * 0.3),
+      y: -Math.min(R.elanYMax, R.elanY + Math.max(0, -elanRaquette.y) * 0.4),
+    };
+    depuisFrappe = 0;
+    evenement = 'frappe';
   }
 
-  const pos = { x: v.pos.x + vit.x * dt, y: v.pos.y + vit.y * dt };
-  // Les bords de l'affiche renvoient le volant au lieu de le perdre.
-  for (const axe of ['x', 'y'] as const) {
-    if (pos[axe] < 0 || pos[axe] > bords[axe]) {
-      pos[axe] = Math.max(0, Math.min(bords[axe], pos[axe]));
-      vit = { ...vit, [axe]: -vit[axe] * R.rebondBord };
-    }
+  const frein = R.freinAir ** dt;
+  vit = { x: vit.x * frein, y: (vit.y + R.gravite * dt) * frein };
+  const pos = { x: j.pos.x + vit.x * dt, y: j.pos.y + vit.y * dt };
+
+  // Le filet : franchi par-dessus, c'est un échange ; dedans, le volant y rebondit mollement.
+  if ((j.pos.x - f.x) * (pos.x - f.x) < 0) {
+    if (pos.y < f.haut) { echanges += 1; evenement = 'passage'; }
+    else { pos.x = f.x - Math.sign(vit.x) * 2; vit = { x: -vit.x * 0.2, y: vit.y }; evenement = 'filet'; }
   }
-  return { pos, vit, mode, depuis };
+  if (pos.x < 0 || pos.x > t.largeur) {
+    pos.x = Math.max(0, Math.min(t.largeur, pos.x));
+    vit = { ...vit, x: -vit.x * R.rebondBord };
+  }
+  if (pos.y < 0) { pos.y = 0; vit = { ...vit, y: 0 }; }
+  if (pos.y >= t.hauteur) {
+    return { pos: { x: pos.x, y: t.hauteur }, vit: { x: 0, y: 0 }, echanges, depuisFrappe, auSol: 0, evenement: 'faute' };
+  }
+  return { pos, vit, echanges, depuisFrappe, auSol: null, evenement };
 }

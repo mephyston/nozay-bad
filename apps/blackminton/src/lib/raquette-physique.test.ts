@@ -1,50 +1,62 @@
 import { describe, it, expect } from 'vitest';
-import { avancer, nouveauVolant, REGLAGES, type Volant } from './raquette-physique';
+import { avancer, filet, servir, REGLAGES, type Jeu, type Point } from './raquette-physique';
 
-const BORDS = { x: 2000, y: 2000 };
+const T = { largeur: 1200, hauteur: 540 };
 const IMMOBILE = { x: 0, y: 0 };
-const jouer = (v: Volant, raquette: { x: number; y: number }, images: number) => {
-  for (let i = 0; i < images; i++) v = avancer(v, raquette, IMMOBILE, 1, BORDS);
-  return v;
+const LOIN = { x: -1000, y: -1000 }; // raquette hors d'atteinte
+const jouer = (j: Jeu, raquette: Point, images: number, jusqua?: Jeu['evenement']) => {
+  for (let i = 0; i < images; i++) {
+    j = avancer(j, raquette, IMMOBILE, 1, T);
+    if (jusqua && j.evenement === jusqua) break;
+  }
+  return j;
 };
+const enJeu = (pos: Point, vit: Point = { x: 0, y: 0 }): Jeu =>
+  ({ pos, vit, echanges: 0, depuisFrappe: Infinity, auSol: null, evenement: null });
 
-describe('le volant de l’affiche', () => {
-  it('suit la raquette sans jamais dépasser sa vitesse plafond', () => {
-    const v = avancer(nouveauVolant({ x: 0, y: 1000 }), { x: 1000, y: 1000 }, IMMOBILE, 1, BORDS);
-    expect(v.mode).toBe('suit');
-    expect(v.pos.x).toBeCloseTo(REGLAGES.vitesseSuivi);
+describe('le mini-jeu de l’affiche', () => {
+  it('sert du côté de la raquette, depuis le haut', () => {
+    expect(servir({ x: 100, y: 300 }, T).pos).toEqual({ x: 300, y: 0 });
+    expect(servir({ x: 1000, y: 300 }, T).pos).toEqual({ x: 900, y: 0 });
   });
 
-  it('est projeté loin de la raquette au contact', () => {
-    const v = avancer(nouveauVolant({ x: 990, y: 1000 }), { x: 1000, y: 1000 }, IMMOBILE, 1, BORDS);
-    expect(v.mode).toBe('elastique');
-    expect(v.vit.x).toBeLessThan(-REGLAGES.elanFrappe + 0.01);
+  it('renvoie le volant vers l’autre côté du filet, en cloche', () => {
+    const gauche = avancer(enJeu({ x: 300, y: 400 }), { x: 300, y: 410 }, IMMOBILE, 1, T);
+    expect(gauche.evenement).toBe('frappe');
+    expect(gauche.vit.x).toBeGreaterThan(0);
+    expect(gauche.vit.y).toBeLessThan(0);
+    const droite = avancer(enJeu({ x: 900, y: 400 }), { x: 900, y: 410 }, IMMOBILE, 1, T);
+    expect(droite.vit.x).toBeLessThan(0);
   });
 
-  it('frappe plus fort quand la raquette bouge vite', () => {
-    const lent = avancer(nouveauVolant({ x: 990, y: 1000 }), { x: 1000, y: 1000 }, IMMOBILE, 1, BORDS);
-    const vif = avancer(nouveauVolant({ x: 990, y: 1000 }), { x: 1000, y: 1000 }, { x: -10, y: 0 }, 1, BORDS);
-    expect(Math.abs(vif.vit.x)).toBeGreaterThan(Math.abs(lent.vit.x));
+  it('compte un échange quand une frappe ordinaire passe au-dessus du filet', () => {
+    let j = avancer(enJeu({ x: 300, y: 450 }), { x: 300, y: 460 }, IMMOBILE, 1, T);
+    j = jouer(j, LOIN, 200, 'passage');
+    expect(j.evenement).toBe('passage');
+    expect(j.echanges).toBe(1);
   });
 
-  it('revient sur la raquette par l’élastique, puis la suit de nouveau', () => {
-    const raquette = { x: 1000, y: 1000 };
-    let v = avancer(nouveauVolant({ x: 990, y: 1000 }), raquette, IMMOBILE, 1, BORDS);
-    const loin = jouer(v, raquette, 15);
-    expect(Math.abs(loin.pos.x - 1000)).toBeGreaterThan(100);
-    v = loin;
-    let revenu = false;
-    for (let i = 0; i < 400 && !revenu; i++) {
-      v = avancer(v, raquette, IMMOBILE, 1, BORDS);
-      revenu = v.mode === 'suit';
-    }
-    expect(revenu).toBe(true);
+  it('arrête le volant dans le filet quand il passe trop bas', () => {
+    const f = filet(T);
+    const j = jouer(enJeu({ x: f.x - 10, y: f.haut + 50 }, { x: 15, y: 0 }), LOIN, 5, 'filet');
+    expect(j.evenement).toBe('filet');
+    expect(j.pos.x).toBeLessThan(f.x);
+    expect(j.echanges).toBe(0);
   });
 
-  it('rebondit sur les bords de l’affiche au lieu d’en sortir', () => {
-    const v = avancer({ ...nouveauVolant({ x: 5, y: 500 }), mode: 'elastique', depuis: 0, vit: { x: -20, y: 0 } },
-      { x: 5, y: 500 }, IMMOBILE, 1, BORDS);
-    expect(v.pos.x).toBe(0);
-    expect(v.vit.x).toBeGreaterThan(0);
+  it('marque la faute au sol, puis ressert après une pause', () => {
+    let j = jouer(enJeu({ x: 300, y: 500 }), LOIN, 100, 'faute');
+    expect(j.evenement).toBe('faute');
+    expect(j.auSol).toBe(0);
+    j = jouer(j, { x: 1000, y: 300 }, REGLAGES.pauseFaute + 1);
+    expect(j.auSol).toBeNull();
+    expect(j.pos).toEqual({ x: 900, y: 0 });
+  });
+
+  it('ne frappe pas deux fois d’affilée sur le même contact', () => {
+    const raquette = { x: 300, y: 410 };
+    let j = avancer(enJeu({ x: 300, y: 400 }), raquette, IMMOBILE, 1, T);
+    j = avancer(j, raquette, IMMOBILE, 1, T);
+    expect(j.evenement).not.toBe('frappe');
   });
 });

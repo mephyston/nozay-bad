@@ -1,9 +1,10 @@
 /**
- * Sur l'affiche, la souris devient une raquette et un volant la poursuit (cf. raquette-physique.ts).
+ * Sur l'affiche, la souris devient une raquette : renvoyer le volant par-dessus le filet sans le
+ * laisser tomber (règles dans raquette-physique.ts).
  * Seulement avec une souris (`pointer: fine`) et si le visiteur n'a pas demandé moins
  * d'animations : au doigt, il n'y a rien à suivre. L'animation s'arrête quand la souris quitte l'affiche.
  */
-import { avancer, nouveauVolant, type Point, type Volant } from './raquette-physique';
+import { avancer, filet, servir, REGLAGES, type Jeu, type Point } from './raquette-physique';
 
 const ROSE = '#ff2bd6';
 const CYAN = '#00e5ff';
@@ -17,7 +18,8 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
 
   let raquette: Point | null = null;
   let precedente: Point | null = null;
-  let volant: Volant | null = null;
+  let jeu: Jeu | null = null;
+  let record = 0;
   let trainee: { x: number; y: number; t: number }[] = [];
   let anime = false;
   let avant = 0;
@@ -75,28 +77,64 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     ctx.restore();
   };
 
+  const dessinerFilet = () => {
+    const f = filet({ largeur, hauteur });
+    ctx.save();
+    ctx.strokeStyle = 'rgb(255 255 255 / 0.35)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let y = f.haut; y < hauteur; y += 8) { ctx.moveTo(f.x - 5, y); ctx.lineTo(f.x + 5, y); }
+    ctx.moveTo(f.x - 5, f.haut); ctx.lineTo(f.x - 5, hauteur); ctx.moveTo(f.x + 5, f.haut); ctx.lineTo(f.x + 5, hauteur);
+    ctx.stroke();
+    // La bande blanche du haut du filet, et le sol, en néon discret.
+    ctx.shadowColor = CYAN;
+    ctx.shadowBlur = 8;
+    ctx.strokeStyle = '#f5f5f5';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(f.x - 6, f.haut); ctx.lineTo(f.x + 6, f.haut); ctx.stroke();
+    ctx.strokeStyle = 'rgb(0 229 255 / 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, hauteur - 1); ctx.lineTo(largeur, hauteur - 1); ctx.stroke();
+    ctx.restore();
+  };
+
+  const dessinerScore = (j: Jeu) => {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f5f5f5';
+    ctx.shadowColor = ROSE;
+    ctx.shadowBlur = 12;
+    ctx.font = '900 40px Montserrat Variable, system-ui, sans-serif';
+    ctx.fillText(String(j.echanges), largeur / 2, 56);
+    ctx.shadowBlur = 0;
+    ctx.font = '600 12px Montserrat Variable, system-ui, sans-serif';
+    ctx.fillStyle = 'rgb(255 255 255 / 0.7)';
+    ctx.fillText(j.echanges > 1 ? 'ÉCHANGES' : 'ÉCHANGE', largeur / 2, 74);
+    if (record > 0) ctx.fillText(`RECORD ${record}`, largeur / 2, 92);
+    if (j.auSol !== null) {
+      ctx.globalAlpha = 1 - j.auSol / REGLAGES.pauseFaute;
+      ctx.fillStyle = ROSE;
+      ctx.font = '900 28px Montserrat Variable, system-ui, sans-serif';
+      ctx.fillText('FAUTE !', largeur / 2, 134);
+    }
+    ctx.restore();
+  };
+
   const image = (now: number) => {
     const dt = Math.min(3, (now - avant) / (1000 / 60));
     avant = now;
     ctx.clearRect(0, 0, largeur, hauteur);
-    if (!raquette || !volant) { anime = false; return; }
+    if (!raquette || !jeu) { anime = false; return; }
 
     const elan = precedente ? { x: raquette.x - precedente.x, y: raquette.y - precedente.y } : { x: 0, y: 0 };
     precedente = raquette;
-    volant = avancer(volant, raquette, elan, dt, { x: largeur, y: hauteur });
-    trainee.push({ ...volant.pos, t: now });
+    jeu = avancer(jeu, raquette, elan, dt, { largeur, hauteur });
+    record = Math.max(record, jeu.echanges);
+    if (jeu.auSol === null) trainee.push({ ...jeu.pos, t: now });
     trainee = trainee.filter((p) => now - p.t < TRAINEE);
 
-    // L'élastique : plus il est tendu, plus il est visible.
-    if (volant.mode === 'elastique') {
-      const tension = Math.min(1, Math.hypot(volant.pos.x - raquette.x, volant.pos.y - raquette.y) / 250);
-      ctx.strokeStyle = `rgb(255 43 214 / ${0.25 + 0.5 * tension})`;
-      ctx.lineWidth = 1.5 - tension * 0.8;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(raquette.x, raquette.y); ctx.lineTo(volant.pos.x, volant.pos.y); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
+    dessinerFilet();
+    dessinerScore(jeu);
     ctx.lineCap = 'round';
     ctx.shadowColor = CYAN;
     ctx.shadowBlur = 14;
@@ -108,8 +146,9 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     }
     ctx.shadowBlur = 0;
 
-    const v = volant.vit;
-    dessinerVolant(volant.pos, Math.hypot(v.x, v.y) > 0.3 ? Math.atan2(v.y, v.x) : Math.atan2(raquette.y - volant.pos.y, raquette.x - volant.pos.x));
+    const v = jeu.vit;
+    // Au sol, le volant repose bouchon en bas.
+    dessinerVolant(jeu.pos, Math.hypot(v.x, v.y) > 0.3 ? Math.atan2(v.y, v.x) : Math.PI / 2);
     dessinerRaquette(raquette, Math.max(-0.6, Math.min(0.6, elan.x * 0.04)));
     requestAnimationFrame(image);
   };
@@ -120,12 +159,11 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
   hero.addEventListener('pointermove', (e) => {
     const r = hero.getBoundingClientRect();
     raquette = { x: e.clientX - r.left, y: e.clientY - r.top };
-    // Le volant entre par le haut de l'affiche, au-dessus de la raquette.
-    volant ??= nouveauVolant({ x: raquette.x, y: 0 });
+    jeu ??= servir(raquette, { largeur, hauteur });
     if (!anime) { anime = true; avant = performance.now(); requestAnimationFrame(image); }
   });
   hero.addEventListener('pointerleave', () => {
-    raquette = precedente = volant = null;
+    raquette = precedente = jeu = null;
     trainee = [];
   });
 }
