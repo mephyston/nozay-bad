@@ -1,13 +1,16 @@
 /**
- * Sur l'affiche, la souris devient une raquette : renvoyer le volant par-dessus le filet sans le
- * laisser tomber (règles dans raquette-physique.ts).
+ * Sur l'affiche, la souris devient une raquette pour un duel contre la machine, en 5 points
+ * (règles dans raquette-duel.ts, vol du volant dans raquette-physique.ts).
  * Seulement avec une souris (`pointer: fine`) et si le visiteur n'a pas demandé moins
  * d'animations : au doigt, il n'y a rien à suivre. L'animation s'arrête quand la souris quitte l'affiche.
  */
-import { avancer, filet, servir, REGLAGES, type Jeu, type Point } from './raquette-physique';
+import { avancer, borner, DUEL, nouveauDuel, type Duel } from './raquette-duel';
+import { filet, type Point } from './raquette-physique';
 
 const ROSE = '#ff2bd6';
 const CYAN = '#00e5ff';
+const VERT = '#b6ff00';
+const POLICE = 'Montserrat Variable, system-ui, sans-serif';
 const TRAINEE = 350; // ms
 
 export function lancerRaquette(canvas: HTMLCanvasElement): void {
@@ -18,8 +21,7 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
 
   let raquette: Point | null = null;
   let precedente: Point | null = null;
-  let jeu: Jeu | null = null;
-  let record = 0;
+  let jeu: Duel | null = null;
   let trainee: { x: number; y: number; t: number }[] = [];
   let anime = false;
   /** Sur un lien ou un bouton de l'affiche, le jeu s'arrête : on vient pour cliquer, pas pour jouer. */
@@ -37,13 +39,15 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   };
 
-  const dessinerRaquette = (p: Point, penche: number) => {
+  /** `gauche` : la raquette de la machine, manche vers la gauche, en vert. */
+  const dessinerRaquette = (p: Point, penche: number, gauche = false) => {
+    const couleur = gauche ? VERT : CYAN;
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.rotate(-0.5 + penche); // le manche part en bas à droite, comme tenu de la main droite
-    ctx.shadowColor = CYAN;
+    ctx.rotate((gauche ? 0.5 : -0.5) + penche); // le manche part vers le bas, côté extérieur du terrain
+    ctx.shadowColor = couleur;
     ctx.shadowBlur = 10;
-    ctx.strokeStyle = CYAN;
+    ctx.strokeStyle = couleur;
     ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.ellipse(0, 0, 17, 22, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 0.7;
@@ -100,24 +104,32 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     ctx.restore();
   };
 
-  const dessinerScore = (j: Jeu) => {
+  const texte = (t: string, x: number, y: number, taillePx: number, couleur: string, lueur?: string) => {
+    ctx.font = `900 ${taillePx}px ${POLICE}`;
+    ctx.fillStyle = couleur;
+    ctx.shadowColor = lueur ?? 'transparent';
+    ctx.shadowBlur = lueur ? 12 : 0;
+    ctx.fillText(t, x, y);
+  };
+
+  const dessinerScore = (d: Duel) => {
+    const m = largeur / 2;
     ctx.save();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#f5f5f5';
-    ctx.shadowColor = ROSE;
-    ctx.shadowBlur = 12;
-    ctx.font = '900 40px Montserrat Variable, system-ui, sans-serif';
-    ctx.fillText(String(j.echanges), largeur / 2, 56);
-    ctx.shadowBlur = 0;
-    ctx.font = '600 12px Montserrat Variable, system-ui, sans-serif';
-    ctx.fillStyle = 'rgb(255 255 255 / 0.7)';
-    ctx.fillText(j.echanges > 1 ? 'ÉCHANGES' : 'ÉCHANGE', largeur / 2, 74);
-    if (record > 0) ctx.fillText(`RECORD ${record}`, largeur / 2, 92);
-    if (j.auSol !== null) {
-      ctx.globalAlpha = 1 - j.auSol / REGLAGES.pauseFaute;
-      ctx.fillStyle = ROSE;
-      ctx.font = '900 28px Montserrat Variable, system-ui, sans-serif';
-      ctx.fillText('FAUTE !', largeur / 2, 134);
+    texte(`${d.score.joueur}`, m - 44, 58, 40, '#f5f5f5', CYAN);
+    texte('–', m, 56, 28, 'rgb(255 255 255 / 0.6)');
+    texte(`${d.score.machine}`, m + 44, 58, 40, '#f5f5f5', VERT);
+    texte('VOUS', m - 44, 76, 11, 'rgb(255 255 255 / 0.7)');
+    texte('MACHINE', m + 44, 76, 11, 'rgb(255 255 255 / 0.7)');
+    if (d.arret !== null && d.point) {
+      const duree = d.fin ? DUEL.pauseFin : DUEL.pausePoint;
+      ctx.globalAlpha = Math.max(0, 1 - d.arret / duree);
+      const gagne = (d.fin ?? d.point) === 'joueur';
+      const message = d.fin ? (gagne ? 'GAGNÉ !' : 'PERDU…') : gagne ? 'POINT !' : 'RATÉ';
+      texte(message, m, 124, d.fin ? 36 : 26, gagne ? ROSE : VERT, gagne ? ROSE : VERT);
+      if (d.fin) texte('Nouvelle partie…', m, 148, 12, 'rgb(255 255 255 / 0.7)');
+    } else if (d.score.joueur + d.score.machine === 0 && d.echanges === 0) {
+      texte('Premier à 5 points', m, 100, 12, 'rgb(255 255 255 / 0.7)');
     }
     ctx.restore();
   };
@@ -128,12 +140,12 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     ctx.clearRect(0, 0, largeur, hauteur);
     if (!raquette || !jeu) { anime = false; return; }
 
+    const terrain = { largeur, hauteur };
     const elan = precedente ? { x: raquette.x - precedente.x, y: raquette.y - precedente.y } : { x: 0, y: 0 };
     precedente = raquette;
     if (!pause) {
-      jeu = avancer(jeu, raquette, elan, dt, { largeur, hauteur });
-      record = Math.max(record, jeu.echanges);
-      if (jeu.auSol === null) trainee.push({ ...jeu.pos, t: now });
+      jeu = avancer(jeu, raquette, elan, dt, terrain, Math.random);
+      if (jeu.arret === null) trainee.push({ ...jeu.pos, t: now });
     }
     trainee = trainee.filter((p) => now - p.t < TRAINEE);
 
@@ -153,7 +165,8 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     const v = jeu.vit;
     // Au sol, le volant repose bouchon en bas.
     dessinerVolant(jeu.pos, Math.hypot(v.x, v.y) > 0.3 ? Math.atan2(v.y, v.x) : Math.PI / 2);
-    if (!pause) dessinerRaquette(raquette, Math.max(-0.6, Math.min(0.6, elan.x * 0.04)));
+    dessinerRaquette(jeu.machine, 0, true);
+    if (!pause) dessinerRaquette(borner(raquette, terrain), Math.max(-0.6, Math.min(0.6, elan.x * 0.04)));
     requestAnimationFrame(image);
   };
 
@@ -163,7 +176,7 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
   hero.addEventListener('pointermove', (e) => {
     const r = hero.getBoundingClientRect();
     raquette = { x: e.clientX - r.left, y: e.clientY - r.top };
-    jeu ??= servir(raquette, { largeur, hauteur });
+    jeu ??= nouveauDuel({ largeur, hauteur });
     if (!anime) { anime = true; avant = performance.now(); requestAnimationFrame(image); }
   });
   hero.addEventListener('pointerover', (e) => {

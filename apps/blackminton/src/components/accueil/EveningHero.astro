@@ -31,7 +31,7 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
       <circle cx="0" cy="4" r="8" fill="#ff2bd6" />
     </g>
   </svg>
-  <!-- Le mini-jeu de la raquette et du volant : dessiné par le script ci-dessous, à la souris seulement. -->
+  <!-- Le duel contre la machine : dessiné par le script ci-dessous, à la souris seulement. -->
   <canvas data-trainee class="pointer-events-none absolute inset-0 z-10 size-full" aria-hidden="true"></canvas>
 
   <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-2xl flex-col justify-end gap-6 px-4 pt-16 pb-10 sm:min-h-[34rem]">
@@ -69,7 +69,7 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
 </section>
 
 <script>
-  // La souris devient une raquette : renvoyer le volant par-dessus le filet (souris seulement, cf. raquette.ts).
+  // La souris devient une raquette, pour un duel contre la machine (souris seulement, cf. raquette.ts).
   import { lancerRaquette } from '../../lib/raquette';
   const canvas = document.querySelector<HTMLCanvasElement>('[data-trainee]');
   if (canvas) lancerRaquette(canvas);
