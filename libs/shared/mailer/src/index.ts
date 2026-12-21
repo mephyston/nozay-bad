@@ -5,6 +5,7 @@
  * Le comportement est piloté par `EMAIL_MODE`, **fail-closed** (par défaut on n'envoie pas) :
  *   - 'live'      → envoi réel au destinataire (production uniquement).
  *   - 'allowlist' → envoi uniquement si le destinataire est dans EMAIL_ALLOWLIST, sinon rien.
+ *                   Une entrée `@domaine.fr` autorise tout ce domaine exact (pas ses sous-domaines).
  *   - 'redirect'  → tout est redirigé vers EMAIL_TEST_INBOX (aucun vrai adhérent touché).
  *   - 'dry-run'   → jamais d'envoi, le code est loggué (défaut si EMAIL_MODE absent ou inconnu).
  * En l'absence de RESEND_API_KEY, on est aussi en dry-run.
@@ -20,7 +21,7 @@ export interface EmailEnv {
   BREVO_API_KEY?: string;
   EMAIL_FROM?: string;
   EMAIL_MODE?: string; // 'live' | 'allowlist' | 'redirect' | 'dry-run'
-  EMAIL_ALLOWLIST?: string; // CSV des adresses autorisées (mode allowlist)
+  EMAIL_ALLOWLIST?: string; // CSV des adresses ou des @domaines autorisés (mode allowlist)
   EMAIL_TEST_INBOX?: string; // boîte de test (mode redirect)
 }
 
@@ -77,7 +78,9 @@ export async function deliver(
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
-    if (!allow.includes(to.toLowerCase())) {
+    const dest = to.trim().toLowerCase();
+    const domaine = dest.slice(dest.lastIndexOf('@'));
+    if (!allow.includes(dest) && !allow.includes(domaine)) {
       console.info(`[auth][allowlist] ${to} hors liste — email NON envoyé.`);
       return { ok: true };
     }
