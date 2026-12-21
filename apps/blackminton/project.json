@@ -32,7 +32,8 @@
         { "env": "PUBLIC_APP_ENV" },
         { "env": "VITE_APP_VERSION" },
         { "env": "PUBLIC_TURNSTILE_SITE_KEY" },
-        { "env": "PUBLIC_STOREFRONT_URL" }
+        { "env": "PUBLIC_STOREFRONT_URL" },
+        { "env": "PUBLIC_WEBSITE_URL" }
       ],
       "options": {
         "command": "astro build",

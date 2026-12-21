@@ -26,7 +26,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (session) context.locals.player = session;
   }
   const path = context.url.pathname;
-  const isOpen = OPEN_PAGES.has(path) || path.startsWith('/api/') || path.startsWith('/_astro/') || path === '/logo.png';
+  const isOpen = OPEN_PAGES.has(path) || path.startsWith('/api/') || path.startsWith('/_astro/') || path === '/logo.png' || path.startsWith('/logo-');
   if (!context.locals.player && !isOpen) {
     return applySecurityHeaders(context.redirect(`/connexion?next=${encodeURIComponent(path)}`));
   }

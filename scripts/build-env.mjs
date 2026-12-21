@@ -135,6 +135,8 @@ function resolve(app, env) {
   }
   if (app === 'blackminton') {
     vars.PUBLIC_STOREFRONT_URL = urls.storefront;
+    // L'en-tête du portail renvoie au site public, comme celui du site.
+    vars.PUBLIC_WEBSITE_URL = urls.website;
   }
   if (app === 'admin') {
     vars.PUBLIC_WEBSITE_URL = urls.website;

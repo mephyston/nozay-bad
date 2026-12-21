@@ -15,6 +15,14 @@ if (APP_ENV !== 'development' && !process.env.PUBLIC_STOREFRONT_URL) {
   console.warn(`${message} : adresse locale utilisée.`);
 }
 
+// Le site public du club, où renvoie l'en-tête du portail.
+const WEBSITE_URL = process.env.PUBLIC_WEBSITE_URL || 'http://localhost:4323';
+if (APP_ENV !== 'development' && !process.env.PUBLIC_WEBSITE_URL) {
+  const message = `[blackminton] PUBLIC_WEBSITE_URL absente pour un build « ${APP_ENV} » (voir scripts/build-env.mjs)`;
+  if (process.env.CI) throw new Error(message);
+  console.warn(`${message} : adresse locale utilisée.`);
+}
+
 export default defineConfig({
   output: 'server',
   // La barre d'outils de dev se pose sur les boutons du bas de l'écran.
@@ -34,7 +42,8 @@ export default defineConfig({
     define: {
       'import.meta.env.PUBLIC_APP_ENV': JSON.stringify(APP_ENV),
       'import.meta.env.PUBLIC_APP_VERSION': JSON.stringify(process.env.VITE_APP_VERSION || 'dev'),
-      'import.meta.env.PUBLIC_STOREFRONT_URL': JSON.stringify(STOREFRONT_URL)
+      'import.meta.env.PUBLIC_STOREFRONT_URL': JSON.stringify(STOREFRONT_URL),
+      'import.meta.env.PUBLIC_WEBSITE_URL': JSON.stringify(WEBSITE_URL)
     },
     plugins: [tailwindcss()],
     optimizeDeps: {
