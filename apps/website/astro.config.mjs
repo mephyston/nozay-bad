@@ -26,6 +26,14 @@ if (APP_ENV !== 'development' && !process.env.PUBLIC_STOREFRONT_URL) {
   console.warn(`${message} : adresse locale utilisée.`);
 }
 
+// Le portail de la soirée blackminton, vers lequel mène un tel rendez-vous de l'agenda.
+const BLACKMINTON_URL = process.env.PUBLIC_BLACKMINTON_URL || 'http://localhost:4326';
+if (APP_ENV !== 'development' && !process.env.PUBLIC_BLACKMINTON_URL) {
+  const message = `[website] PUBLIC_BLACKMINTON_URL absente pour un build « ${APP_ENV} » (voir scripts/build-env.mjs)`;
+  if (process.env.CI) throw new Error(message);
+  console.warn(`${message} : adresse locale utilisée.`);
+}
+
 export default defineConfig({
   output: 'server',
   site: SITE_URL,
@@ -96,7 +104,8 @@ export default defineConfig({
     define: {
       'import.meta.env.PUBLIC_APP_ENV': JSON.stringify(APP_ENV),
       'import.meta.env.PUBLIC_SITE_URL': JSON.stringify(SITE_URL),
-      'import.meta.env.PUBLIC_STOREFRONT_URL': JSON.stringify(STOREFRONT_URL)
+      'import.meta.env.PUBLIC_STOREFRONT_URL': JSON.stringify(STOREFRONT_URL),
+      'import.meta.env.PUBLIC_BLACKMINTON_URL': JSON.stringify(BLACKMINTON_URL)
     },
     plugins: [tailwindcss()],
     optimizeDeps: {

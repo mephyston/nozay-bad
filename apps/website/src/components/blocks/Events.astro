@@ -87,6 +87,7 @@ const parse = (value: string) => new Date(`${value}:00`);
   « annulé », qui retire du site sans effacer la trace en administration.
 */
 const now = new Date();
+const BLACKMINTON_URL = import.meta.env.PUBLIC_BLACKMINTON_URL;
 const shown = events
   .filter((event) => block.categories.length === 0 || block.categories.includes(event.category))
   .filter((event) => parse(event.endsAt ?? event.startsAt) >= now)
@@ -115,7 +116,12 @@ const fullDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full' });
         // Un événement qui déborde sur un autre jour affiche ses deux dates ; sinon
         // seule l'heure de fin, qui suffit.
         const sameDay = end !== null && end.toDateString() === start.toDateString();
-        const announcement = announcements.get(event.id) ?? null;
+        // Une soirée blackminton mène à son portail : inscriptions, puis suivi du tournoi.
+        // Le lien prend la place de l'actualité, et la carte entière se clique de même.
+        const announcement = event.category === 'blackminton'
+          ? { href: BLACKMINTON_URL, title: 'inscriptions et suivi du tournoi' }
+          : (announcements.get(event.id) ?? null);
+        const more = event.category === 'blackminton' ? "S'inscrire" : 'En savoir plus';
         return (
           <li>
             <article class="border-border hover:border-primary/40 relative flex items-stretch gap-4 rounded-xl border p-3 transition-colors sm:gap-5 sm:p-4">
@@ -239,7 +245,7 @@ const fullDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full' });
                     href={announcement.href}
                     class="text-primary mt-2 hidden min-h-11 items-center gap-1 text-sm font-medium hover:underline sm:flex"
                   >
-                    En savoir plus<span class="sr-only"> : {announcement.title}</span>
+                    {more}<span class="sr-only"> : {announcement.title}</span>
                     <span aria-hidden="true">→</span>
                   </a>
                 )}

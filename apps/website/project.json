@@ -37,6 +37,9 @@
         },
         {
           "env": "PUBLIC_STOREFRONT_URL"
+        },
+        {
+          "env": "PUBLIC_BLACKMINTON_URL"
         }
       ],
       "options": {

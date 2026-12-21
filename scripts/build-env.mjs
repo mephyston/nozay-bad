@@ -141,6 +141,8 @@ function resolve(app, env) {
     vars.PUBLIC_SITE_URL = urls.website;
     // Le bouton « S'inscrire » du bloc Jeu libre mène au calendrier de l'espace adhérent.
     vars.PUBLIC_STOREFRONT_URL = urls.storefront;
+    // Un rendez-vous blackminton de l'agenda mène au portail de la soirée.
+    vars.PUBLIC_BLACKMINTON_URL = urls.blackminton;
   }
   return vars;
 }
