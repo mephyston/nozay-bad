@@ -4,7 +4,7 @@ Toujours chargée. Le détail fait foi dans `CONTRIBUTING.md` §1-5 et `docs/arc
 
 ## Organisation
 
-- `apps/` = les 6 Workers déployables (`api`, `admin`, `storefront`, `website`, `caisse`, `buvette`) ; `libs/domains/<domaine>/` = le métier ; `libs/shared/` = **technique uniquement** (aucune règle métier, aucune table, aucun catalogue de valeurs).
+- `apps/` = les 7 Workers déployables (`api`, `admin`, `storefront`, `website`, `caisse`, `buvette`, `blackminton`) ; `libs/domains/<domaine>/` = le métier ; `libs/shared/` = **technique uniquement** (aucune règle métier, aucune table, aucun catalogue de valeurs).
 - Le code se regroupe par **cohérence fonctionnelle**, jamais par couche technique : un gros domaine se découpe en capacités métier (`accounting/ledger/`, `accounting/invoices/`), pas en `commands/`/`queries/` (ADR-0003).
 - Un cas d'usage = un dossier (une tranche) : `dto.ts`, `validator.ts` (TypeBox), `handler.ts` (ni Hono ni Drizzle), `repository.ts` (seul à importer `drizzle-orm`), `route.ts` (valide, appelle le handler, répond), `handler.test.ts`, et `ui/` pour ses composants.
 - Les tables Drizzle d'un domaine vivent dans `libs/domains/<domaine>/shared/schema.ts`, **à la racine du domaine** : le glob de `drizzle.config.ts` ne descend que d'un niveau.
@@ -20,7 +20,7 @@ Toujours chargée. Le détail fait foi dans `CONTRIBUTING.md` §1-5 et `docs/arc
 
 ## Graphe Nx
 
-- Nx ne voit **pas** les imports écrits dans les `.astro` et `.svelte`. Ils sont déclarés en `implicitDependencies` dans les `project.json`, et `npm run check:nx-deps` casse la CI sur tout écart : un nouvel import `@nba/*` depuis un `.astro`/`.svelte` oblige à mettre la liste à jour.
+- Nx ne voit **pas** les imports écrits dans les `.astro` et `.svelte`. Ils sont déclarés en `implicitDependencies` dans les `project.json`, et `npm run check:nx-deps` casse la CI sur tout écart : un nouvel import `@nba/*` depuis un `.astro`/`.svelte` oblige à mettre la liste à jour. La liste nomme le **projet** (`@nba/<domaine>-api`, le `name` du `project.json` du domaine), jamais un alias comme `@nba/<domaine>-ui` : un nom inconnu fait échouer tout le graphe Nx.
 - Les `project.json` acceptent les commentaires `//`.
 
 ## Rien qui nomme le club

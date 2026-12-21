@@ -1,0 +1,50 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { LEGAL_DATE_LABEL } from '../lib/legal';
+
+const club = Astro.locals.club?.settings;
+const contact = club?.contactEmail;
+---
+
+<LegalPage title="Politique de confidentialité" updated={LEGAL_DATE_LABEL}>
+  <section>
+    <h2>1. Responsable du traitement</h2>
+    <p><strong>{club?.name ?? ''}</strong>{club?.legalSeat ? `, ${club.legalSeat}` : ''}.</p>
+  </section>
+  <section>
+    <h2>2. Données collectées</h2>
+    <ul>
+      <li>Pour chaque joueur : prénom, nom, formule choisie, niveau de jeu et équipe.</li>
+      <li>Pour un adulte : son adresse e-mail. Un mineur n'a pas d'adresse : c'est l'adulte qui l'inscrit qui le représente.</li>
+      <li>L'acceptation des conditions et, s'il est donné, le consentement à apparaître sur les photos publiées par le club.</li>
+      <li>Le jour de la soirée : la présence et le paiement.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>3. Finalité</h2>
+    <p>Organiser la soirée : inscriptions, composition des équipes, tournoi, accueil et encaissement. Aucune donnée n'est vendue ni utilisée à d'autres fins.</p>
+  </section>
+  <section>
+    <h2>4. Durée de conservation</h2>
+    <p>
+      Les inscriptions sont effacées <strong>trois mois après la soirée</strong>. Seuls restent les montants passés dans la
+      comptabilité de l'association et les noms d'équipe des matchs.
+    </p>
+  </section>
+  <section>
+    <h2>5. Sous-traitants</h2>
+    <ul>
+      <li><strong>Cloudflare</strong> : hébergement du portail et de ses données.</li>
+      <li><strong>Brevo</strong> : envoi des codes de connexion et des confirmations d'inscription.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>6. Vos droits</h2>
+    <p>
+      Vous pouvez accéder à vos données, les rectifier ou demander leur effacement, et annuler votre inscription jusqu'à la clôture
+      depuis ce portail.
+      {contact && <>Pour toute demande : <a class="text-primary hover:underline" href={`mailto:${contact}`}>{contact}</a>.</>}
+      Vous pouvez aussi saisir la CNIL (www.cnil.fr).
+    </p>
+  </section>
+</LegalPage>

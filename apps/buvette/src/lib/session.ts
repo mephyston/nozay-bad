@@ -1,4 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
+import { httpOnlyCookie, pendingCookie as pendingCookieNamed } from '@nba/otp';
+
+export { readCookie, signPending, verifyPending } from '@nba/otp';
 
 /**
  * Le cookie de l'appareil : 400 jours, le maximum qu'admet un navigateur. Il désigne la carte
@@ -8,7 +11,6 @@ import { SignJWT, jwtVerify } from 'jose';
 export const CARD_COOKIE = 'nba_carte';
 const CARD_TTL_SECONDS = 400 * 24 * 3600;
 export const PENDING_COOKIE = 'nba_carte_code';
-const PENDING_TTL_SECONDS = 600;
 
 const key = (secret: string) => new TextEncoder().encode(secret);
 
@@ -34,33 +36,7 @@ export async function verifyCardSession(token: string, secret: string): Promise<
   }
 }
 
-/** Lie la saisie du code à l'adresse, sans laisser le navigateur la choisir à ce moment-là. */
-export async function signPending(email: string, secret: string): Promise<string> {
-  return new SignJWT({ e: email, k: 'pending' })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime(`${PENDING_TTL_SECONDS}s`)
-    .sign(key(secret));
-}
-
-export async function verifyPending(token: string, secret: string): Promise<string | null> {
-  try {
-    const { payload } = await jwtVerify(token, key(secret), { algorithms: ['HS256'] });
-    return payload.k === 'pending' && typeof payload.e === 'string' ? payload.e : null;
-  } catch {
-    return null;
-  }
-}
-
-function cookie(name: string, value: string, maxAge: number, secure: boolean): string {
-  return `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
-}
-
-export const cardCookie = (token: string, secure: boolean) => cookie(CARD_COOKIE, token, CARD_TTL_SECONDS, secure);
-export const clearCardCookie = (secure: boolean) => cookie(CARD_COOKIE, '', 0, secure);
-export const pendingCookie = (token: string, secure: boolean) => cookie(PENDING_COOKIE, token, PENDING_TTL_SECONDS, secure);
-export const clearPendingCookie = (secure: boolean) => cookie(PENDING_COOKIE, '', 0, secure);
-
-export function readCookie(header: string | null, name: string): string | null {
-  const match = header?.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
-  return match ? match[1] : null;
-}
+export const cardCookie = (token: string, secure: boolean) => httpOnlyCookie(CARD_COOKIE, token, CARD_TTL_SECONDS, secure);
+export const clearCardCookie = (secure: boolean) => httpOnlyCookie(CARD_COOKIE, '', 0, secure);
+export const pendingCookie = (token: string, secure: boolean) => pendingCookieNamed(PENDING_COOKIE, token, secure);
+export const clearPendingCookie = (secure: boolean) => httpOnlyCookie(PENDING_COOKIE, '', 0, secure);

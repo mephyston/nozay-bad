@@ -4,20 +4,22 @@ export interface SumUpLinkInput {
   foreignTxId: string;
   origin: string;
   isIos: boolean;
+  /** Ce que l'application SumUp affiche ; « Buvette » par défaut. */
+  title?: string;
 }
 
 /**
  * Le lien qui ouvre l'application SumUp (Payment Switch). iOS et Android n'ont ni le même nom
  * de montant ni la même adresse de retour : la doc de SumUp les décrit séparément.
  */
-export function sumUpLink({ affiliateKey, amountCents, foreignTxId, origin, isIos }: SumUpLinkInput): string {
+export function sumUpLink({ affiliateKey, amountCents, foreignTxId, origin, isIos, title = 'Buvette' }: SumUpLinkInput): string {
   const amount = (amountCents / 100).toFixed(2);
   const back = `${origin}/retour`;
   const params: [string, string][] = [
     ['affiliate-key', affiliateKey],
     [isIos ? 'amount' : 'total', amount],
     ['currency', 'EUR'],
-    ['title', 'Buvette'],
+    ['title', title],
     ['foreign-tx-id', foreignTxId],
     ...(isIos ? ([['callbacksuccess', back], ['callbackfail', back]] as [string, string][]) : ([['callback', back]] as [string, string][]))
   ];

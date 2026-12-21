@@ -1,0 +1,27 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { nextEvening } from '../lib/portal-api';
+import { resolveEnv } from '../lib/http';
+import { LEGAL_DATE_LABEL } from '../lib/legal';
+
+const evening = await nextEvening(resolveEnv<Record<string, any>>(Astro.locals));
+---
+
+<LegalPage title="Conditions d'inscription et règlement" updated={LEGAL_DATE_LABEL}>
+  <section>
+    <h2>Inscription</h2>
+    <ul>
+      <li>La participation se paie sur place, en espèces ou par carte bancaire. Rien n'est payé en ligne.</li>
+      <li>L'inscription s'annule librement jusqu'à la clôture des inscriptions, depuis ce portail.</li>
+      <li>Qui inscrit d'autres joueurs le fait sous sa responsabilité ; il représente les mineurs qu'il inscrit.</li>
+    </ul>
+  </section>
+  {evening?.rulesHtml ? (
+    <section class="space-y-3">
+      <h2>Règlement de la soirée</h2>
+      <div set:html={evening.rulesHtml} />
+    </section>
+  ) : (
+    <p>Le règlement du tournoi sera publié avec l'annonce de la soirée.</p>
+  )}
+</LegalPage>

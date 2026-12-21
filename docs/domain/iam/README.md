@@ -14,7 +14,7 @@ Le storefront et le site public sont hors de ce périmètre. Un adhérent s'y au
 |---|---|---|
 | **Compte d'administration** | Une personne autorisée à ouvrir la console d'administration. Identifiée par son adresse e-mail, celle que Cloudflare Access authentifie. | `Entity` (`admin_users`) |
 | **Permission** | Le droit d'accomplir une opération précise, nommée `<domaine>:<ressource>:<action>`. Accordée ou non : il n'existe pas de joker. | `string` (`accounting:ledger:write`) |
-| **Rôle** | Un métier de l'association, auquel est attaché un ensemble de permissions. Un compte peut en cumuler plusieurs. | `Enum` (`super_admin`, `president`, `tresorier`, `secretaire`, `coach`, `communication`, `membre`) |
+| **Rôle** | Un métier de l'association, auquel est attaché un ensemble de permissions. Un compte peut en cumuler plusieurs. | `Enum` (`super_admin`, `president`, `tresorier`, `secretaire`, `coach`, `communication`, `caissier`, `membre`) |
 | **Acteur** | Une identité résolue en droits effectifs : le compte, ses rôles, et l'union de leurs permissions. | `Actor` (`get-actor`) |
 | **Définition d'origine** | Les droits qu'un rôle porte dans le code. L'écran signale les rôles qui s'en écartent, pour que la dérive reste visible. | `ROLE_PERMISSIONS` |
 | **Prérequis d'une permission** | Les lectures de référentiel sans lesquelles l'écran ouvert par un droit resterait vide — un sélecteur de saison, un libellé de catégorie. Accordées avec le droit qui les suppose. | `PERMISSION_PREREQUISITES` |

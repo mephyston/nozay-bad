@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RegistrationForm from '../components/RegistrationForm.svelte';
+import MyRegistration from '../components/MyRegistration.svelte';
+import GroupPanel from '../components/GroupPanel.svelte';
+import { myRegistration, nextEvening } from '../lib/portal-api';
+import { resolveEnv } from '../lib/http';
+import { dateHeure, dateLongue } from '../lib/format';
+
+const env = resolveEnv<Record<string, any>>(Astro.locals);
+const email = Astro.locals.player!.email;
+const evening = await nextEvening(env);
+const mine = evening ? await myRegistration(env, evening.eventId, email) : null;
+const justRegistered = Astro.url.searchParams.has('ok');
+const open = mine?.registrationState === 'open';
+---
+
+<Layout title="Mon inscription">
+  {!evening || !mine ? (
+    <>
+      <h1 class="text-2xl font-semibold">Inscription</h1>
+      <p class="text-muted-foreground">{evening ? 'Le serveur ne répond pas. Réessayez dans un instant.' : 'Aucune soirée annoncée pour le moment.'}</p>
+    </>
+  ) : (
+    <>
+      <header class="space-y-1">
+        <p class="text-primary text-sm font-semibold tracking-wider uppercase">{evening.title}</p>
+        <h1 class="text-2xl font-semibold">{mine.me ? 'Mon inscription' : "M'inscrire"}</h1>
+        <p class="text-muted-foreground first-letter:uppercase">{dateLongue(evening.startsAt)} · connecté avec {email}</p>
+      </header>
+
+      {justRegistered && mine.me && (
+        <p role="status" class="bg-success/10 text-success rounded-md p-3 text-sm">Inscription enregistrée. Un e-mail de confirmation vous a été envoyé.</p>
+      )}
+
+      {mine.me ? (
+        <>
+          <MyRegistration client:load {mine} prices={evening.prices} />
+          {mine.me.formula !== 'free_play' && <GroupPanel client:load {mine} />}
+          {open ? (
+            <>
+              <p class="text-muted-foreground text-sm">Modifiable jusqu'au {dateHeure(mine.registrationClosesAt)}.</p>
+              <h2 class="pt-2 text-lg font-semibold">Inscrire d'autres joueurs</h2>
+              <RegistrationForm client:load eventId={evening.eventId} prices={evening.prices} withSelf={false} familyName={mine.me.lastName} />
+            </>
+          ) : (
+            <p class="text-muted-foreground text-sm">Les inscriptions en ligne sont closes : pour tout changement, adressez-vous aux organisateurs.</p>
+          )}
+        </>
+      ) : open ? (
+        <RegistrationForm client:load eventId={evening.eventId} prices={evening.prices} withSelf />
+      ) : (
+        <p>
+          {mine.registrationState === 'not_open'
+            ? evening.registrationOpensAt ? `Les inscriptions ouvrent le ${dateHeure(evening.registrationOpensAt)}.` : 'Les inscriptions ouvrent bientôt.'
+            : "Les inscriptions en ligne sont closes. Il reste possible de s'inscrire sur place, dans la limite annoncée."}
+        </p>
+      )}
+    </>
+  )}
+</Layout>

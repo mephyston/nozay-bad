@@ -3,6 +3,7 @@ import { setupMockDb } from '@nba/db/test-utils';
 import type { Db } from '@nba/db';
 import { app } from '../index';
 import { clearActorCache } from './actor';
+import { forgetIsolateFeatures } from '../club-features';
 import { seedTestUser } from './test-identity';
 
 const KEY = 'secret123';
@@ -29,6 +30,11 @@ describe("autorisation de l'API", () => {
       { ...init, headers: { 'x-api-key': KEY, ...identity, ...(init.headers as any) } },
       { ...env, ...envOverride }
     );
+  }
+
+  async function setupFeatureOn() {
+    await (env.DB as D1Database).prepare("UPDATE club_features SET enabled = 1 WHERE feature = 'blackminton'").run();
+    forgetIsolateFeatures();
   }
 
   const asAdmin = (email: string) => ({ 'x-caller': 'admin', 'x-user-email': email });
@@ -64,6 +70,36 @@ describe("autorisation de l'API", () => {
     it('le storefront et le site n\'atteignent aucune route de la buvette', async () => {
       expect((await callAs(asStorefront, '/buvette/items')).status).toBe(403);
       expect((await callAs({ 'x-caller': 'website' }, '/buvette/cards/open', { method: 'POST', body: '{}' })).status).toBe(403);
+    });
+  });
+
+  describe('Worker du portail blackminton', () => {
+    const asPortal = { 'x-caller': 'blackminton' };
+
+    beforeEach(async () => {
+      // Livrée éteinte par sa migration : on l'allume pour atteindre l'autorisation.
+      await setupFeatureOn();
+    });
+
+    it('le portail lit la prochaine soirée, sans compte', async () => {
+      expect((await callAs(asPortal, '/blackminton/portal/evening')).status).toBe(200);
+    });
+
+    it("le portail n'atteint ni les réglages de la soirée, ni le reste de l'API", async () => {
+      expect((await callAs(asPortal, '/blackminton/events/1/evening')).status).toBe(403);
+      expect((await callAs(asPortal, '/blackminton/events/1/registrations')).status).toBe(403);
+      // La caisse tient l'accueil : elle lit les inscrits, mais ni les réglages ni l'offre.
+      expect((await callAs({ 'x-caller': 'caisse', 'x-user-email': 'benevole@example.org' }, '/blackminton/events/1/registrations')).status).not.toBe(403);
+      expect((await callAs({ 'x-caller': 'caisse', 'x-user-email': 'benevole@example.org' }, '/blackminton/events/1/evening')).status).toBe(403);
+      expect((await callAs({ 'x-caller': 'caisse', 'x-user-email': 'benevole@example.org' }, '/blackminton/events/1/offers', { method: 'POST' })).status).toBe(403);
+      expect((await callAs(asPortal, '/members')).status).toBe(403);
+      expect((await callAs(asPortal, '/buvette/items')).status).toBe(403);
+    });
+
+    it("ni la caisse, ni la buvette, ni le site n'atteignent le portail", async () => {
+      expect((await callAs({ 'x-caller': 'caisse', 'x-user-email': 'benevole@example.org' }, '/blackminton/portal/evening')).status).toBe(403);
+      expect((await callAs({ 'x-caller': 'buvette' }, '/blackminton/portal/evening')).status).toBe(403);
+      expect((await callAs(asStorefront, '/blackminton/portal/evening')).status).toBe(403);
     });
   });
 

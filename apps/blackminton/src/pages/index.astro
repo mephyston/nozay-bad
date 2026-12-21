@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { nextEvening } from '../lib/portal-api';
+import { resolveEnv } from '../lib/http';
+import { dateHeure, dateLongue, euros, heure } from '../lib/format';
+
+const evening = await nextEvening(resolveEnv<Record<string, any>>(Astro.locals));
+const player = Astro.locals.player;
+// Les trois cartes annoncent les tarifs ; la formule se choisit sur le formulaire d'inscription.
+const economie = evening ? evening.prices.freePlay + evening.prices.tournament - evening.prices.both : 0;
+---
+
+<Layout title="Soirée blackminton">
+  {evening ? (
+    <>
+      <header class="space-y-1">
+        <p class="text-primary text-sm font-semibold tracking-wider uppercase">Soirée blackminton</p>
+        <h1 class="text-3xl font-bold">{evening.title}</h1>
+        <p class="text-muted-foreground first-letter:uppercase">{dateLongue(evening.startsAt)}</p>
+      </header>
+
+      <section aria-label="Tarifs" class="grid gap-3 sm:grid-cols-3">
+        <div class="bg-card rounded-xl border p-4">
+          <p class="font-semibold">Jeu libre</p>
+          <p class="text-muted-foreground text-sm">{heure(evening.freePlay.startsAt)} – {heure(evening.freePlay.endsAt)}</p>
+          <p class="mt-2 text-2xl font-bold">{euros(evening.prices.freePlay)}</p>
+        </div>
+        <div class="bg-card rounded-xl border p-4">
+          <p class="font-semibold">Tournoi par équipes</p>
+          <p class="text-muted-foreground text-sm">{heure(evening.tournament.startsAt)} – {heure(evening.tournament.endsAt)}</p>
+          <p class="mt-2 text-2xl font-bold">{euros(evening.prices.tournament)}</p>
+        </div>
+        <div class="bg-card rounded-xl border p-4">
+          <p class="font-semibold">Les deux</p>
+          <p class="text-muted-foreground text-sm">{heure(evening.freePlay.startsAt)} – {heure(evening.tournament.endsAt)}</p>
+          <p class="mt-2 text-2xl font-bold">{euros(evening.prices.both)}</p>
+          {economie > 0 && <p class="text-primary text-sm font-medium">{euros(economie)} d'économie</p>}
+        </div>
+      </section>
+
+      <p class="bg-card rounded-xl border p-3 text-sm">
+        <strong>Paiement sur place</strong>, en espèces ou par carte bancaire. Rien à payer en ligne.
+      </p>
+
+      <section class="space-y-2">
+        {evening.registrationState === 'open' && (
+          <>
+            <p>Inscriptions ouvertes jusqu'au {dateHeure(evening.registrationClosesAt)}.</p>
+            <a href={player ? '/inscription' : '/connexion?next=/inscription'} class="bg-primary text-primary-foreground inline-flex min-h-11 items-center rounded-md px-4 font-medium">
+              M'inscrire
+            </a>
+          </>
+        )}
+        {evening.registrationState === 'not_open' && (
+          <p>{evening.registrationOpensAt ? `Les inscriptions ouvrent le ${dateHeure(evening.registrationOpensAt)}.` : 'Les inscriptions ouvrent bientôt.'}</p>
+        )}
+        {evening.registrationState === 'closed' && <p>Les inscriptions en ligne sont closes. Il reste possible de s'inscrire sur place, dans la limite annoncée.</p>}
+      </section>
+
+      <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>
+
+      {evening.rulesHtml && (
+        <p class="text-sm"><a href="/conditions" class="text-primary underline">Conditions d'inscription et règlement du tournoi</a></p>
+      )}
+    </>
+  ) : (
+    <>
+      <h1 class="text-2xl font-semibold">Soirée blackminton</h1>
+      <p class="text-muted-foreground">Prochaine soirée bientôt annoncée.</p>
+    </>
+  )}
+</Layout>

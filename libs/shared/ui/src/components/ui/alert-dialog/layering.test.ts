@@ -45,3 +45,12 @@ describe('empilement de la boîte de confirmation', () => {
     expect(lowest, `confirmation à z-${lowest}, ${surface} à z-${highest}`).toBeGreaterThan(highest);
   });
 });
+
+describe('empilement des menus de choix', () => {
+  it('le menu de ChoiceField passe au-dessus du tiroir qui le contient', () => {
+    const menu = zLevels(read('patterns/ChoiceField.svelte'));
+    const sheet = Math.max(...zLevels(read('ui/sheet/sheet-content.svelte')), ...zLevels(read('ui/sheet/sheet-overlay.svelte')));
+    expect(Math.max(...menu), `menu à z-${Math.max(...menu)}, tiroir à z-${sheet}`).toBeGreaterThan(sheet);
+    expect(Math.max(...menu)).toBeLessThan(Math.min(...confirmLevels));
+  });
+});

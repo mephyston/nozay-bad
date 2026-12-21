@@ -1,0 +1,19 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminLayout from '../../components/AdminLayout.svelte';
+import BlackmintonScreen from '../../components/BlackmintonScreen.svelte';
+
+/*
+  Page figée, comme l'agenda : elle ne porte ni donnée ni identité. L'îlot lit
+  `?event=` dans le navigateur et demande ses données au relais.
+*/
+export const prerender = true;
+---
+
+<Layout title="Soirée blackminton">
+  <AdminLayout client:idle breadcrumb="Soirées / Soirée blackminton">
+    <div class="space-y-6">
+      <BlackmintonScreen client:load />
+    </div>
+  </AdminLayout>
+</Layout>

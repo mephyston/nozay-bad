@@ -87,10 +87,14 @@
         </button>
       {/snippet}
     </DropdownMenu.Trigger>
+    <!--
+      `z-[60]`, le niveau des sélecteurs : le menu s'ouvre le plus souvent dans un tiroir
+      (`z-50`), et à niveau égal il passait dessous.
+    -->
     <DropdownMenu.Content
       align="end"
       sideOffset={6}
-      class="glass-surface max-h-[60dvh] min-w-[12rem] overflow-y-auto rounded-2xl border-0 p-1.5"
+      class="glass-surface z-[60] max-h-[60dvh] min-w-[12rem] overflow-y-auto rounded-2xl border-0 p-1.5"
     >
       {#each options as option (option.value)}
         <DropdownMenu.Item

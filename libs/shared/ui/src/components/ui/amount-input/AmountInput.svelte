@@ -3,12 +3,30 @@
   import type { HTMLInputAttributes } from "svelte/elements";
   import type { WithElementRef } from "../../../lib/utils.js";
   import { cn } from "../../../lib/utils.js";
+  import { getContext } from "svelte";
+  import { CLE_CHAMP, type ContexteChamp } from "../../patterns/FormField.svelte";
+  import { FIELD_ROW_BARE } from "../../../lib/field.js";
+  import { creerIsMobile } from "../../../lib/hooks/is-mobile.svelte.js";
 
   type Props = Omit<WithElementRef<HTMLInputAttributes>, "value" | "type"> & {
     value?: number;
   };
 
   let { value = $bindable(0), class: className, ...restProps }: Props = $props();
+
+  /*
+    Sur téléphone, le libellé entre dans le champ, à gauche, et le montant se range à
+    droite : la rangée iOS, celle des horaires. Pas comme texte d'invite : un montant est
+    toujours pré-rempli (« 5,00 »), l'invite ne s'afficherait jamais et les tarifs d'une
+    soirée s'aligneraient sans dire lequel est lequel. `keepLabel` garde le libellé au-dessus.
+  */
+  const champ = getContext<ContexteChamp | undefined>(CLE_CHAMP);
+  const requete = creerIsMobile();
+  const enRangee = $derived(!!champ && champ.absorbable && requete.current);
+
+  $effect(() => {
+    if (enRangee) champ!.absorberLabel();
+  });
 
   function parseValue(val: string | number): number {
     if (val === null || val === undefined || val === '') return 0;
@@ -49,6 +67,24 @@
   }
 </script>
 
+{#if enRangee}
+  <div class="border-input dark:bg-input/30 overflow-hidden rounded-lg border bg-transparent">
+    <div data-field-row class={cn(FIELD_ROW_BARE, "justify-between")}>
+      <label for={restProps.id} class="min-w-0 flex-1 truncate text-base">{champ!.label}</label>
+      <span class="flex shrink-0 items-baseline gap-1">
+        <input
+          type="text"
+          inputmode="decimal"
+          class={cn("w-24 bg-transparent text-right text-base font-semibold font-outfit tabular-nums text-foreground outline-none", className)}
+          bind:value={displayValue}
+          onblur={handleBlur}
+          {...restProps}
+        />
+        <span class="text-muted-foreground text-sm font-medium">€</span>
+      </span>
+    </div>
+  </div>
+{:else}
 <div class="relative">
   <Input
     type="text"
@@ -59,3 +95,4 @@
   />
   <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium">€</span>
 </div>
+{/if}

@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface Props {
+  title: string;
+  updated?: string;
+}
+const { title, updated } = Astro.props;
+---
+
+<Layout title={title}>
+  <article class="space-y-6 text-sm leading-relaxed">
+    <header>
+      <h1 class="text-2xl font-semibold">{title}</h1>
+      {updated && <p class="text-muted-foreground mt-1">Dernière mise à jour : {updated}</p>}
+    </header>
+    <slot />
+  </article>
+</Layout>
+
+<style>
+  article :global(h2) {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  article :global(p),
+  article :global(li) {
+    color: var(--color-muted-foreground);
+  }
+  article :global(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  article :global(strong) {
+    color: var(--color-foreground);
+  }
+</style>

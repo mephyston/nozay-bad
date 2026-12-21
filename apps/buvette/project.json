@@ -8,6 +8,7 @@
     "@nba/buvette-api",
     "@nba/club",
     "@nba/mailer",
+    "@nba/otp",
     "@nba/runtime-env",
     "@nba/security-headers",
     "@nba/ui"

@@ -21,6 +21,7 @@
     uiConfirm,
     flashAndReload,
     uiAlert,
+    softNavigate,
     type SwipeAction
   } from '@nba/ui';
   import { EVENT_CATEGORY_LABELS, EVENT_REGISTRATION_LABELS } from '../../shared/schema';
@@ -57,9 +58,12 @@
     canWrite = false,
     canDelete = false,
     canReadRegistrations = false,
+    canOrganizeBlackminton = false,
     endpoint = '/admin/api/events/events'
   } = $props<{
     events: EventRow[]; canWrite?: boolean; canDelete?: boolean; canReadRegistrations?: boolean;
+    /** La fonctionnalité « Soirée blackminton » est allumée et l'utilisateur peut l'organiser. */
+    canOrganizeBlackminton?: boolean;
     /**
      * Destination des écritures : le relais du domaine, et non la page hôte.
      *
@@ -109,7 +113,15 @@
     evenementsFiltres(events as EventRow[], { recherche: searchTerm, statut, periode })
   );
 
-  const droits = $derived({ canWrite, canDelete, canReadRegistrations });
+  const droits = $derived({ canWrite, canDelete, canReadRegistrations, canOrganizeBlackminton });
+
+  /* La catégorie « Soirée blackminton » n'est proposée que si le club l'a allumée, sauf
+     pour un rendez-vous qui la porte déjà : son libellé doit rester lisible. */
+  const categoryOptions = $derived(
+    Object.entries(EVENT_CATEGORY_LABELS)
+      .filter(([value]) => value !== 'blackminton' || canOrganizeBlackminton || category === 'blackminton')
+      .map(([value, label]) => ({ value, label }))
+  );
 
   /* Les gestes, dans le vocabulaire du modèle : le menu du tableau et le balayage de
      la liste les rendent tous deux, à partir d'une seule déclaration. */
@@ -117,7 +129,8 @@
     onEdit: (e: EventRow) => startEdit(e),
     onSetStatus: (e: EventRow, s: EventRow['status']) => setStatus(e, s),
     onRegistrations: (e: EventRow) => openRegistrations(e),
-    onDelete: (e: EventRow) => remove(e)
+    onDelete: (e: EventRow) => remove(e),
+    onOrganize: (e: EventRow) => softNavigate(`/admin/blackminton?event=${e.id}`)
   };
 
   const critereActifs = $derived([
@@ -484,7 +497,7 @@
       label="Catégorie"
       value={category}
       onChange={(v) => (category = v as typeof category)}
-      options={Object.entries(EVENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
+      options={categoryOptions}
     />
   </FormField>
 
@@ -497,7 +510,11 @@
     />
   </FormField>
 
-  {#if editingId}
+  {#if editingId && category === 'blackminton'}
+    <p class="text-muted-foreground text-sm">
+      Les inscriptions d'une soirée blackminton se prennent sur son portail, ouvert aux externes : elles se règlent depuis « Organiser la soirée ».
+    </p>
+  {:else if editingId}
     <FormField
       id="ev-registration"
       label="Inscriptions"

@@ -22,6 +22,7 @@ export const ROLES = [
   'secretaire',
   'coach',
   'communication',
+  'caissier',
   'membre'
 ] as const;
 
@@ -36,6 +37,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   secretaire: 'Secrétaire',
   coach: 'Entraîneur·e',
   communication: 'Communication',
+  caissier: 'Caissier·ère',
   membre: 'Accès minimal'
 };
 
@@ -47,6 +49,7 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   coach: 'Catalogue et commandes de la boutique (validation et remise, sans encaissement), consultation des adhérents.',
   communication:
     "Annonces, notifications aux adhérents et site public. Aucun accès aux finances ni au fichier des adhérents.",
+  caissier: "Accueil de la soirée blackminton : liste des inscrits et encaissement en espèces. Rien d'autre.",
   membre: "Socle attribué à un compte sans rôle : tableau de bord et centre d'aide uniquement."
 };
 
@@ -143,6 +146,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:write',
     'schedules:open-play:write',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
+    'blackminton:payments:write',
     'events:events:write',
     'events:events:delete',
     'events:registrations:read',
@@ -207,6 +214,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:read',
     'schedules:open-play:read',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
+    'blackminton:payments:write',
     'settings:hub:read',
     // Coordonnées bancaires et préfixe des factures : ce que la trésorerie imprime.
     'settings:club:read',
@@ -240,6 +251,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:read',
     'schedules:open-play:read',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
+    'blackminton:payments:write',
     'events:events:write',
     'events:registrations:read',
     'schedules:registrations:read',
@@ -340,6 +355,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:write',
     'schedules:open-play:write',
     'events:events:read',
+    // Organiser la soirée blackminton.
+    'blackminton:evenings:read',
+    'blackminton:evenings:write',
+    'blackminton:payments:write',
     'events:events:write',
     'events:events:delete',
     // Qui tient l'agenda relève les inscriptions : c'est la même personne qui annonce
@@ -347,6 +366,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'events:registrations:read',
     'schedules:registrations:read'
   ],
+
+  // Un bénévole qui tient l'accueil de la soirée blackminton depuis son téléphone : il
+  // voit les inscrits et encaisse en espèces. Offrir, corriger ou retirer un joueur reste
+  // aux organisateurs, et SumUp passe par l'application caisse.
+  caissier: [...BASE, 'blackminton:evenings:read', 'blackminton:payments:write'],
 
   // Socle du deny-by-default : aucun droit métier. Attribué à un compte créé sans
   // rôle explicite, pour qu'il puisse au moins ouvrir son tableau de bord.

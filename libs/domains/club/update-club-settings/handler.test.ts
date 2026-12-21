@@ -111,6 +111,19 @@ describe('updateClubFeatures', () => {
     ({ db } = await setupMockDb());
   });
 
+  it("enregistre l'écran entier sans dépasser 100 variables liées par instruction (limite de D1)", async () => {
+    const { FEATURES } = await import('../shared/features');
+    const batch = db.batch.bind(db);
+    const tailles: number[] = [];
+    (db as any).batch = (statements: any[]) => {
+      for (const st of statements) tailles.push(st.toSQL().params.length);
+      return batch(statements as any);
+    };
+    const state = await updateClubFeatures(db, Object.fromEntries(FEATURES.map((f) => [f, false])), 'a@b.c');
+    expect(Math.max(...tailles)).toBeLessThanOrEqual(100);
+    expect(state.buvette).toBe(false);
+  });
+
   it('tout est allumé tant que rien n’a été réglé', async () => {
     const state = await getClubFeatures(db);
     expect(state.shop).toBe(true);

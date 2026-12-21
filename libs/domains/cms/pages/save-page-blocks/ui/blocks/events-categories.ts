@@ -13,5 +13,6 @@ export const CATEGORIES_DAGENDA: { value: string; label: string }[] = [
   { value: 'tournoi', label: 'Tournoi' },
   { value: 'stage', label: 'Stage' },
   { value: 'vie_du_club', label: 'Vie du club' },
-  { value: 'assemblee', label: 'Assemblée' }
+  { value: 'assemblee', label: 'Assemblée' },
+  { value: 'blackminton', label: 'Soirée blackminton' }
 ];

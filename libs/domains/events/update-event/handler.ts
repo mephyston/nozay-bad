@@ -23,8 +23,14 @@ export async function updateEvent(db: Db, input: UpdateEventInput, now: Date = n
   const endsAt = input.endsAt === undefined ? event.endsAt : input.endsAt;
   if (!isOrderedRange(startsAt, endsAt)) throw new InvalidEventDatesError();
 
+  const category = input.category ?? event.category;
+  // Une soirée blackminton prend ses inscriptions sur son propre portail, ouvert aux
+  // externes (RF-BLK-001) : l'inscription des adhérents reste coupée, pour qu'il n'y
+  // ait qu'un parcours.
+  const registration = category === 'blackminton' ? 'none' : (input.registration ?? event.registration);
+
   return repo.update(db, event.id, {
-    category: input.category ?? event.category,
+    category,
     title: input.title ?? event.title,
     startsAt,
     endsAt,
@@ -34,7 +40,7 @@ export async function updateEvent(db: Db, input: UpdateEventInput, now: Date = n
         ? event.descriptionHtml
         : sanitizeRichText(input.descriptionHtml, CMS_PROFILE),
     status: input.status ?? event.status,
-    registration: input.registration ?? event.registration,
+    registration,
     updatedAt: now
   });
 }

@@ -488,6 +488,47 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   // adresse ni identifiant — la liste complète reste au bureau, ligne du dessus.
   { method: 'GET', path: '/events/:id/attendees', permission: 'events:events:read', service: true, feature: 'events' },
 
+  // ── Soirée blackminton ─────────────────────────────────────────────────────
+  // L'écran des organisateurs dans l'admin. La soirée se crée à la première lecture.
+  { method: 'GET', path: '/blackminton/events/next', permission: 'blackminton:evenings:read', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'GET', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:read', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/evening', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'GET', path: '/blackminton/events/:eventId/registrations', permission: 'blackminton:evenings:read', callers: ['caisse'], feature: 'blackminton' },
+  // L'accueil encaisse en espèces depuis l'admin (rôle Caissier·ère compris) et depuis la
+  // caisse, derrière Access (RF-BLK-004). SumUp n'entre que par la relecture, caisse seule.
+  { method: 'POST', path: '/blackminton/events/:eventId/payments', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/card-attempts', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'GET', path: '/blackminton/events/:eventId/card-attempts', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/card-attempts/verify', permission: 'blackminton:payments:write', callers: ['caisse'], feature: 'blackminton' },
+  // Offrir n'est pas encaisser : réservé aux organisateurs, jamais au rôle Caissier·ère.
+  { method: 'POST', path: '/blackminton/events/:eventId/offers', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/payments/:paymentId/cancel', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Modifier, inscrire sur place, retirer : l'organisateur, depuis l'admin (RF-BLK-002).
+  { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'DELETE', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Formation des équipes et tournoi (RF-BLK-005 à 007) : l'onglet Équipes et l'onglet Tournoi de l'admin.
+  { method: 'GET', path: '/blackminton/events/:eventId/team-formation', permission: 'blackminton:evenings:read', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/team-formation', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/teams/:teamId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/team-moves', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Le suivi public du portail lit le même tournoi : il n'y a là que des noms d'équipe.
+  { method: 'GET', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/events/:eventId/tournament', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/matches/:matchId/score', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/tournament/teams/:teamId/withdraw', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Placer un joueur dans une équipe : organisateurs, et la caisse qui tient l'accueil (RF-BLK-005).
+  { method: 'POST', path: '/blackminton/events/:eventId/players/:playerId/team', permission: 'blackminton:evenings:write', callers: ['caisse'], feature: 'blackminton' },
+  // `blackminton` : Worker du portail des joueurs, ouvert aux externes. Il vérifie l'adresse
+  // par code et tient la session. La soirée publique ne porte ni nom ni courriel.
+  { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/registrations', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/registrations/mine', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/registrations/:playerId/cancel', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/portal/players/:playerId', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  { method: 'PUT', path: '/blackminton/portal/registrations/team-wish', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+
   // ── Interclubs ─────────────────────────────────────────────────────────────
   // Les classements et la date à laquelle ils sont arrêtés : jamais `service`. Le
   // barème complet du club est une donnée nominative, et l'espace adhérent n'en a

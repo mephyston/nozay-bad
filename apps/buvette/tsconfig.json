@@ -10,7 +10,8 @@
       "@nba/club/context": ["../../libs/domains/club/shared/context.ts"],
       "@nba/security-headers": ["../../libs/shared/security-headers/src/index.ts"],
       "@nba/runtime-env": ["../../libs/shared/runtime-env/src/index.ts"],
-      "@nba/mailer": ["../../libs/shared/mailer/src/index.ts"]
+      "@nba/mailer": ["../../libs/shared/mailer/src/index.ts"],
+      "@nba/otp": ["../../libs/shared/otp/src/index.ts"]
     }
   }
 }

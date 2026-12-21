@@ -61,11 +61,13 @@ export default defineConfig({
       'libs/shared/db/vitest.config.ts',
       'libs/shared/push/vitest.config.ts',
       'libs/shared/html/vitest.config.ts',
+      'libs/shared/otp/vitest.config.ts',
       'libs/shared/preview/vitest.config.ts',
       'libs/shared/security-headers/vitest.config.ts',
       'apps/storefront/vitest.config.ts',
       'apps/caisse/vitest.config.ts',
       'apps/buvette/vitest.config.ts',
+      'apps/blackminton/vitest.config.ts',
       'apps/website/vitest.config.ts',
       'libs/shared/ui/vitest.config.ts',
       
@@ -195,6 +197,44 @@ export default defineConfig({
           root: path.resolve(__dirname, 'libs/domains/buvette'),
           include: ['**/*.test.ts'],
           exclude: ['**/ui/**', '**/node_modules/**'],
+        }
+      },
+
+      // Soirée blackminton (domaine).
+      {
+        extends: true,
+        plugins: [
+          cloudflareTest({
+            wrangler: {
+              configPath: wranglerConfig,
+            },
+          }),
+        ],
+        cacheDir: path.resolve(__dirname, 'node_modules/.vite/features-blackminton-api'),
+        test: {
+          name: 'features-blackminton-api',
+          globals: true,
+          root: path.resolve(__dirname, 'libs/domains/blackminton'),
+          include: ['**/*.test.ts'],
+          exclude: ['**/ui/**', '**/node_modules/**'],
+        }
+      },
+      {
+        extends: true,
+        plugins: [svelte()],
+        cacheDir: path.resolve(__dirname, 'node_modules/.vite/features-blackminton-ui'),
+        // Sans la condition `browser`, Svelte résout sa build serveur et `mount()` échoue.
+        resolve: {
+          conditions: ['browser'],
+        },
+        test: {
+          name: 'features-blackminton-ui',
+          globals: true,
+          environment: 'jsdom',
+          setupFiles: [path.resolve(__dirname, 'vitest.setup.clock.ts'), path.resolve(__dirname, 'vitest.setup.ts')],
+          root: path.resolve(__dirname, 'libs/domains/blackminton'),
+          include: ['**/ui/**/*.test.ts'],
+          exclude: ['**/node_modules/**'],
         }
       },
 

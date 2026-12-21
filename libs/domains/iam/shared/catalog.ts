@@ -88,6 +88,9 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'events:events:write': 'Créer et modifier un événement',
   'events:events:delete': 'Supprimer un événement',
   'events:registrations:read': "Voir les inscrits à un événement",
+  'blackminton:evenings:read': 'Consulter la soirée blackminton : réglages, inscrits et équipes',
+  'blackminton:evenings:write': 'Organiser la soirée blackminton : réglages, inscrits, équipes et accueil',
+  'blackminton:payments:write': "Encaisser les joueurs en espèces à l'accueil de la soirée blackminton",
 
   'teams:teams:read': 'Consulter les équipes interclubs',
   'teams:teams:write': 'Créer et modifier une équipe, désigner son staff',
@@ -133,6 +136,7 @@ export const PERMISSION_GROUPS: { prefix: string; label: string }[] = [
   { prefix: 'notifications', label: 'Communication' },
   { prefix: 'schedules', label: 'Créneaux' },
   { prefix: 'events', label: 'Agenda' },
+  { prefix: 'blackminton', label: 'Soirée blackminton' },
   { prefix: 'schedules:open-play', label: 'Jeu libre' },
   { prefix: 'schedules:registrations', label: 'Jeu libre' },
   { prefix: 'schedules:indiv', label: 'Entraînement' },

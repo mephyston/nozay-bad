@@ -1,5 +1,6 @@
 import { createSumUpClient, createSumUpRefunds, settlePendingRefunds, verifyPendingAttempts, type SumUpBindings } from '@nba/buvette-api';
 import { createDb } from '@nba/db';
+import { verifyPendingCardPayments } from '@nba/blackminton-api';
 import { getClubFeatures, getClubSettings, localClock, type FeatureState } from '@nba/club/settings';
 import { getSeasonAtDate, type SeasonRow } from '@nba/accounting-api';
 import {
@@ -323,6 +324,12 @@ export async function handleScheduled(
       await settlePendingRefunds(createDb(env.DB), createSumUpRefunds(env));
     } catch (error) {
       console.error('[buvette] relecture des remboursements CB en échec', error);
+    }
+    // Même filet pour l'accueil de la soirée blackminton : un paiement pris mais jamais relu.
+    try {
+      await verifyPendingCardPayments(createDb(env.DB), createSumUpClient(env));
+    } catch (error) {
+      console.error('[blackminton] vérification périodique des CB en échec', error);
     }
   }
 

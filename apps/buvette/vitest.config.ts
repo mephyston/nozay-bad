@@ -14,7 +14,8 @@ export default defineConfig({
       '@nba/club-ui': path.resolve(__dirname, '../../libs/domains/club/shared/ui.ts'),
       '@nba/security-headers': path.resolve(__dirname, '../../libs/shared/security-headers/src/index.ts'),
       '@nba/runtime-env': path.resolve(__dirname, '../../libs/shared/runtime-env/src/index.ts'),
-      '@nba/mailer': path.resolve(__dirname, '../../libs/shared/mailer/src/index.ts')
+      '@nba/mailer': path.resolve(__dirname, '../../libs/shared/mailer/src/index.ts'),
+      '@nba/otp': path.resolve(__dirname, '../../libs/shared/otp/src/index.ts')
     },
     conditions: ['browser']
   },

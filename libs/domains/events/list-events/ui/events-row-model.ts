@@ -1,4 +1,4 @@
-import { Ban, Edit, Eye, Trash2, Users } from '@lucide/svelte';
+import { Ban, Edit, Eye, Moon, Trash2, Users } from '@lucide/svelte';
 import { correspondA, type SwipeAction, type Tone } from '@nba/ui';
 import { EVENT_CATEGORY_LABELS, EVENT_REGISTRATION_LABELS } from '../../shared/schema';
 
@@ -141,6 +141,8 @@ export type DroitsSurEvenements = {
   canWrite?: boolean;
   canDelete?: boolean;
   canReadRegistrations?: boolean;
+  /** Organiser une soirée blackminton : droit et fonctionnalité du club réunis. */
+  canOrganizeBlackminton?: boolean;
 };
 
 export type GestesDEvenement = {
@@ -148,6 +150,7 @@ export type GestesDEvenement = {
   onSetStatus: (e: EvenementLike, statut: EvenementLike['status']) => void;
   onRegistrations: (e: EvenementLike) => void;
   onDelete: (e: EvenementLike) => void;
+  onOrganize?: (e: EvenementLike) => void;
 };
 
 /**
@@ -179,6 +182,11 @@ export function gestesDEvenement(
       tone: 'primary',
       run: (x) => gestes.onSetStatus(x, 'published')
     });
+  }
+  // Une soirée blackminton s'organise sur son propre écran : c'est le geste principal.
+  if (droits.canOrganizeBlackminton && e.category === 'blackminton' && gestes.onOrganize) {
+    const organiser = gestes.onOrganize;
+    liste.push({ id: 'organiser', label: 'Organiser la soirée', icon: Moon, tone: 'primary', run: (x) => organiser(x) });
   }
   if (droits.canWrite) {
     liste.push({ id: 'modifier', label: 'Modifier', icon: Edit, run: (x) => gestes.onEdit(x) });

@@ -24,7 +24,7 @@ export interface RouteRule {
    * affirme l'adresse validée par Cloudflare Access, qui sert à la traçabilité des actes.
    * L'app des clients n'atteint jamais une route de la caisse, ni l'inverse.
    */
-  callers?: readonly ('caisse' | 'buvette')[];
+  callers?: readonly ('caisse' | 'buvette' | 'blackminton')[];
   /**
    * Route dont c'est précisément le rôle de répondre pour une adresse sans compte.
    *

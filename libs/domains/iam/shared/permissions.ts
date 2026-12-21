@@ -133,6 +133,14 @@ export const ALL_PERMISSIONS = [
   // revanche de `events:events:write` — c'est un champ de l'événement.
   'events:registrations:read',
 
+  // — Soirée blackminton —
+  // L'écran des organisateurs dans l'admin. Le portail des joueurs et l'accueil de la
+  // caisse passent par leur propre appelant (`callers`, voir route-permissions.ts).
+  'blackminton:evenings:read',
+  'blackminton:evenings:write',
+  // Encaisser les joueurs à l'accueil, sans rien organiser : le rôle « Caissier·ère ».
+  'blackminton:payments:write',
+
   // — Interclubs —
   'teams:teams:read',
   'teams:teams:write',

@@ -1,0 +1,112 @@
+<script lang="ts">
+  import { Button, Checkbox, ErrorAlert } from '@nba/ui';
+  import PlayerFields from './PlayerFields.svelte';
+  import TeamWishChoice from './TeamWishChoice.svelte';
+  import { emptyPlayer, euros, missing, priceOf, toPayload, type Kind, type PlayerDraft, type Prices } from '../lib/registration-model';
+
+  interface Props {
+    eventId: number;
+    prices: Prices;
+    /** Faux quand l'adresse est déjà inscrite et revient ajouter des joueurs. */
+    withSelf: boolean;
+    /** Le nom de l'inscripteur, proposé aux joueurs qu'il ajoute. */
+    familyName?: string;
+  }
+
+  let { eventId, prices, withSelf, familyName = '' }: Props = $props();
+
+  let players = $state<PlayerDraft[]>(withSelf ? [emptyPlayer('self')] : []);
+  let acceptTerms = $state(false);
+  let teamWish = $state<'own' | 'open'>('open');
+  /** Les joueurs du tournoi de cette inscription : ensemble, ils jouent dans la même équipe. */
+  const auTournoi = $derived(players.filter((p) => p.formula !== 'free_play').length);
+  let error = $state('');
+  let busy = $state(false);
+
+  const total = $derived(players.reduce((sum, p) => sum + priceOf(p.formula, prices), 0));
+  const nomDeFamille = () => players.find((p) => p.kind === 'self')?.lastName || familyName;
+
+  // Un mineur porte en général le nom de son inscripteur ; un adulte ajouté est souvent un
+  // ami : son nom reste vide.
+  function ajouter(kind: Kind) {
+    players.push(emptyPlayer(kind, kind === 'minor' ? nomDeFamille() : ''));
+  }
+
+  async function envoyer(event: Event) {
+    event.preventDefault();
+    error = '';
+    const manque = players.map(missing).find(Boolean);
+    if (manque) return void (error = manque);
+    if (players.length === 0) return void (error = 'Ajoutez au moins un joueur.');
+    if (!acceptTerms) return void (error = "Acceptez les conditions d'inscription pour continuer.");
+    busy = true;
+    try {
+      const self = players.find((p) => p.kind === 'self');
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventId,
+          self: self ? toPayload(self) : null,
+          others: players.filter((p) => p.kind !== 'self').map(toPayload),
+          // Le vœu ne se pose qu'à la première démarche, et dès 3 joueurs du tournoi.
+          teamWish: withSelf && auTournoi >= 3 ? teamWish : 'open',
+          acceptTerms
+        })
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.ok) throw new Error(payload?.error || 'Le serveur ne répond pas.');
+      location.href = '/inscription?ok=1';
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Une erreur est survenue.';
+    } finally {
+      busy = false;
+    }
+  }
+</script>
+
+<form class="space-y-4" onsubmit={envoyer} novalidate>
+  {#each players as _, i (i)}
+    <PlayerFields
+      bind:player={players[i]}
+      {prices}
+      index={i}
+      onremove={players[i].kind === 'self' ? undefined : () => players.splice(i, 1)}
+    />
+  {/each}
+
+  <div class="flex flex-wrap gap-2">
+    <Button type="button" variant="outline" onclick={() => ajouter('adult')}>Ajouter un adulte</Button>
+    <Button type="button" variant="outline" onclick={() => ajouter('minor')}>Ajouter un mineur</Button>
+  </div>
+  <p class="text-muted-foreground text-xs">
+    Vous venez à plusieurs ? Inscrivez-les ici : au tournoi, vous jouerez dans la même équipe. Un adulte ajouté reçoit un
+    e-mail et gère ensuite lui-même son inscription. Un mineur n'a pas d'adresse : c'est vous qui gérez la sienne.
+  </p>
+
+  {#if withSelf && auTournoi >= 3}
+    <section class="space-y-2">
+      <h2 class="font-semibold">Votre équipe au tournoi</h2>
+      <TeamWishChoice bind:value={teamWish} />
+    </section>
+  {:else if withSelf && auTournoi === 2}
+    <p class="text-sm">Au tournoi, vous jouerez ensemble ; les organisateurs compléteront votre équipe.</p>
+  {/if}
+
+  {#if players.length > 0}
+    <label class="flex items-start gap-3 text-sm">
+      <Checkbox bind:checked={acceptTerms} class="mt-0.5" aria-label="J'accepte les conditions d'inscription" />
+      <span>
+        J'accepte les <a href="/conditions" class="text-primary underline">conditions d'inscription</a> et la
+        <a href="/confidentialite" class="text-primary underline">politique de confidentialité</a>{players.length > 1 ? ', pour moi et les joueurs que j\'inscris' : ''}.
+      </span>
+    </label>
+
+    {#if error}<ErrorAlert message={error} />{/if}
+
+    <div class="bg-card flex items-center justify-between gap-3 rounded-xl border p-4">
+      <p>À payer sur place : <strong>{euros(total)}</strong></p>
+      <Button type="submit" disabled={busy}>{busy ? 'Inscription…' : withSelf ? "M'inscrire" : 'Inscrire'}</Button>
+    </div>
+  {/if}
+</form>

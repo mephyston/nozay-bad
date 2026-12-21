@@ -177,16 +177,15 @@ export class ClubFeaturesRepository {
     const entries = Object.entries(changes).filter(([k]) => isFeature(k)) as [Feature, boolean][];
     if (entries.length === 0) return;
 
-    // Deux instructions dans un lot : la table est petite (une vingtaine de lignes
-    // au plus), la suppression puis la réinsertion restent sous la limite des
-    // 100 variables liées de D1 (voir repo-guardrails).
+    // Une insertion par tranche de 20 lignes, dans le même lot que la suppression : 4
+    // variables liées par ligne, et D1 en refuse plus de 100 par instruction. Le catalogue
+    // a dépassé 25 fonctionnalités avec la soirée blackminton, et l'écran a cessé
+    // d'enregistrer (500 « too many SQL variables »).
     const keys = entries.map(([k]) => k);
-    await db.batch([
-      db.delete(clubFeaturesTable).where(inArray(clubFeaturesTable.feature, keys)),
-      db.insert(clubFeaturesTable).values(
-        entries.map(([feature, enabled]) => ({ feature, enabled, updatedByEmail: actorEmail, updatedAt: now }))
-      )
-    ]);
+    const rows = entries.map(([feature, enabled]) => ({ feature, enabled, updatedByEmail: actorEmail, updatedAt: now }));
+    const inserts = [];
+    for (let i = 0; i < rows.length; i += 20) inserts.push(db.insert(clubFeaturesTable).values(rows.slice(i, i + 20)));
+    await db.batch([db.delete(clubFeaturesTable).where(inArray(clubFeaturesTable.feature, keys)), ...inserts]);
     forgetClubFeatures(db);
   }
 }

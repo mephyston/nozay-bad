@@ -4,6 +4,15 @@ import { drizzle } from 'drizzle-orm/d1';
 
 // Topological sorting of tables (child tables dropped before parent tables to avoid foreign key errors)
 const tables = [
+    // Soirée blackminton : matchs, engagés, tournoi, tentatives SumUp, paiements, joueurs (qui pointent l'équipe), équipes, soirées.
+    'blackminton_matches',
+    'blackminton_entries',
+    'blackminton_tournaments',
+    'blackminton_card_attempts',
+    'blackminton_payments',
+    'blackminton_players',
+    'blackminton_teams',
+    'blackminton_evenings',
     // Enfants des tentatives : ils partent avant elles.
     'buvette_sumup_refunds',
     'buvette_card_movements',
