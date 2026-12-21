@@ -1,0 +1,68 @@
+---
+/**
+ * Le pied de page du site public, en version portail.
+ *
+ * Même gabarit que `apps/website/src/components/SiteFooter.astro` : fond noir, écusson,
+ * nom et adresse du club, colonnes de liens, mentions en bas. Le site compose ses liens et
+ * ses réseaux depuis son CMS, que le portail ne lit pas : ici l'identité vient des réglages
+ * du club, et les liens mènent au site, ou aux pages du portail.
+ */
+const club = Astro.locals.club?.settings;
+const site = import.meta.env.PUBLIC_WEBSITE_URL;
+const year = new Date().getFullYear();
+// L'adresse postale porte déjà code postal et ville ; à défaut, ces deux-là seuls.
+const lignes = club?.addressLines.split('\n').map((l) => l.trim()).filter(Boolean) ?? [];
+const adresse = lignes.length > 0 ? lignes : club ? [`${club.postalCode} ${club.city}`] : [];
+
+const soiree = [
+  { label: 'Accueil de la soirée', href: '/' },
+  { label: "M'inscrire", href: '/inscription' },
+  { label: 'Le tournoi en direct', href: '/tournoi' }
+];
+const leSite = [
+  { label: 'Le site du club', href: site },
+  { label: 'Agenda', href: `${site}/agenda/` },
+  { label: 'Actualités', href: `${site}/actualites/` }
+];
+const legal = [
+  { label: 'Mentions légales', href: '/mentions-legales' },
+  { label: 'Confidentialité', href: '/confidentialite' },
+  { label: 'Cookies', href: '/cookies' },
+  { label: "Conditions d'inscription", href: '/conditions' }
+];
+---
+
+<footer class="mt-auto border-t border-[rgb(44_44_45)] bg-black text-[rgb(237_237_238)]">
+  <div class="mx-auto max-w-5xl px-4 py-12">
+    <div class="grid gap-10 sm:grid-cols-2 md:grid-cols-3">
+      <div class="flex flex-col gap-3">
+        <img src="/logo-large-dark.webp" alt="" width="144" height="144" class="h-12 w-12" />
+        <p class="font-semibold">{club?.name}</p>
+        {adresse.length > 0 && (
+          <address class="text-sm text-[rgb(158_157_158)] not-italic">
+            {adresse.map((ligne) => <span class="block">{ligne}</span>)}
+          </address>
+        )}
+      </div>
+      {[
+        { id: 'pied-soiree', titre: 'La soirée', liens: soiree },
+        { id: 'pied-site', titre: 'Le club', liens: leSite }
+      ].map((col) => (
+        <nav aria-labelledby={col.id} class="flex flex-col gap-3">
+          <p id={col.id} class="text-xs font-semibold tracking-wider text-[rgb(158_157_158)] uppercase">{col.titre}</p>
+          <ul class="flex flex-col gap-0 text-sm md:gap-2">
+            {col.liens.map((lien) => (
+              <li><a href={lien.href} class="hover:text-primary block py-3 transition-colors md:py-0">{lien.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    <div class="mt-10 flex flex-col gap-2 border-t border-[rgb(44_44_45)] pt-6 text-sm text-[rgb(158_157_158)] sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {club?.name}</p>
+      <nav aria-label="Liens de bas de page" class="flex flex-wrap gap-x-4 gap-y-1">
+        {legal.map((lien) => <a href={lien.href} class="transition-colors hover:text-white">{lien.label}</a>)}
+      </nav>
+    </div>
+  </div>
+</footer>

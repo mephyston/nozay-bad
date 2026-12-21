@@ -1,5 +1,6 @@
 ---
 import { EnvBanner } from '@nba/ui';
+import SiteFooter from '../components/SiteFooter.astro';
 import '@fontsource-variable/outfit';
 // La police des titres du site public, pour l'en-tête qu'il partage avec le portail.
 import '@fontsource-variable/montserrat/wght.css';
@@ -62,11 +63,6 @@ const player = Astro.locals.player;
     <main class:list={['mx-auto flex w-full flex-col gap-4 p-4', centered ? 'max-w-sm grow justify-center' : 'max-w-2xl']}>
       <slot />
     </main>
-    <footer class="text-muted-foreground mt-auto flex w-full flex-wrap justify-center gap-x-4 gap-y-1 border-t p-4 text-xs">
-      <a href="/mentions-legales" class="hover:underline">Mentions légales</a>
-      <a href="/confidentialite" class="hover:underline">Confidentialité</a>
-      <a href="/cookies" class="hover:underline">Cookies</a>
-      <a href="/conditions" class="hover:underline">Conditions d'inscription</a>
-    </footer>
+    <SiteFooter />
   </body>
 </html>
