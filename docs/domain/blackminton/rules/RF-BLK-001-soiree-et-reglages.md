@@ -37,7 +37,7 @@ La soirée blackminton revient chaque année, avec ses dates, ses tarifs et son 
 
 **Un prix figé au paiement.** Un changement de prix n'affecte pas les paiements déjà enregistrés.
 
-**Le portail montre la prochaine soirée.** Le portail affiche la prochaine soirée publiée dont la date n'est pas passée. S'il n'y en a pas, il affiche « Prochaine soirée bientôt annoncée ». Une soirée dont le rendez-vous est annulé ou repassé en brouillon n'accepte plus d'inscriptions, et ses inscrits restent visibles dans l'admin.
+**Le portail montre la prochaine soirée.** Le portail affiche la prochaine soirée publiée dont la date n'est pas passée. S'il n'y en a pas, il affiche « Prochaine soirée bientôt annoncée ». L'accueil s'ouvre sur l'affiche de la soirée : titre, date, horaires, lieu du rendez-vous de l'agenda, tarif de départ et bouton d'inscription visible sans défiler. Le nombre d'inscrits n'y paraît qu'à partir de 20 : en deçà il découragerait plus qu'il n'entraîne. Le lien vers le tournoi en direct n'apparaît que le jour de la soirée. Une soirée dont le rendez-vous est annulé ou repassé en brouillon n'accepte plus d'inscriptions, et ses inscrits restent visibles dans l'admin.
 
 **Fonctionnalité du club, livrée éteinte.** La fonctionnalité « Soirée blackminton » (prérequis : l'agenda) arrive éteinte. Tant que le bureau ne l'a pas allumée dans la configuration du club, ses routes répondent introuvable et le portail répond « Prochaine soirée bientôt annoncée ».
 
@@ -70,4 +70,10 @@ Fonctionnalité: Soirée blackminton rattachée à l'agenda
     Étant donné un joueur qui a payé 8 € pour la formule « Les deux »
     Quand l'organisateur passe le prix de cette formule à 9 €
     Alors le paiement enregistré reste de 8 €
+
+  Scénario: Le nombre d'inscrits ne s'affiche qu'à partir de 20
+    Étant donné une soirée publiée avec 19 inscrits
+    Quand un visiteur ouvre le portail
+    Alors l'accueil ne dit pas combien de joueurs sont inscrits
+    Et dès le 20e inscrit, il annonce « 20 joueurs déjà inscrits »
 ```

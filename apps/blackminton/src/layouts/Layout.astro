@@ -44,6 +44,8 @@ const player = Astro.locals.player;
         )}
       </div>
     </header>
+    {/* Pleine largeur, avant la colonne de lecture : l'affiche de l'accueil. */}
+    <slot name="hero" />
     <main class:list={['mx-auto flex w-full flex-col gap-4 p-4', centered ? 'max-w-sm grow justify-center' : 'max-w-2xl']}>
       <slot />
     </main>

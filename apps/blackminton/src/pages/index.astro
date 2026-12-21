@@ -1,66 +1,80 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import EveningHero from '../components/accueil/EveningHero.astro';
 import { nextEvening } from '../lib/portal-api';
 import { resolveEnv } from '../lib/http';
-import { dateHeure, dateLongue, euros, heure } from '../lib/format';
+import { euros, heure } from '../lib/format';
 
 const evening = await nextEvening(resolveEnv<Record<string, any>>(Astro.locals));
 const player = Astro.locals.player;
-// Les trois cartes annoncent les tarifs ; la formule se choisit sur le formulaire d'inscription.
+const club = Astro.locals.club?.settings.shortName ?? '';
+const signupHref = player ? '/inscription' : '/connexion?next=/inscription';
 const economie = evening ? evening.prices.freePlay + evening.prices.tournament - evening.prices.both : 0;
+// Le direct n'a de sens que le soir même ; avant, le lien ne mènerait qu'à un tableau vide.
+const aujourdhui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+const ceSoir = evening?.startsAt.slice(0, 10) === aujourdhui;
+
+const etapes = evening
+  ? [
+      { quand: heure(evening.freePlay.startsAt), titre: 'Jeu libre', texte: 'Raquette en main sous la lumière noire : des matchs libres, avec qui vous voulez.' },
+      { quand: heure(evening.tournament.startsAt), titre: 'Tournoi par équipes', texte: 'Venez en groupe pour jouer ensemble, ou seul : on vous trouve une équipe.' },
+      { quand: `jusqu'à ${heure(evening.tournament.endsAt)}`, titre: 'Finales et podium', texte: 'Chaque équipe joue jusqu’au bout, les finales désignent le podium.' }
+    ]
+  : [];
 ---
 
 <Layout title="Soirée blackminton">
+  {evening && <EveningHero slot="hero" {evening} {signupHref} {club} />}
+
   {evening ? (
     <>
-      <header class="space-y-1">
-        <p class="text-primary text-sm font-semibold tracking-wider uppercase">Soirée blackminton</p>
-        <h1 class="text-3xl font-bold">{evening.title}</h1>
-        <p class="text-muted-foreground first-letter:uppercase">{dateLongue(evening.startsAt)}</p>
-      </header>
-
-      <section aria-label="Tarifs" class="grid gap-3 sm:grid-cols-3">
-        <div class="bg-card rounded-xl border p-4">
-          <p class="font-semibold">Jeu libre</p>
-          <p class="text-muted-foreground text-sm">{heure(evening.freePlay.startsAt)} – {heure(evening.freePlay.endsAt)}</p>
-          <p class="mt-2 text-2xl font-bold">{euros(evening.prices.freePlay)}</p>
-        </div>
-        <div class="bg-card rounded-xl border p-4">
-          <p class="font-semibold">Tournoi par équipes</p>
-          <p class="text-muted-foreground text-sm">{heure(evening.tournament.startsAt)} – {heure(evening.tournament.endsAt)}</p>
-          <p class="mt-2 text-2xl font-bold">{euros(evening.prices.tournament)}</p>
-        </div>
-        <div class="bg-card rounded-xl border p-4">
-          <p class="font-semibold">Les deux</p>
-          <p class="text-muted-foreground text-sm">{heure(evening.freePlay.startsAt)} – {heure(evening.tournament.endsAt)}</p>
-          <p class="mt-2 text-2xl font-bold">{euros(evening.prices.both)}</p>
-          {economie > 0 && <p class="text-primary text-sm font-medium">{euros(economie)} d'économie</p>}
-        </div>
+      <section aria-labelledby="deroule" class="space-y-4 pt-4">
+        <h2 id="deroule" class="text-xl font-bold">Comment se passe la soirée</h2>
+        <ol class="space-y-4">
+          {etapes.map((e, i) => (
+            <li class="flex gap-4">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-bold" style={`border-color:${['#ff2bd6', '#00e5ff', '#b6ff00'][i]};color:${['#ff2bd6', '#00e5ff', '#b6ff00'][i]}`}>{i + 1}</span>
+              <div>
+                <p class="font-semibold">{e.titre} <span class="text-muted-foreground font-normal">· {e.quand}</span></p>
+                <p class="text-muted-foreground text-sm">{e.texte}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <p class="bg-card rounded-xl border p-3 text-sm">
-        <strong>Paiement sur place</strong>, en espèces ou par carte bancaire. Rien à payer en ligne.
+      <section aria-labelledby="tarifs" class="space-y-3 pt-4">
+        <h2 id="tarifs" class="text-xl font-bold">Tarifs</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-card rounded-xl border p-3 text-center">
+            <p class="text-sm font-semibold">Jeu libre</p>
+            <p class="mt-1 text-2xl font-bold">{euros(evening.prices.freePlay)}</p>
+          </div>
+          <div class="bg-card rounded-xl border p-3 text-center">
+            <p class="text-sm font-semibold">Tournoi</p>
+            <p class="mt-1 text-2xl font-bold">{euros(evening.prices.tournament)}</p>
+          </div>
+          <div class="bg-card relative rounded-xl border-2 border-[#ff2bd6] p-3 text-center">
+            {economie > 0 && <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#ff2bd6] px-2 text-xs font-bold whitespace-nowrap text-black">−{euros(economie)}</span>}
+            <p class="text-sm font-semibold">Les deux</p>
+            <p class="mt-1 text-2xl font-bold">{euros(evening.prices.both)}</p>
+          </div>
+        </div>
+        <p class="text-muted-foreground text-sm">Paiement sur place, en espèces ou par carte bancaire. Rien à payer en ligne.</p>
+      </section>
+
+      <p class="mt-2 rounded-xl border border-[#b6ff00]/40 bg-[#b6ff00]/10 p-4 text-sm">
+        <strong>Venez en blanc ou en fluo</strong> : sous la lumière noire, c'est vous qui brillez.
       </p>
 
-      <section class="space-y-2">
-        {evening.registrationState === 'open' && (
-          <>
-            <p>Inscriptions ouvertes jusqu'au {dateHeure(evening.registrationClosesAt)}.</p>
-            <a href={player ? '/inscription' : '/connexion?next=/inscription'} class="bg-primary text-primary-foreground inline-flex min-h-11 items-center rounded-md px-4 font-medium">
-              M'inscrire
-            </a>
-          </>
-        )}
-        {evening.registrationState === 'not_open' && (
-          <p>{evening.registrationOpensAt ? `Les inscriptions ouvrent le ${dateHeure(evening.registrationOpensAt)}.` : 'Les inscriptions ouvrent bientôt.'}</p>
-        )}
-        {evening.registrationState === 'closed' && <p>Les inscriptions en ligne sont closes. Il reste possible de s'inscrire sur place, dans la limite annoncée.</p>}
-      </section>
+      {ceSoir && <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>}
 
-      <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>
+      {evening.registrationState === 'open' && (
+        <a href={signupHref} class="flex min-h-12 items-center justify-center rounded-xl bg-[#ff2bd6] px-6 font-bold text-black">M'inscrire</a>
+      )}
 
       {evening.rulesHtml && (
-        <p class="text-sm"><a href="/conditions" class="text-primary underline">Conditions d'inscription et règlement du tournoi</a></p>
+        <p class="text-center text-sm"><a href="/conditions" class="text-primary underline">Conditions d'inscription et règlement du tournoi</a></p>
       )}
     </>
   ) : (

@@ -15,6 +15,8 @@ export interface EventInfo {
   startsAt: string;
   category: string;
   status: 'draft' | 'published' | 'cancelled';
+  /** Le lieu, tel que l'agenda l'écrit (« Gymnase … ») ; absent, le portail n'en dit rien. */
+  venue?: string | null;
 }
 
 export interface EveningPrices {
