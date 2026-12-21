@@ -21,7 +21,7 @@ import { listSeasons, isSeasonOpen, parisToday } from './lib/season';
 // Chemins accessibles sans session : page de login, endpoints d'auth, et assets Astro (_astro/_image).
 // `/calendrier/` : un agenda abonné ne sait pas ouvrir de session, son adresse secrète
 // est son seul identifiant (voir pages/calendrier/[token].ics.ts).
-const PUBLIC_PREFIXES = ['/login', '/api/auth/', '/confidentialite', '/mentions-legales', '/manifest.webmanifest', '/calendrier/'];
+const PUBLIC_PREFIXES = ['/login', '/api/auth/', '/confidentialite', '/mentions-legales', '/manifest.webmanifest', '/calendrier/', '/passage-blackminton'];
 
 /**
  * Pages publiques qui doivent tout de même reconnaître un visiteur connecté.
@@ -31,7 +31,9 @@ const PUBLIC_PREFIXES = ['/login', '/api/auth/', '/confidentialite', '/mentions-
  * de navigation, conditionnée par elle, disparaît : on y arrivait depuis le menu et
  * on s'y retrouvait sans aucun moyen de revenir.
  */
-const OPTIONAL_SESSION_PAGES = ['/confidentialite', '/mentions-legales'];
+// Le passage vers le portail blackminton décide lui-même : sans session, il renvoie au portail
+// ou à la connexion selon d'où vient l'adhérent.
+const OPTIONAL_SESSION_PAGES = ['/confidentialite', '/mentions-legales', '/passage-blackminton'];
 // Fichiers statiques servis depuis public/ (favicon, logo, robots, manifest, polices...).
 // Volontairement SANS .pdf : /api/attestation.pdf doit rester protégé (voir exclusion /api/).
 const STATIC_FILE = /\.(ico|png|jpe?g|svg|webp|gif|avif|txt|xml|webmanifest|json|woff2?|ttf|otf|eot|css|js|map|mp4|webm)$/i;

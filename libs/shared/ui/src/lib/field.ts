@@ -15,7 +15,10 @@
  * Chaque classe figure ici en toutes lettres : Tailwind lit les sources, il n'exécute rien. On
  * peut assembler ces constantes entre elles ; on ne fabrique jamais une classe par morceaux.
  *
- * Aucun écran ne pose de hauteur sur un champ : `field-sizing.test.ts` le vérifie.
+ * Une page de connexion, courte et seule à l'écran, peut garder la taille au doigt partout
+ * ({@link FIELD_SIZE_TOUCH}).
+ *
+ * Aucun écran ne pose de hauteur sur un champ : DS7 (`libs/design-system.test.ts`) le vérifie.
  */
 
 /** En deçà, l'interface se présente au doigt. Tailwind `md` — les deux vont ensemble. */
@@ -26,6 +29,13 @@ export const FIELD_HEIGHT = 'h-11 md:h-8';
 
 /** Hauteur, marges et corps d'un champ de saisie ou d'une liste déroulante. */
 export const FIELD_SIZE = `${FIELD_HEIGHT} px-3 md:px-2.5 py-2 md:py-1 text-base md:text-sm`;
+
+/**
+ * La taille au doigt à toutes les largeurs, pour un écran court et seul à l'écran — une page
+ * de connexion — où la cible large compte plus que la densité.
+ */
+export const FIELD_HEIGHT_TOUCH = 'h-11';
+export const FIELD_SIZE_TOUCH = `${FIELD_HEIGHT_TOUCH} px-3 py-2 text-base`;
 
 /** Même chose en variante compacte, pour les barres d'outils denses. */
 export const FIELD_SIZE_SM = 'h-9 md:h-7 px-2.5 md:px-2 py-1 md:py-0.5 text-base md:text-xs';

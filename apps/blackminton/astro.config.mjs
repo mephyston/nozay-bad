@@ -7,6 +7,14 @@ import { headersStatiques } from '../../scripts/headers-statiques.mjs';
 // Environnement inliné au build, comme les autres applications (scripts/build-env.mjs).
 const APP_ENV = process.env.PUBLIC_APP_ENV || 'production';
 
+// L'espace adhérent, par où un adhérent entre sans code (RF-BLK-002).
+const STOREFRONT_URL = process.env.PUBLIC_STOREFRONT_URL || 'http://localhost:4322';
+if (APP_ENV !== 'development' && !process.env.PUBLIC_STOREFRONT_URL) {
+  const message = `[blackminton] PUBLIC_STOREFRONT_URL absente pour un build « ${APP_ENV} » (voir scripts/build-env.mjs)`;
+  if (process.env.CI) throw new Error(message);
+  console.warn(`${message} : adresse locale utilisée.`);
+}
+
 export default defineConfig({
   output: 'server',
   // La barre d'outils de dev se pose sur les boutons du bas de l'écran.
@@ -25,7 +33,8 @@ export default defineConfig({
     server: { strictPort: true },
     define: {
       'import.meta.env.PUBLIC_APP_ENV': JSON.stringify(APP_ENV),
-      'import.meta.env.PUBLIC_APP_VERSION': JSON.stringify(process.env.VITE_APP_VERSION || 'dev')
+      'import.meta.env.PUBLIC_APP_VERSION': JSON.stringify(process.env.VITE_APP_VERSION || 'dev'),
+      'import.meta.env.PUBLIC_STOREFRONT_URL': JSON.stringify(STOREFRONT_URL)
     },
     plugins: [tailwindcss()],
     optimizeDeps: {

@@ -18,6 +18,11 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 **Identification par code.** Le joueur saisit son courriel et reçoit un code à 6 chiffres, sur le modèle de la buvette. Le code vérifié ouvre une session sur ce navigateur pour la soirée. Les courriels partent par Brevo. Le courriel de confirmation contient en plus un lien qui ramène à l'inscription.
 
+**Entrée des adhérents par leur espace.** Un adhérent connecté à l'espace adhérent entre sur le portail sans code, comme par une connexion unique : l'espace adhérent atteste l'adresse de sa session.
+- *Depuis le portail*, sans session : la page de connexion fait d'abord, une fois par heure au plus, un aller-retour invisible par l'espace adhérent. Connecté là-bas, l'adhérent revient connecté ; sinon il trouve la demande de code. La page offre aussi le bouton « Se connecter avec » suivi du sigle du club, qui passe par la connexion de l'espace adhérent si besoin.
+- *Depuis l'espace adhérent* : le bouton « S'inscrire à la soirée » de l'agenda ouvre le portail, qui demande de confirmer l'adresse d'un geste (« C'est bien moi »). C'est l'entrée de l'iPhone, dont l'application installée ne partage pas ses cookies avec Safari. Sur iPhone et iPad, la page de connexion du portail le rappelle sous son bouton.
+- *Garde-fous* : l'espace adhérent obtient de l'API un passe à usage unique, valable deux minutes, dont l'API ne garde que l'empreinte. Il ne renvoie qu'au portail, à l'adresse fixée au build. Le portail n'accepte un passe venu de son propre aller-retour qu'accompagné du jeton d'état qu'il a posé dans le navigateur ; tout autre passe passe par la confirmation. Un lien de passe forgé ne connecte donc personne à son insu sous l'adresse d'un autre.
+
 **Inscription de soi.** Le joueur renseigne :
 - son prénom, son nom et son courriel (déjà vérifié) ;
 - sa formule ;
@@ -135,4 +140,24 @@ Fonctionnalité: Inscription à la soirée blackminton
     Étant donné Alice, qui a inscrit Bruno
     Quand Alice annule sa propre inscription
     Alors Bruno reste inscrit et gère seul son inscription
+
+  Scénario: Un adhérent connecté entre sans code
+    Étant donné Marc, connecté à l'espace adhérent dans ce navigateur
+    Quand il ouvre l'inscription du portail
+    Alors il y est connecté sous son adresse, sans avoir saisi de code
+
+  Scénario: Un visiteur sans espace adhérent reçoit un code
+    Étant donné Léa, qui n'est pas adhérente
+    Quand elle ouvre l'inscription du portail
+    Alors la page de connexion lui demande son adresse pour recevoir un code
+
+  Scénario: Depuis l'application, l'adhérent confirme son adresse
+    Étant donné Marc, dans l'application de l'espace adhérent
+    Quand il touche « S'inscrire à la soirée »
+    Alors le portail lui demande de confirmer l'adresse de Marc avant de le connecter
+
+  Scénario: Un passe ne sert qu'une fois
+    Étant donné un passe déjà échangé par le portail
+    Quand il est présenté de nouveau
+    Alors il est refusé et le portail demande un code
 ```

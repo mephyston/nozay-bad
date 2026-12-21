@@ -32,6 +32,14 @@ if (APP_ENV !== 'development' && !process.env.PUBLIC_WEBSITE_URL) {
   console.warn(`${message} : adresse locale utilisée.`);
 }
 
+// Le portail blackminton, où l'espace adhérent renvoie un adhérent avec son passe.
+const BLACKMINTON_URL = process.env.PUBLIC_BLACKMINTON_URL || 'http://localhost:4326';
+if (APP_ENV !== 'development' && !process.env.PUBLIC_BLACKMINTON_URL) {
+  const message = `[storefront] PUBLIC_BLACKMINTON_URL absente pour un build « ${APP_ENV} » (voir scripts/build-env.mjs)`;
+  if (process.env.CI) throw new Error(message);
+  console.warn(`${message} : adresse locale utilisée.`);
+}
+
 export default defineConfig({
   output: 'server',
   /*
@@ -92,7 +100,8 @@ export default defineConfig({
       'import.meta.env.PUBLIC_APP_VERSION': JSON.stringify(process.env.VITE_APP_VERSION || 'dev'),
       'import.meta.env.PUBLIC_APP_ENV': JSON.stringify(APP_ENV),
       'import.meta.env.PUBLIC_VAPID_PUBLIC_KEY': JSON.stringify(VAPID_PUBLIC_KEY),
-      'import.meta.env.PUBLIC_WEBSITE_URL': JSON.stringify(WEBSITE_URL)
+      'import.meta.env.PUBLIC_WEBSITE_URL': JSON.stringify(WEBSITE_URL),
+      'import.meta.env.PUBLIC_BLACKMINTON_URL': JSON.stringify(BLACKMINTON_URL)
     },
     plugins: [tailwindcss()],
     optimizeDeps: {

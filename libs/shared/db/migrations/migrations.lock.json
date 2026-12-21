@@ -58,6 +58,7 @@
     "0054_blackminton_cashier.sql": "8e840801e189e3e8",
     "0055_blackminton_card_attempts.sql": "dc360734e2038cef",
     "0056_blackminton_tournament.sql": "cb225b09a4e841f9",
-    "0057_blackminton_team_wish.sql": "9bd91b860182b6d6"
+    "0057_blackminton_team_wish.sql": "9bd91b860182b6d6",
+    "0058_blackminton_member_passes.sql": "05387d8a715aece4"
   }
 }

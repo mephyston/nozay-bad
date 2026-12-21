@@ -177,3 +177,6 @@ export const blackmintonCardAttemptsTable = sqliteTable('blackminton_card_attemp
 
 /** Le tournoi : poules, tours et matchs, ré-exportés depuis `tournament-schema.ts`. */
 export * from './tournament-schema';
+
+/** Les passes de l'espace adhérent vers le portail, ré-exportés depuis `pass-schema.ts`. */
+export * from './pass-schema';

@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { sessionSecret, resolveEnv } from '../../lib/http';
+import { CONFIRM_COOKIE, readCookie, verifyConfirm } from '../../lib/session';
+import { safeNext } from '../../lib/member-sso';
+import { Button } from '@nba/ui';
+
+/*
+  Un adhérent arrive de son espace avec un passe (RF-BLK-002) : on lui fait confirmer l'adresse.
+  Un lien piégé afficherait celle d'un autre, et la personne refuserait.
+*/
+if (Astro.locals.player) return Astro.redirect('/');
+const next = safeNext(Astro.url.searchParams.get('next'));
+const secret = sessionSecret(resolveEnv<Record<string, any>>(Astro.locals));
+const token = readCookie(Astro.request.headers.get('cookie'), CONFIRM_COOKIE);
+const email = secret && token ? await verifyConfirm(token, secret) : null;
+if (!email) return Astro.redirect(`/connexion?next=${encodeURIComponent(next)}`);
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<Layout title="Connexion" centered>
+  <div class="bg-card space-y-4 rounded-xl border p-5 shadow-sm sm:p-6">
+  <div>
+    <h1 class="text-lg font-bold">Continuer avec votre espace adhérent</h1>
+    <p class="text-muted-foreground mt-1 text-sm">Vous allez vous inscrire avec l'adresse <strong class="text-foreground">{email}</strong>.</p>
+  </div>
+  <form method="post" action={`/connexion/adherent?next=${encodeURIComponent(next)}`}>
+    <Button type="submit" size="touch" class="w-full">C'est bien moi, continuer</Button>
+  </form>
+  <Button href={`/connexion?next=${encodeURIComponent(next)}&sso=0`} variant="ghost" size="touch" class="w-full">Ce n'est pas mon adresse</Button>
+  </div>
+</Layout>

@@ -528,6 +528,10 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/portal/registrations/:playerId/cancel', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/portal/players/:playerId', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/portal/registrations/team-wish', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
+  // Le passe d'un adhérent vers le portail : l'espace adhérent le demande pour l'adresse de sa
+  // session (la route refuse le site public, autre appelant `service`), le portail l'échange.
+  { method: 'POST', path: '/blackminton/member-pass', permission: null, service: true, feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/portal/member-pass/redeem', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
 
   // ── Interclubs ─────────────────────────────────────────────────────────────
   // Les classements et la date à laquelle ils sont arrêtés : jamais `service`. Le

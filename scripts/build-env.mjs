@@ -127,9 +127,14 @@ function resolve(app, env) {
     vars.PUBLIC_VAPID_PUBLIC_KEY = vapidPublicKey(env);
     vars.PUBLIC_TURNSTILE_SITE_KEY = TURNSTILE_SITE_KEY;
     vars.PUBLIC_WEBSITE_URL = urls.website;
+    // Un adhérent connecté entre sur le portail blackminton sans code (RF-BLK-002).
+    vars.PUBLIC_BLACKMINTON_URL = urls.blackminton;
   }
   if (app === 'buvette' || app === 'blackminton') {
     vars.PUBLIC_TURNSTILE_SITE_KEY = TURNSTILE_SITE_KEY;
+  }
+  if (app === 'blackminton') {
+    vars.PUBLIC_STOREFRONT_URL = urls.storefront;
   }
   if (app === 'admin') {
     vars.PUBLIC_WEBSITE_URL = urls.website;
