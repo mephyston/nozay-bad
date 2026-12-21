@@ -26,8 +26,10 @@
   const total = $derived(players.reduce((sum, p) => sum + priceOf(p.formula, prices), 0));
   const nomDeFamille = () => players.find((p) => p.kind === 'self')?.lastName || familyName;
 
+  // Un mineur porte en général le nom de son inscripteur ; un adulte ajouté est souvent un
+  // ami : son nom reste vide.
   function ajouter(kind: Kind) {
-    players.push(emptyPlayer(kind, nomDeFamille()));
+    players.push(emptyPlayer(kind, kind === 'minor' ? nomDeFamille() : ''));
   }
 
   async function envoyer(event: Event) {
