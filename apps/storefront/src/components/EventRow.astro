@@ -25,7 +25,15 @@ interface Props {
 }
 
 const { event, announcement = null, detail = null, calendarItem = null } = Astro.props;
-const chevron = detail
+/*
+  Une soirée blackminton s'inscrit sur son portail. On y passe par l'espace adhérent, qui
+  ouvre le portail sans code : c'est l'entrée de l'application installée sur iPhone, qui ne
+  partage pas ses cookies avec Safari (RF-BLK-002).
+*/
+const blackminton = event.category === 'blackminton' ? { href: '/passage-blackminton', label: `S'inscrire : ${event.title}`, external: false } : null;
+const chevron = blackminton
+  ? blackminton
+  : detail
   ? { href: detail.href, label: detail.label, external: false }
   : announcement
     ? { href: announcement.href, label: `En savoir plus : ${announcement.title}`, external: false }
@@ -172,6 +180,12 @@ const sameDay = end !== null && end.toDateString() === start.toDateString();
         class="flex min-h-[44px] items-center gap-1 text-sm text-muted-foreground hover:underline"
       >
         Fiche de la compétition <span aria-hidden="true">&#8599;</span>
+      </a>
+    )}
+
+    {blackminton && (
+      <a href={blackminton.href} class="relative z-10 mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+        S'inscrire à la soirée
       </a>
     )}
 

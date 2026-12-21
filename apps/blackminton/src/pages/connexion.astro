@@ -1,16 +1,52 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CodeLogin from '../components/CodeLogin.svelte';
+import { Button } from '@nba/ui';
 
-if (Astro.locals.player) return Astro.redirect('/');
+import { readCookie } from '../lib/session';
+import { safeNext, TRIED_COOKIE } from '../lib/member-sso';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (Astro.locals.player) return Astro.redirect(next);
+// La page dépend des cookies et de l'appareil : jamais en cache.
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+// Un adhérent connecté à son espace entre sans code : un aller-retour transparent, une fois
+// par heure au plus, avant de demander l'adresse (RF-BLK-002). Au retour d'un échec, `sso=0`
+// l'arrête même si le navigateur refuse les cookies : pas de boucle.
+if (Astro.url.searchParams.get('sso') !== '0' && !readCookie(Astro.request.headers.get('cookie'), TRIED_COOKIE)) {
+  return Astro.redirect(`/connexion/adherent?silent=1&next=${encodeURIComponent(next)}`);
+}
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+const club = Astro.locals.club?.settings.shortName || 'adhérent';
+// Sur iPhone, l'application installée ne partage pas ses cookies avec Safari : l'adhérent
+// qui n'utilise qu'elle entre plus vite en partant de son agenda (RF-BLK-002).
+const ios = /iPhone|iPad|iPod/.test(Astro.request.headers.get('user-agent') ?? '');
 ---
 
-<Layout title="Connexion" turnstile>
-  <h1 class="text-2xl font-semibold">Connexion</h1>
-  <p class="text-muted-foreground">
-    Indiquez votre adresse : vous recevez un code pour vous inscrire, inscrire d'autres joueurs et suivre votre équipe.
-    Pas de mot de passe, pas de compte à créer.
-  </p>
+<Layout title="Connexion" turnstile centered>
+  <!-- La carte de connexion de l'espace adhérent, pour que les deux se reconnaissent. -->
+  <div class="bg-card space-y-4 rounded-xl border p-5 shadow-sm sm:p-6">
+  <div>
+    <h1 class="text-lg font-bold">Soirée blackminton</h1>
+    <p class="text-muted-foreground mt-1 text-sm">Connectez-vous pour vous inscrire et inscrire d'autres joueurs.</p>
+  </div>
+  <!--
+    Les adhérents d'abord, d'un bouton : leur espace les connaît déjà, pas de code à attendre
+    (RF-BLK-002). Le nom affiché est le sigle du club, celui de l'application installée.
+  -->
+  <Button href={`/connexion/adherent?next=${encodeURIComponent(next)}`} variant="outline" size="touch" class="w-full whitespace-normal text-center leading-tight">
+    <img src="/logo.png" alt="" class="size-5 shrink-0 object-contain" />
+    Se connecter avec {club}
+  </Button>
+  {ios && (
+    <p class="text-muted-foreground -mt-1 text-center text-xs">
+      Vous avez installé l'application {club} ? Ouvrez-la plutôt, et touchez « S'inscrire à la soirée » dans l'agenda : vous arrivez ici déjà connecté.
+    </p>
+  )}
+  <div class="text-muted-foreground flex items-center gap-3 text-xs" aria-hidden="true">
+    <span class="bg-border h-px grow"></span>ou<span class="bg-border h-px grow"></span>
+  </div>
+  <p class="text-muted-foreground text-sm">Pas adhérent ? Recevez un code par courriel : pas de mot de passe, pas de compte à créer.</p>
   <CodeLogin client:only="svelte" {siteKey} />
+  </div>
 </Layout>

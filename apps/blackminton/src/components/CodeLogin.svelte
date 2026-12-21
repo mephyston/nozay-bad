@@ -80,18 +80,18 @@
 <form class="space-y-3" onsubmit={submit}>
   {#if step === 'email'}
     <label class="block space-y-1">
-      <span class="text-sm">Votre adresse e-mail</span>
-      <Input type="email" autocomplete="email" required bind:value={email} placeholder="vous@exemple.fr" />
+      <span class="text-xs font-medium">Votre adresse e-mail</span>
+      <Input touch type="email" autocomplete="email" required bind:value={email} placeholder="vous@exemple.fr" />
     </label>
     <div bind:this={widget}></div>
-    <Button type="submit" class="w-full" disabled={busy}>Recevoir mon code</Button>
+    <Button type="submit" size="touch" class="w-full" disabled={busy}>Recevoir mon code</Button>
   {:else}
     <p class="text-sm">Un code a été envoyé à <strong>{email}</strong>.</p>
     <label class="block space-y-1">
-      <span class="text-sm">Code à 6 chiffres</span>
-      <Input inputmode="numeric" autocomplete="one-time-code" maxlength={6} required bind:value={code} />
+      <span class="text-xs font-medium">Code à 6 chiffres</span>
+      <Input touch inputmode="numeric" autocomplete="one-time-code" maxlength={6} required bind:value={code} />
     </label>
-    <Button type="submit" class="w-full" disabled={busy}>Continuer</Button>
-    <Button variant="ghost" class="w-full" onclick={() => { step = 'email'; code = ''; error = ''; }}>Changer d'adresse</Button>
+    <Button type="submit" size="touch" class="w-full" disabled={busy}>Continuer</Button>
+    <Button variant="ghost" size="touch" class="w-full" onclick={() => { step = 'email'; code = ''; error = ''; }}>Changer d'adresse</Button>
   {/if}
 </form>

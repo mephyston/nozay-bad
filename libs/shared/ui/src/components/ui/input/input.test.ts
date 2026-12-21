@@ -44,3 +44,22 @@ describe('Input au téléphone', () => {
     unmount(component);
   });
 });
+
+describe('Input au doigt à toutes les largeurs', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('garde 44 px même à la souris, et seulement si on le demande', async () => {
+    const { default: Input } = await import('./input.svelte');
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    mount(Input, { target, props: { touch: true } });
+    mount(Input, { target, props: {} });
+    flushSync();
+    const [touch, normal] = target.querySelectorAll('input');
+    expect(touch.className).toContain('h-11');
+    expect(touch.className).not.toContain('md:h-8');
+    expect(normal.className).toContain('md:h-8');
+  });
+});

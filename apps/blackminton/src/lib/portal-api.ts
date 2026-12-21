@@ -35,6 +35,12 @@ export const cancel = (env: Record<string, any>, eventId: number, email: string,
 export const portalWrite = (env: Record<string, any>, method: 'POST' | 'PUT', path: string, body: Record<string, unknown>) =>
   send(env, method, path, body);
 
+/** L'adresse d'un adhérent, contre le passe de son espace ; `null` si le passe ne vaut rien. */
+export async function redeemPass(env: Record<string, any>, pass: string): Promise<string | null> {
+  const res = await post(env, '/blackminton/portal/member-pass/redeem', { pass });
+  return res.ok ? (res.data as { email: string }).email : null;
+}
+
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; status: number; error: string };
 
 const post = (env: Record<string, any>, path: string, body: unknown) => send(env, 'POST', path, body);

@@ -184,3 +184,10 @@
     backdrop-filter: none;
   }
 }
+
+/* Le nom du club, comme dans l'en-tête du site public (`apps/website/src/styles/global.css`). */
+@utility font-display {
+  font-family: 'Montserrat Variable', system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}

@@ -14,7 +14,7 @@ import type { Db } from '@nba/db';
 async function findEvent(db: Parameters<typeof getEventById>[0], eventId: number): Promise<EventInfo | null> {
   const event = await getEventById(db, eventId);
   if (!event) return null;
-  return { id: event.id, title: event.title, startsAt: event.startsAt, category: event.category, status: event.status };
+  return { id: event.id, title: event.title, startsAt: event.startsAt, category: event.category, status: event.status, venue: event.venueLabel };
 }
 
 /** La prochaine soirée publiée et pas encore passée : le portail n'en montre qu'une. */
@@ -23,7 +23,7 @@ async function findNextEvent(db: Db): Promise<EventInfo | null> {
   const next = upcoming
     .filter((e) => e.category === 'blackminton')
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
-  return next ? { id: next.id, title: next.title, startsAt: next.startsAt, category: next.category, status: next.status } : null;
+  return next ? { id: next.id, title: next.title, startsAt: next.startsAt, category: next.category, status: next.status, venue: next.venueLabel } : null;
 }
 
 /**

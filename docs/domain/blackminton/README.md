@@ -34,6 +34,7 @@ Trois applications s'appuient sur lui :
 | **Joueur mineur** | Joueur sans courriel, toujours inscrit par un adulte qui joue lui aussi. Il ne peut pas être capitaine. | Attribut du joueur |
 | **Équipe** | De 3 à 6 joueurs inscrits au tournoi, avec un nom unique dans la soirée et, au lancement, un capitaine. | `Entity` |
 | **Capitaine** | Le référent de l'équipe pendant la soirée, un adulte de l'équipe. L'outil le désigne d'office ; l'organisateur peut le changer. | Rôle |
+| **Passe adhérent** | Le jeton à usage unique, valable deux minutes, par lequel l'espace adhérent atteste au portail l'adresse d'un adhérent connecté : il entre sans code. | `Entity` (empreinte seule) |
 | **Aperçu de la formation** | La proposition de l'outil posée sur le tableau des équipes, ajustable au glisser-déposer, écrite seulement à la validation. | Vue |
 | **Groupe** | L'inscripteur et ceux qu'il a inscrits (et ceux qu'un adulte ajouté inscrit à son tour) : au tournoi, ils jouent dans la même équipe. | Ensemble de joueurs |
 | **Vœu du groupe** | Dès 3 joueurs du tournoi, le groupe joue « rien que nous » ou accepte d'être complété (par défaut). | `Enum` (`own`, `open`) |

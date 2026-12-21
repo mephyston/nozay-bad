@@ -16,4 +16,13 @@ export interface PublicEvening {
   registrationClosesAt: string;
   registrationState: RegistrationState;
   rulesHtml: string | null;
+  venue: string | null;
+  /**
+   * Le nombre d'inscrits, pour donner envie — seulement passé {@link SOCIAL_PROOF_MIN} :
+   * « 4 inscrits » découragerait plus qu'il n'entraîne.
+   */
+  playersCount: number | null;
 }
+
+/** En deçà, le portail tait le nombre d'inscrits (RF-BLK-001). */
+export const SOCIAL_PROOF_MIN = 20;

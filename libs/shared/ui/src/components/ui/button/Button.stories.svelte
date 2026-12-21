@@ -13,7 +13,7 @@
       },
       size: {
         control: 'select',
-        options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
+        options: ['default', 'xs', 'sm', 'lg', 'touch', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
       },
       disabled: { control: 'boolean' },
     },

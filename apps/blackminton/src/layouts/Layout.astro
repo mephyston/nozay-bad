@@ -1,15 +1,20 @@
 ---
 import { EnvBanner } from '@nba/ui';
+import SiteFooter from '../components/SiteFooter.astro';
 import '@fontsource-variable/outfit';
+// La police des titres du site public, pour l'en-tête qu'il partage avec le portail.
+import '@fontsource-variable/montserrat/wght.css';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   /** Vrai sur la page de connexion : elle seule charge Turnstile. */
   turnstile?: boolean;
+  /** Une page courte et seule à l'écran (connexion) : centrée dans la hauteur, en colonne étroite. */
+  centered?: boolean;
 }
 
-const { title, turnstile = false } = Astro.props;
+const { title, turnstile = false, centered = false } = Astro.props;
 const club = Astro.locals.club?.settings;
 const player = Astro.locals.player;
 ---
@@ -24,32 +29,40 @@ const player = Astro.locals.player;
     <title>{club?.shortName ? `${title} - ${club.shortName}` : title}</title>
     {turnstile && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" is:inline async defer></script>}
   </head>
-  <body class="bg-background text-foreground min-h-dvh">
+  <body class="bg-background text-foreground flex min-h-dvh flex-col">
     <EnvBanner />
-    <header class="bg-background sticky top-0 z-40 border-b" style="padding-top: env(safe-area-inset-top, 0px)">
-      <div class="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
-        <a href="/" class="flex items-center gap-2">
-          <img src="/logo.png" alt="" class="size-7 shrink-0 object-contain" />
-          <span>
-            <span class="block text-sm font-bold tracking-tight">{club?.shortName || ''}</span>
-            <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Blackminton</span>
-          </span>
+    {/*
+      L'en-tête du site public, en plus sobre : le liseré à la couleur du club, l'écusson et
+      le nom du club, pour qu'on reconnaisse le club d'un site à l'autre. Pas de menu : le
+      portail ne sert qu'à la soirée, un lien ramène au site.
+    */}
+    <header class="bg-background sticky top-0 z-40 border-b-2" style={`padding-top: env(safe-area-inset-top, 0px); border-bottom-color: ${club?.brandColor || 'var(--border)'}`}>
+      <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+        {/*
+          Le logo et le nom du club, comme sur le site public, y ramènent : le portail
+          n'est qu'une page du club parmi d'autres. Variantes sombres du site, le portail
+          étant toujours sombre ; nom masqué au téléphone, mais gardé pour le lecteur d'écran.
+        */}
+        <a href={import.meta.env.PUBLIC_WEBSITE_URL} class="font-display flex min-w-0 shrink items-center gap-2">
+          <img src="/logo-dark.webp" alt="" width="108" height="108" class="h-9 w-9 md:hidden" />
+          <img src="/logo-large-dark.webp" alt="" width="144" height="144" class="hidden h-10 w-10 md:block" />
+          <span class="sr-only truncate sm:not-sr-only">{club?.name}</span>
         </a>
-        {player && (
-          <form method="post" action="/api/logout" class="ml-auto">
-            <button type="submit" class="text-muted-foreground hover:text-foreground min-h-11 px-2 text-sm">Se déconnecter</button>
-          </form>
-        )}
+        <nav aria-label="Portail" class="ml-auto flex shrink-0 items-center gap-1 text-sm">
+          <a href="/" class="font-display flex min-h-11 items-center px-2 tracking-wide text-[#ff2bd6] uppercase">Soirée Blackminton</a>
+          {player && (
+            <form method="post" action="/api/logout">
+              <button type="submit" class="text-muted-foreground hover:text-foreground min-h-11 px-2">Se déconnecter</button>
+            </form>
+          )}
+        </nav>
       </div>
     </header>
-    <main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
+    {/* Pleine largeur, avant la colonne de lecture : l'affiche de l'accueil. */}
+    <slot name="hero" />
+    <main class:list={['mx-auto flex w-full flex-col gap-4 p-4', centered ? 'max-w-sm grow justify-center' : 'max-w-2xl']}>
       <slot />
     </main>
-    <footer class="text-muted-foreground mx-auto flex max-w-2xl flex-wrap gap-x-4 gap-y-1 border-t p-4 text-xs">
-      <a href="/mentions-legales" class="hover:underline">Mentions légales</a>
-      <a href="/confidentialite" class="hover:underline">Confidentialité</a>
-      <a href="/cookies" class="hover:underline">Cookies</a>
-      <a href="/conditions" class="hover:underline">Conditions d'inscription</a>
-    </footer>
+    <SiteFooter />
   </body>
 </html>
