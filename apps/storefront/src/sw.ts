@@ -16,9 +16,9 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 /**
- * `registerType: 'prompt'` : le nouveau SW attend une action de l'utilisateur.
- * Avec un SW généré par workbox ce message est câblé d'office ; ici il faut le
- * traiter nous-mêmes, sinon le bouton « mettre à jour » resterait sans effet.
+ * `registerType: 'prompt'` : le nouveau SW attend qu'on lui dise de prendre la main,
+ * ce que fait la page au moment sûr (lib/sw-update.ts). Avec un SW généré par workbox
+ * ce message est câblé d'office ; ici il faut le traiter nous-mêmes.
  */
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
@@ -29,11 +29,10 @@ self.addEventListener('message', (event) => {
 /**
  * Prendre la main sur les pages déjà ouvertes dès l'activation.
  *
- * Le bouton « Recharger » de la bannière ne recharge la page qu'à l'événement
- * `controlling`, c'est-à-dire quand le nouveau SW contrôle la page courante. Sans
- * cet appel, il s'active mais laisse la page à l'ancien : l'événement ne vient
- * jamais, et le bouton restait sur « Un instant… » jusqu'à la fermeture de l'app
- * (constaté sur staging le 2026-09-08). vite-plugin-pwa ne le pose que pour un SW
+ * La page ne recharge qu'à l'événement `controlling`, c'est-à-dire quand le nouveau
+ * SW contrôle la page courante. Sans cet appel, il s'active mais laisse la page à
+ * l'ancien : l'événement ne vient jamais (constaté sur staging le 2026-09-08, quand un
+ * bandeau « Recharger » restait bloqué sur « Un instant… »). vite-plugin-pwa ne le pose que pour un SW
  * qu'il génère lui-même ; en `injectManifest`, c'est à nous.
  */
 clientsClaim();
