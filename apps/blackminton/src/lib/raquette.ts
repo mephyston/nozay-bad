@@ -22,6 +22,8 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
   let record = 0;
   let trainee: { x: number; y: number; t: number }[] = [];
   let anime = false;
+  /** Sur un lien ou un bouton de l'affiche, le jeu s'arrête : on vient pour cliquer, pas pour jouer. */
+  let pause = false;
   let avant = 0;
   let largeur = 0;
   let hauteur = 0;
@@ -128,9 +130,11 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
 
     const elan = precedente ? { x: raquette.x - precedente.x, y: raquette.y - precedente.y } : { x: 0, y: 0 };
     precedente = raquette;
-    jeu = avancer(jeu, raquette, elan, dt, { largeur, hauteur });
-    record = Math.max(record, jeu.echanges);
-    if (jeu.auSol === null) trainee.push({ ...jeu.pos, t: now });
+    if (!pause) {
+      jeu = avancer(jeu, raquette, elan, dt, { largeur, hauteur });
+      record = Math.max(record, jeu.echanges);
+      if (jeu.auSol === null) trainee.push({ ...jeu.pos, t: now });
+    }
     trainee = trainee.filter((p) => now - p.t < TRAINEE);
 
     dessinerFilet();
@@ -149,7 +153,7 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     const v = jeu.vit;
     // Au sol, le volant repose bouchon en bas.
     dessinerVolant(jeu.pos, Math.hypot(v.x, v.y) > 0.3 ? Math.atan2(v.y, v.x) : Math.PI / 2);
-    dessinerRaquette(raquette, Math.max(-0.6, Math.min(0.6, elan.x * 0.04)));
+    if (!pause) dessinerRaquette(raquette, Math.max(-0.6, Math.min(0.6, elan.x * 0.04)));
     requestAnimationFrame(image);
   };
 
@@ -161,6 +165,9 @@ export function lancerRaquette(canvas: HTMLCanvasElement): void {
     raquette = { x: e.clientX - r.left, y: e.clientY - r.top };
     jeu ??= servir(raquette, { largeur, hauteur });
     if (!anime) { anime = true; avant = performance.now(); requestAnimationFrame(image); }
+  });
+  hero.addEventListener('pointerover', (e) => {
+    pause = e.target instanceof Element && e.target.closest('a, button') !== null;
   });
   hero.addEventListener('pointerleave', () => {
     raquette = precedente = jeu = null;
