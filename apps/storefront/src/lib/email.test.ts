@@ -63,6 +63,16 @@ describe('sendOtpEmail — garde-fou anti-envoi', () => {
     expect(body.to).toEqual(['moi@test.fr']);
   });
 
+  it('mode allowlist : une entrée @domaine autorise tout le domaine, et lui seul', async () => {
+    const env = { RESEND_API_KEY: KEY, EMAIL_MODE: 'allowlist', EMAIL_ALLOWLIST: 'moi@test.fr, @Club.fr' };
+    await sendOtpEmail(env, CLUB, 'bureau@club.fr', '123456');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Ni un sous-domaine, ni un domaine qui finit pareil : seul le domaine exact passe.
+    await sendOtpEmail(env, CLUB, 'x@faux-club.fr', '123456');
+    await sendOtpEmail(env, CLUB, 'x@mail.club.fr', '123456');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('mode redirect : envoie vers la boîte de test, jamais à l’adhérent', async () => {
     await sendOtpEmail({ RESEND_API_KEY: KEY, EMAIL_MODE: 'redirect', EMAIL_TEST_INBOX: 'test@boite.fr' }, CLUB,
       'adherent@reel.fr',
