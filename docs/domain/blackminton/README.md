@@ -33,7 +33,8 @@ Trois applications s'appuient sur lui :
 | **Groupe** | Un inscripteur et les joueurs qu'il a inscrits. On l'encaisse en une fois à l'accueil. | Vue |
 | **Joueur mineur** | Joueur sans courriel, toujours inscrit par un adulte qui joue lui aussi. Il ne peut pas être capitaine. | Attribut du joueur |
 | **Équipe** | De 3 à 6 joueurs inscrits au tournoi, avec un nom unique dans la soirée et, au lancement, un capitaine. | `Entity` |
-| **Capitaine** | Le référent de l'équipe pendant la soirée, un adulte que l'organisateur désigne avant le lancement. | Rôle |
+| **Capitaine** | Le référent de l'équipe pendant la soirée, un adulte de l'équipe. L'outil le désigne d'office ; l'organisateur peut le changer. | Rôle |
+| **Aperçu de la formation** | La proposition de l'outil posée sur le tableau des équipes, ajustable au glisser-déposer, écrite seulement à la validation. | Vue |
 | **Groupe** | L'inscripteur et ceux qu'il a inscrits (et ceux qu'un adulte ajouté inscrit à son tour) : au tournoi, ils jouent dans la même équipe. | Ensemble de joueurs |
 | **Vœu du groupe** | Dès 3 joueurs du tournoi, le groupe joue « rien que nous » ou accepte d'être complété (par défaut). | `Enum` (`own`, `open`) |
 | **Code d'équipe** | Identifiant interne de 6 caractères, fixé à la création. Les joueurs ne le voient pas. | `text` (6 caractères) |

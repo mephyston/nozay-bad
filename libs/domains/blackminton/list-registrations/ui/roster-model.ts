@@ -84,14 +84,14 @@ export const groupTotal = (groups: RosterGroup[], key: string) => {
   return due > 0 ? `${euros(due)} à encaisser` : 'réglé';
 };
 
-/** Les chiffres en tête d'écran. */
+/**
+ * Les chiffres en tête d'écran : ce que l'accueil surveille. Les équipes ont leur onglet ;
+ * espèces et SumUp restent, pour le comptage de la caisse.
+ */
 export function summary(r: Roster): { label: string; value: string; tone?: Tone }[] {
   const c = r.counts;
   return [
     { label: 'Inscrits', value: String(c.players) },
-    { label: 'Jeu libre / Tournoi / Les deux', value: `${c.freePlay} / ${c.tournament} / ${c.both}` },
-    { label: 'Équipes', value: c.incompleteTeams ? `${c.teams} (${c.incompleteTeams} incomplète${c.incompleteTeams > 1 ? 's' : ''})` : String(c.teams) },
-    { label: "En recherche d'équipe", value: String(c.seeking), tone: c.seeking ? 'warning' : undefined },
     { label: 'Présents', value: `${r.desk.present} / ${c.players}` },
     { label: 'Espèces / SumUp', value: `${euros(r.desk.cashCents)} / ${euros(r.desk.sumupCents)}` },
     { label: 'Reste à encaisser', value: euros(r.desk.dueCents), tone: r.desk.dueCents ? 'warning' : undefined }

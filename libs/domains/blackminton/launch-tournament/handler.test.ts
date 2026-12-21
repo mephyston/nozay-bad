@@ -29,6 +29,19 @@ describe('lancement du tournoi (RF-BLK-006)', () => {
     expect(matchs.results.map((m) => m.court)).toEqual([1, 2, 3, 4]);
   });
 
+  it("désigne d'office un capitaine présent aux équipes qui n'en ont pas", async () => {
+    const [premiere, seconde] = await presentTeams(d1, eveningId, 2);
+    const absent = await addPlayer(d1, eveningId, { first: 'Abel', formula: 'tournament' });
+    await d1.prepare('UPDATE blackminton_players SET team_id = ? WHERE id = ?').bind(premiere, absent).run();
+    const choisi = (await d1.prepare('SELECT id FROM blackminton_players WHERE team_id = ? ORDER BY id LIMIT 1 OFFSET 1').bind(seconde).first<{ id: number }>())!.id;
+    await d1.prepare('UPDATE blackminton_teams SET captain_player_id = ? WHERE id = ?').bind(choisi, seconde).run();
+    await lancer();
+    const caps = await d1.prepare('SELECT id, captain_player_id AS c FROM blackminton_teams ORDER BY id').all<{ id: number; c: number }>();
+    const presents = await d1.prepare('SELECT id FROM blackminton_players WHERE team_id = ? AND id <> ? ORDER BY id').bind(premiere, absent).all<{ id: number }>();
+    expect(caps.results[0].c).toBe(presents.results[0].id);
+    expect(caps.results[1].c).toBe(choisi);
+  });
+
   it('refuse un second lancement, moins de deux équipes et trop de tours', async () => {
     await presentTeams(d1, eveningId, 1);
     await expect(lancer()).rejects.toMatchObject({ status: 409 });

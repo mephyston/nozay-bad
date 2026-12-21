@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { Badge, ListRow, ListSearchField, ListView, TONE_CLASS } from '@nba/ui';
+  import { ListRow, ListSearchField, ListView, TONE_CLASS } from '@nba/ui';
   import { Users } from '@lucide/svelte';
   import type { Roster } from '../dto';
-  import { filterGroups, groupLabel, groupTotal, lines, summary, TEAM_MAX } from './roster-model';
+  import { filterGroups, groupLabel, groupTotal, lines, summary } from './roster-model';
 
   /**
    * Les inscrits d'une soirée blackminton (RF-BLK-002) : chaque groupe sous celui qui l'a
-   * ouvert, comme l'accueil les encaissera, puis les équipes. Lecture seule pour l'instant.
+   * ouvert, comme l'accueil les encaissera. Les équipes ont leur propre onglet.
    */
   let { roster, onOpenGroup }: { roster: Roster; /** Appui sur un joueur : l'accueil de son groupe. */ onOpenGroup?: (leadId: number) => void } = $props();
 
@@ -58,24 +58,4 @@
       {/snippet}
     </ListView>
   </section>
-
-  {#if roster.teams.length > 0}
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold">Équipes</h2>
-      <ListView items={roster.teams}>
-        {#snippet listRow(t)}
-          <ListRow
-            item={t}
-            title={t.name}
-            subtitle={`Code ${t.code}${t.completable ? ' · complétable' : ''}${t.hasCaptain ? '' : ' · sans capitaine'}`}
-            value={`${t.size} / ${TEAM_MAX}`}
-            valueTone={t.size < 3 ? 'warning' : 'foreground'}
-            chevron="none"
-          >
-            {#snippet badge()}{#if t.size < 3}<Badge variant="outline">incomplète</Badge>{/if}{/snippet}
-          </ListRow>
-        {/snippet}
-      </ListView>
-    </section>
-  {/if}
 </div>

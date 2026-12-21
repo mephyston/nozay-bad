@@ -7,7 +7,8 @@
 
   /**
    * Une équipe dans l'onglet « Équipes » (RF-BLK-005) : ses joueurs, qui est là, sa force.
-   * L'organisateur y désigne le capitaine et lui tire un autre nom.
+   * L'organisateur y désigne le capitaine et lui tire un autre nom. Seuls les signaux qui
+   * appellent une action s'affichent ; sans capitaine désigné, l'outil en choisit un au lancement.
    */
   let {
     team,
@@ -16,7 +17,8 @@
     onCaptain,
     onRedraw,
     onDrag,
-    onDragEnd
+    onDragEnd,
+    proposed
   }: {
     team: LineupTeam;
     canWrite?: boolean;
@@ -26,6 +28,8 @@
     /** Le glisser-déposer : absent une fois le tournoi lancé. */
     onDrag?: (ids: number[], e: DragEvent) => void;
     onDragEnd?: () => void;
+    /** Les joueurs que l'aperçu de la formation y place. */
+    proposed?: Set<number>;
   } = $props();
 
   const adultes = $derived(team.players.filter((p) => !p.isMinor));
@@ -39,14 +43,10 @@
     <p class="text-muted-foreground text-xs">
       {team.present} présent{team.present > 1 ? 's' : ''} sur {team.players.length} · force {force}
     </p>
-    <div class="flex flex-wrap gap-1">
-      {#if team.formedByOrganizer}<Badge variant="secondary">Formée</Badge>{/if}
-      {#if team.completable}<Badge variant="outline">Complétable</Badge>{/if}
-      {#if team.present === 0}<Badge variant="destructive">Aucun présent</Badge>{:else if tropPetite}<Badge variant="destructive">Moins de {TEAM_MIN}</Badge>{/if}
-    </div>
+    {#if team.present === 0}<Badge variant="destructive">Aucun présent</Badge>{:else if tropPetite}<Badge variant="destructive">Moins de {TEAM_MIN} présents</Badge>{/if}
   </header>
 
-  <PlayerUnits players={team.players} captainId={team.captainPlayerId} {onDrag} {onDragEnd} />
+  <PlayerUnits players={team.players} captainId={team.captainPlayerId} {onDrag} {onDragEnd} {proposed} />
 
   {#if canWrite}
     <div class="flex items-center gap-2 border-t pt-3">

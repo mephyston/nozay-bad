@@ -52,6 +52,20 @@ describe("l'organisateur applique la formation (RF-BLK-005)", () => {
     await expect(applyFormation(db, EVENT, { completions: [], newTeams: [{ playerIds: [lea] }] }, NOW)).rejects.toThrow(/lancé/);
   });
 
+  it("désigne d'office le capitaine : l'inscripteur du groupe, et jamais par-dessus celui de l'organisateur", async () => {
+    const lea = await addPlayer(d1, eveningId, { first: `L${suivant++}`, formula: 'tournament' });
+    const enfant = await addPlayer(d1, eveningId, { first: `E${suivant++}`, formula: 'tournament', registrant: lea, minor: true });
+    const [seul, alice, bruno] = await joueurs(3);
+    const cometes = await addTeam(d1, eveningId, 'Les Comètes', 'AAAAAA', [alice], alice);
+    const sans = await addTeam(d1, eveningId, 'Les Sans', 'BBBBBB', []);
+    await applyFormation(db, EVENT, { completions: [{ teamId: cometes, playerIds: [bruno] }, { teamId: sans, playerIds: [enfant] }], newTeams: [{ playerIds: [seul, lea] }] }, NOW);
+    const capitaine = async (id: number) => (await d1.prepare('SELECT captain_player_id AS c FROM blackminton_teams WHERE id = ?').bind(id).first<{ c: number | null }>())?.c;
+    expect(await capitaine(cometes)).toBe(alice);
+    expect(await capitaine((await teamOf(d1, lea))!)).toBe(lea);
+    // Un mineur seul n'est jamais capitaine.
+    expect(await capitaine(sans)).toBeNull();
+  });
+
   it("l'équipe d'un groupe qui veut jouer seul n'est pas complétable", async () => {
     const lea = await addPlayer(d1, eveningId, { first: `L${suivant++}`, formula: 'tournament' });
     const groupe = [lea, ...(await Promise.all([1, 2].map(() => addPlayer(d1, eveningId, { first: `G${suivant++}`, formula: 'tournament', registrant: lea }))))];

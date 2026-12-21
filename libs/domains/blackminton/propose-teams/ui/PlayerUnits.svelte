@@ -6,14 +6,16 @@
 
   /**
    * Des joueurs, chaque groupe d'inscription en un bloc (RF-BLK-005). Avec `onDrag`, le bloc se
-   * glisse par son en-tête (tout le groupe) et chaque joueur par son nom (lui seul).
+   * glisse par son en-tête (tout le groupe) et chaque joueur par son nom (lui seul). Les joueurs
+   * de `proposed` sont ceux que l'aperçu de la formation place : ils ressortent.
    */
   let {
     players,
     captainId = null,
     onDrag,
-    onDragEnd
-  }: { players: LineupPlayer[]; captainId?: number | null; onDrag?: (ids: number[], e: DragEvent) => void; onDragEnd?: () => void } = $props();
+    onDragEnd,
+    proposed
+  }: { players: LineupPlayer[]; captainId?: number | null; onDrag?: (ids: number[], e: DragEvent) => void; onDragEnd?: () => void; proposed?: Set<number> } = $props();
 
   const units = $derived(unitsOf(players));
 
@@ -28,13 +30,14 @@
     role="listitem"
     class="flex items-center gap-2 rounded px-1 py-0.5 text-sm {onDrag ? 'hover:bg-muted cursor-grab active:cursor-grabbing' : ''}"
     class:text-muted-foreground={!p.present}
+    class:text-primary={proposed?.has(p.id)}
     draggable={!!onDrag}
     ondragstart={(e) => start([p.id], e)}
     ondragend={onDragEnd}
   >
     {#if onDrag}<GripVertical class="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />{/if}
     {#if captainId === p.id}<Crown class="text-primary size-3.5 shrink-0" aria-label="Capitaine" />{/if}
-    <span class="truncate">{p.firstName} {p.lastName}</span>
+    <span class="truncate">{p.firstName} {p.lastName}{#if proposed?.has(p.id)}<span class="sr-only"> (proposé)</span>{/if}</span>
     <span class="text-muted-foreground ml-auto shrink-0 text-xs">{p.level ? LEVEL_LABELS[p.level] : ''}{p.present ? '' : ' · absent'}</span>
   </div>
 {/snippet}

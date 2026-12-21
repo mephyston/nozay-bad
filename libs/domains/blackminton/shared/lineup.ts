@@ -85,6 +85,19 @@ export function buildLineup(players: PlayerRow[], teams: TeamRowLike[], paid: Ma
   };
 }
 
+/**
+ * Le capitaine que l'outil désigne quand l'organisateur ne l'a pas fait (RF-BLK-003) : l'adulte
+ * qui a inscrit le groupe le plus nombreux de l'équipe, à défaut le premier adulte ; un présent
+ * passe avant un absent. `null` sans adulte.
+ */
+export function captainFor(players: LineupPlayer[]): number | null {
+  const size = (p: LineupPlayer) => players.filter((x) => x.groupId === p.groupId).length;
+  const rank = (p: LineupPlayer) => (p.present ? 4 : 0) + (p.id === p.groupId ? 2 : 0);
+  const adults = players.filter((p) => !p.isMinor);
+  adults.sort((a, b) => rank(b) - rank(a) || size(b) - size(a) || a.id - b.id);
+  return adults[0]?.id ?? null;
+}
+
 /** Les équipes qui entrent au tournoi : au moins un joueur présent, de la plus forte à la plus faible. */
 export function tournamentTeams(lineup: Lineup): LineupTeam[] {
   return lineup.teams

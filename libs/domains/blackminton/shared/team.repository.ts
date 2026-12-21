@@ -1,4 +1,4 @@
-import { and, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { type Db } from '@nba/db';
 import { blackmintonPlayersTable, blackmintonTeamsTable } from './schema';
 import type { PlayerRow } from './player-view';
@@ -35,6 +35,18 @@ export class TeamRepository {
   async nameKeys(db: Db, eveningId: number): Promise<Set<string>> {
     const rows = await db.select({ key: blackmintonTeamsTable.nameKey }).from(blackmintonTeamsTable).where(eq(blackmintonTeamsTable.eveningId, eveningId));
     return new Set(rows.map((r) => r.key));
+  }
+
+  /**
+   * Désigne ce capitaine si l'équipe n'en a pas, à condition qu'il en soit encore (RF-BLK-003).
+   * `teamId` peut être une sous-requête : l'équipe d'un même lot, créée juste avant.
+   */
+  fillCaptain(db: Db, teamId: number | SQL, playerId: number) {
+    const teams = blackmintonTeamsTable;
+    return db
+      .update(teams)
+      .set({ captainPlayerId: playerId })
+      .where(and(sql`${teams.id} = ${teamId}`, isNull(teams.captainPlayerId), sql`EXISTS (SELECT 1 FROM blackminton_players WHERE id = ${playerId} AND team_id = blackminton_teams.id AND is_minor = 0)`));
   }
 
   /**

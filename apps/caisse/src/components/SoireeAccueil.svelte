@@ -8,8 +8,8 @@
 
   /**
    * L'accueil de la soirée blackminton (RF-BLK-004) : on cherche un nom, on ouvre son groupe,
-   * on encaisse en espèces ou par SumUp. Le paiement SumUp n'entre qu'après relecture chez
-   * SumUp, au retour de son application ; la tentative en cours survit à un rechargement.
+   * on encaisse en espèces ou par SumUp. Les équipes se forment dans l'admin. Le paiement SumUp
+   * n'entre qu'après relecture chez SumUp ; la tentative en cours survit à un rechargement.
    */
   let { affiliateKey, clubName, buvette }: { affiliateKey: string; clubName: string; buvette: boolean } = $props();
 
@@ -60,10 +60,11 @@
 
   const tournoi = (p: { formula: string }) => p.formula !== 'free_play';
 
-  /** Placer un joueur du tournoi dans une équipe, ou le remettre en recherche (RF-BLK-005). */
+  /** Placer un retardataire dans une équipe (RF-BLK-005). */
   function placer(playerId: number, valeur: string) {
+    if (!valeur) return;
     run(async () => {
-      await callApi(`blackminton/events/${eventId}/players/${playerId}/team`, { teamId: valeur ? Number(valeur) : null });
+      await callApi(`blackminton/events/${eventId}/players/${playerId}/team`, { teamId: Number(valeur) });
       await relire();
     });
   }
@@ -167,14 +168,15 @@
                 <span class="text-muted-foreground block text-sm">{doit(p) ? `${formatEuros(p.payment.dueCents)} à payer` : p.payment.status === 'offered' ? 'Offert' : 'Payé'}</span>
               </span>
             </button>
-            {#if tournoi(p) && !roster?.closed}
+            {#if tournoi(p) && p.teamName}
+              <p class="text-muted-foreground px-4 pb-3 pl-13 text-sm">Équipe : {p.teamName}</p>
+            {:else if tournoi(p) && roster?.teamsFormed && !roster.closed}
+              <!-- Les équipes se forment dans l'admin ; passé la limite, un retardataire rejoint une équipe qui a de la place (RF-BLK-005). -->
               <label class="flex items-center gap-2 px-4 pb-3 pl-13 text-sm">
-                <span class="text-muted-foreground shrink-0">Équipe</span>
-                <Select class="grow" value={p.teamId ? String(p.teamId) : ''} disabled={busy} onchange={(e: Event) => placer(p.id, (e.currentTarget as HTMLSelectElement).value)}>
-                  <option value="">En recherche d'équipe</option>
-                  {#each roster?.teams ?? [] as t (t.id)}
-                    {#if t.size < TEAM_MAX || t.id === p.teamId}<option value={String(t.id)}>{t.name} ({t.size}/{TEAM_MAX})</option>{/if}
-                  {/each}
+                <span class="text-muted-foreground shrink-0">Placer dans</span>
+                <Select class="grow" value="" disabled={busy} onchange={(e: Event) => placer(p.id, (e.currentTarget as HTMLSelectElement).value)}>
+                  <option value="">Choisir une équipe</option>
+                  {#each (roster?.teams ?? []).filter((t) => t.size < TEAM_MAX) as t (t.id)}<option value={String(t.id)}>{t.name} ({t.size}/{TEAM_MAX})</option>{/each}
                 </Select>
               </label>
             {/if}
