@@ -48,7 +48,7 @@
       "vars": {
         "EMAIL_FROM": "Nozay Badminton Association <noreply@nozaybad.fr>",
         "EMAIL_MODE": "allowlist",
-        "EMAIL_ALLOWLIST": ""
+        "EMAIL_ALLOWLIST": "david.pagnacco@gmail.com,meyharts@gmail.com,rouxjuliee@gmail.com,madrangelaurence@yahoo.fr,jeromedoux@hotmail.com,katrina1024@free.fr,justine.couvidat@gmail.com,banssejoel@gmail.com,bienf007@gmail.com,r_thai2001@hotmail.com,meunieralexandre051@gmail.com,cyril.tetevuide@orange.fr,etienne.espalieu@free.fr,fofix@hotmail.fr"
       },
       "kv_namespaces": [
         {
