@@ -10,4 +10,6 @@ export interface NewTeam {
   nameKey: string;
   code: string;
   playerIds: number[];
+  /** Faux pour l'équipe d'un groupe qui veut jouer seul (RF-BLK-005). */
+  completable: boolean;
 }

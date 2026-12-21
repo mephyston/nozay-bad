@@ -16,8 +16,10 @@ export interface LineupPlayer {
   /** Payé ou offert : présent (RF-BLK-004). */
   present: boolean;
   teamId: number | null;
-  /** Le groupe d'inscription (l'inscripteur) : un groupe veut jouer dans la même équipe (RF-BLK-005). */
+  /** Le groupe d'inscription (qui l'a ouvert) : un groupe veut jouer dans la même équipe (RF-BLK-005). */
   groupId: number;
+  /** Le groupe veut jouer seul, sans être complété. */
+  ownTeam: boolean;
 }
 
 export interface LineupTeam {
@@ -54,6 +56,13 @@ interface TeamRowLike {
 }
 
 export function buildLineup(players: PlayerRow[], teams: TeamRowLike[], paid: Map<number, PaymentLine[]>): Lineup {
+  // Un adulte inscrit par un autre peut inscrire à son tour : le groupe remonte au premier.
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const rootOf = (p: PlayerRow): PlayerRow => {
+    let r = p;
+    for (let i = 0; i < 10 && r.registrantId !== null && byId.has(r.registrantId); i++) r = byId.get(r.registrantId)!;
+    return r;
+  };
   const view = (p: PlayerRow): LineupPlayer => ({
     id: p.id,
     firstName: p.firstName,
@@ -62,7 +71,8 @@ export function buildLineup(players: PlayerRow[], teams: TeamRowLike[], paid: Ma
     isMinor: p.isMinor,
     present: (paid.get(p.id) ?? []).length > 0,
     teamId: p.teamId,
-    groupId: p.registrantId ?? p.id
+    groupId: rootOf(p).id,
+    ownTeam: rootOf(p).teamWish === 'own'
   });
   const tournament = players.filter((p) => includesTournament(p.formula)).map(view);
   return {

@@ -19,7 +19,7 @@ export function unitsOf(players: LineupPlayer[]): Unit[] {
   return [...groups].map(([groupId, members]) => {
     const lead = members.find((p) => p.id === groupId) ?? members[0];
     const de = /^[aeiouyhàâäéèêëîïôöûü]/i.test(lead.firstName) ? "d'" : 'de ';
-    return { key: `g${groupId}`, label: members.length > 1 ? `Groupe ${de}${lead.firstName} · ${members.length}` : '', players: members };
+    return { key: `g${groupId}`, label: members.length > 1 ? `Groupe ${de}${lead.firstName} · ${members.length}${lead.ownTeam ? ' · veut jouer seul' : ''}` : '', players: members };
   });
 }
 

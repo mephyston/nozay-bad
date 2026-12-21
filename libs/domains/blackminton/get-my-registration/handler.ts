@@ -1,5 +1,5 @@
 import { type Db } from '@nba/db';
-import type { EventInfo } from '../shared/evening';
+import { includesTournament, type EventInfo } from '../shared/evening';
 import { openEvening } from '../shared/open-evening';
 import { cleanEmail, toPlayerView } from '../shared/player-view';
 import { TeamRepository } from '../shared/team.repository';
@@ -20,6 +20,7 @@ export async function getMyRegistration(db: Db, event: EventInfo | null | undefi
 
   const views = added.map((p) => toPlayerView(p, evening));
   // Je vois la composition de ma seule équipe ; d'une autre, seulement son nom (RF-BLK-003).
+  // Les équipes ne viennent qu'à la formation, par l'organisateur.
   const teams = new TeamRepository();
   const myTeam = me?.teamId ? await teams.findById(db, me.teamId) : undefined;
   const team = myTeam ? toTeamView(myTeam, await teams.members(db, myTeam.id)) : null;
@@ -29,6 +30,14 @@ export async function getMyRegistration(db: Db, event: EventInfo | null | undefi
     if (t) teamNames[id] = t.name;
   }
   const mine = me ? toPlayerView(me, evening) : null;
+  // Le groupe est celui de qui l'a ouvert : moi, ou mon inscripteur.
+  const lead = registrant ?? me;
+  const household = lead ? (lead.id === me?.id ? [me, ...added] : [lead, ...(await repo.addedBy(db, lead.id))]) : [];
+  const group = {
+    wish: lead?.teamWish ?? 'open',
+    isLead: !!me && lead?.id === me.id,
+    tournamentPlayers: household.filter((p) => includesTournament(p.formula)).length
+  };
   return {
     eventId: evening.eventId,
     registrationState: evening.registrationState,
@@ -37,6 +46,7 @@ export async function getMyRegistration(db: Db, event: EventInfo | null | undefi
     registeredBy: registrant ? { firstName: registrant.firstName, lastName: registrant.lastName } : null,
     added: views,
     team,
+    group,
     teamNames,
     totalCents: (mine?.priceCents ?? 0) + views.reduce((sum, p) => sum + p.priceCents, 0)
   };

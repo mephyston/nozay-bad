@@ -3,7 +3,7 @@ import { json, resolveEnv } from '../../lib/http';
 import { portalWrite } from '../../lib/portal-api';
 
 /**
- * Les gestes d'équipe et de modification d'inscription du portail. L'adresse qui agit vient
+ * Les modifications d'inscription du portail : un joueur, ou le vœu du groupe pour le tournoi. L'adresse qui agit vient
  * de la session signée, jamais du corps : l'API vérifie ensuite que ce joueur peut agir.
  */
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -18,23 +18,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   let result;
   switch (body.action) {
-    case 'create':
-      result = await portalWrite(env, 'POST', '/blackminton/portal/teams', { ...base, completable: body.completable === true });
-      break;
-    case 'join':
-    case 'leave': {
-      const playerId = id(body.playerId);
-      if (!playerId) return json({ ok: false, error: 'Demande invalide.' }, 400);
-      const code = body.action === 'join' ? String(body.code ?? '') : null;
-      result = await portalWrite(env, 'POST', `/blackminton/portal/players/${playerId}/team`, { ...base, code });
-      break;
-    }
-    case 'update-team': {
-      const teamId = id(body.teamId);
-      if (!teamId) return json({ ok: false, error: 'Demande invalide.' }, 400);
-      const { completable, captain } = body;
-      const redrawName = body.redrawName === true ? true : undefined;
-      result = await portalWrite(env, 'PUT', `/blackminton/portal/teams/${teamId}`, { ...base, redrawName, completable, captain });
+    case 'team-wish': {
+      const wish = body.wish === 'own' || body.wish === 'open' ? body.wish : null;
+      if (!wish) return json({ ok: false, error: 'Demande invalide.' }, 400);
+      result = await portalWrite(env, 'PUT', '/blackminton/portal/registrations/team-wish', { ...base, wish });
       break;
     }
     case 'update-player': {

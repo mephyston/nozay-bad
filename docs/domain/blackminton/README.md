@@ -9,7 +9,7 @@ On s'inscrit à l'une, à l'autre ou aux deux, et l'on paie sur place. Le domain
 
 Trois applications s'appuient sur lui :
 
-- **le portail** (`blackminton.nozaybad.fr`, app `apps/blackminton`), pour les joueurs : inscription, équipe, suivi public et écran projeté ;
+- **le portail** (`blackminton.nozaybad.fr`, app `apps/blackminton`), pour les joueurs : inscription, vœu du groupe, suivi public et écran projeté ;
 - **l'admin**, pour les organisateurs, avec la permission « Organiser la soirée » : réglages, inscrits, accueil, formation des équipes, tournoi et scores ;
 - **la caisse**, pour l'écran « Accueil » : c'est là qu'on accueille et encaisse, en espèces ou par SumUp. L'admin enregistre les mêmes paiements, en espèces seulement, y compris avec le rôle « Caissier·ère ».
 
@@ -33,10 +33,12 @@ Trois applications s'appuient sur lui :
 | **Groupe** | Un inscripteur et les joueurs qu'il a inscrits. On l'encaisse en une fois à l'accueil. | Vue |
 | **Joueur mineur** | Joueur sans courriel, toujours inscrit par un adulte qui joue lui aussi. Il ne peut pas être capitaine. | Attribut du joueur |
 | **Équipe** | De 3 à 6 joueurs inscrits au tournoi, avec un nom unique dans la soirée et, au lancement, un capitaine. | `Entity` |
-| **Capitaine** | Le référent de l'équipe pendant la soirée, rôle facultatif : un adulte de l'équipe se déclare, sinon l'organisateur en désigne un avant le lancement. | Rôle |
-| **Code d'équipe** | Le code, fixé à la création, que les membres partagent pour qu'un joueur rejoigne l'équipe. Il ne change jamais. | `text` (6 caractères) |
-| **Équipe complétable** | Équipe dont les membres acceptent que l'organisateur la complète avec des joueurs en recherche d'équipe. | `boolean` |
-| **Joueur en recherche d'équipe** | Joueur inscrit au tournoi qui laisse l'organisateur lui proposer une équipe. | État du joueur |
+| **Capitaine** | Le référent de l'équipe pendant la soirée, un adulte que l'organisateur désigne avant le lancement. | Rôle |
+| **Groupe** | L'inscripteur et ceux qu'il a inscrits (et ceux qu'un adulte ajouté inscrit à son tour) : au tournoi, ils jouent dans la même équipe. | Ensemble de joueurs |
+| **Vœu du groupe** | Dès 3 joueurs du tournoi, le groupe joue « rien que nous » ou accepte d'être complété (par défaut). | `Enum` (`own`, `open`) |
+| **Code d'équipe** | Identifiant interne de 6 caractères, fixé à la création. Les joueurs ne le voient pas. | `text` (6 caractères) |
+| **Équipe complétable** | Équipe que l'organisateur peut compléter avec des joueurs en recherche d'équipe. Celle d'un groupe qui veut jouer seul ne l'est pas. | `boolean` |
+| **Joueur en recherche d'équipe** | Joueur inscrit au tournoi que l'organisateur n'a pas encore placé dans une équipe. | État du joueur |
 | **Clôture des inscriptions** | Le moment où les joueurs ne peuvent plus rien modifier eux-mêmes, par défaut la veille à minuit. Ensuite, seul l'organisateur modifie. | `datetime` |
 | **Limite sur place** | L'heure jusqu'à laquelle l'organisateur ajoute des inscrits le jour même. C'est aussi l'heure de formation des équipes (19h45 par défaut). | `time` |
 | **Caissier·ère** | Rôle de l'admin d'un bénévole de l'accueil : il voit les inscrits et encaisse en espèces, sans rien organiser. | Rôle (`caissier`) |

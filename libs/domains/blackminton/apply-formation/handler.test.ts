@@ -51,4 +51,15 @@ describe("l'organisateur applique la formation (RF-BLK-005)", () => {
     await d1.prepare("INSERT INTO blackminton_tournaments (evening_id, rounds, draw_token, launched_by, launched_at) VALUES (?, 3, 'x', 't', 0)").bind(eveningId).run();
     await expect(applyFormation(db, EVENT, { completions: [], newTeams: [{ playerIds: [lea] }] }, NOW)).rejects.toThrow(/lancé/);
   });
+
+  it("l'équipe d'un groupe qui veut jouer seul n'est pas complétable", async () => {
+    const lea = await addPlayer(d1, eveningId, { first: `L${suivant++}`, formula: 'tournament' });
+    const groupe = [lea, ...(await Promise.all([1, 2].map(() => addPlayer(d1, eveningId, { first: `G${suivant++}`, formula: 'tournament', registrant: lea }))))];
+    await d1.prepare("UPDATE blackminton_players SET team_wish = 'own' WHERE id = ?").bind(lea).run();
+    const [autre, ...libres] = await joueurs(3);
+    await applyFormation(db, EVENT, { completions: [], newTeams: [{ playerIds: groupe }, { playerIds: [autre, ...libres] }] }, NOW);
+    const completable = async (id: number) => (await d1.prepare('SELECT completable AS c FROM blackminton_teams WHERE id = ?').bind(await teamOf(d1, id)).first<{ c: number }>())?.c;
+    expect(await completable(lea)).toBe(0);
+    expect(await completable(autre)).toBe(1);
+  });
 });

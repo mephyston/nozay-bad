@@ -42,7 +42,7 @@ export async function registerPlayers(
     updatedAt: now
   });
 
-  const self: NewPlayer | null = input.self ? { ...base(input.self), email, isMinor: false } : null;
+  const self: NewPlayer | null = input.self ? { ...base(input.self), email, isMinor: false, teamWish: input.teamWish ?? 'open' } : null;
   const others = input.others.map((o) => ({ ...base(o), ...addedIdentity(o, email) }));
 
   const adultEmails = others.map((o) => o.email).filter((e): e is string => !!e);

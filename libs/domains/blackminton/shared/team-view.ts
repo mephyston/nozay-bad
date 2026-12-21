@@ -1,28 +1,22 @@
-import { shortName, TEAM_MAX, TEAM_MIN } from './teams';
+import { shortName } from './teams';
 import type { PlayerRow } from './player-view';
 import type { TeamRow } from './team.repository';
 
-/** Une équipe vue par ses membres (RF-BLK-003) : prénom et initiale, capitaine signalé. */
+/**
+ * L'équipe d'un joueur vue du portail, une fois formée par l'organisateur (RF-BLK-003) :
+ * son nom et ses coéquipiers, prénom et initiale. Ni code, ni réglage : le portail ne
+ * gère pas les équipes.
+ */
 export interface TeamView {
   id: number;
   name: string;
-  /** À partager pour que d'autres rejoignent ; il ne change jamais. */
-  code: string;
-  completable: boolean;
-  members: { id: number; name: string; isMinor: boolean; isCaptain: boolean }[];
-  /** Moins de 3 joueurs : l'équipe devra être complétée avant le tournoi. */
-  incomplete: boolean;
-  full: boolean;
+  members: { id: number; name: string; isCaptain: boolean }[];
 }
 
 export function toTeamView(team: TeamRow, members: PlayerRow[]): TeamView {
   return {
     id: team.id,
     name: team.name,
-    code: team.code,
-    completable: team.completable,
-    members: members.map((m) => ({ id: m.id, name: shortName(m.firstName, m.lastName), isMinor: m.isMinor, isCaptain: team.captainPlayerId === m.id })),
-    incomplete: members.length < TEAM_MIN,
-    full: members.length >= TEAM_MAX
+    members: members.map((m) => ({ id: m.id, name: shortName(m.firstName, m.lastName), isCaptain: team.captainPlayerId === m.id }))
   };
 }

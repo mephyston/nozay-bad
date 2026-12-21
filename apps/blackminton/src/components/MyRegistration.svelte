@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Button, ErrorAlert } from '@nba/ui';
   import PlayerEditor from './PlayerEditor.svelte';
-  import { act, messageOf } from '../lib/portal-actions';
   import type { Prices } from '../lib/registration-model';
   import { FORMULES, NIVEAUX, euros } from '../lib/registration-model';
   import type { MyRegistration, PlayerView } from '@nba/blackminton-api';
@@ -14,24 +13,10 @@
   let { mine, prices }: Props = $props();
   let edition = $state<number | null>(null);
 
-  /** Où joue un joueur du tournoi : mon équipe, une autre (son nom seul), ou en recherche. */
+  /** L'équipe d'un joueur du tournoi, une fois formée par l'organisateur. */
   function equipe(p: PlayerView): string {
-    if (p.formula === 'free_play') return '';
-    if (!p.teamId) return " · en recherche d'équipe";
-    if (p.teamId === mine.team?.id) return ` · équipe ${mine.team.name}`;
-    return ` · équipe ${mine.teamNames[p.teamId] ?? ''}`;
-  }
-
-  async function placer(p: PlayerView, dansMonEquipe: boolean) {
-    error = '';
-    busy = p.id;
-    try {
-      await act(mine.eventId, dansMonEquipe ? 'join' : 'leave', { playerId: p.id, code: mine.team?.code });
-      location.reload();
-    } catch (e) {
-      error = messageOf(e);
-      busy = null;
-    }
+    if (p.formula === 'free_play' || !p.teamId) return '';
+    return ` · équipe ${p.teamId === mine.team?.id ? mine.team.name : (mine.teamNames[p.teamId] ?? '')}`;
   }
   let error = $state('');
   let busy = $state<number | null>(null);
@@ -78,13 +63,6 @@
   </li>
   {#if edition === p.id}
     <PlayerEditor eventId={mine.eventId} player={p} {prices} onclose={() => (edition = null)} />
-  {/if}
-  {#if open && p.id !== mine.me?.id && p.formula !== 'free_play' && edition !== p.id}
-    {#if mine.team && p.isMinor && !p.teamId}
-      <Button variant="outline" size="sm" class="mb-3" disabled={busy !== null} onclick={() => placer(p, true)}>Mettre {p.firstName} dans mon équipe</Button>
-    {:else if p.teamId}
-      <Button variant="outline" size="sm" class="mb-3" disabled={busy !== null} onclick={() => placer(p, false)}>Retirer {p.firstName} de l'équipe</Button>
-    {/if}
   {/if}
 {/snippet}
 

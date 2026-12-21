@@ -6,7 +6,7 @@ import type { Level } from './schema';
 let next = 1;
 const joueur = (level: Level, present = true, teamId: number | null = null): LineupPlayer => {
   const id = next++;
-  return { id, firstName: `J${id}`, lastName: 'X', level, isMinor: false, present, teamId, groupId: id };
+  return { id, firstName: `J${id}`, lastName: 'X', level, isMinor: false, present, teamId, groupId: id, ownTeam: false };
 };
 /** Un groupe inscrit ensemble : tous rattachés au premier. */
 const groupe = (players: LineupPlayer[]) => players.map((p) => ({ ...p, groupId: players[0].id }));
@@ -73,5 +73,15 @@ describe('proposition de formation (RF-BLK-005)', () => {
       expect(g.every((p) => avec[0].includes(p.id))).toBe(true);
     }
     expect(f.unplaced).toEqual([]);
+  });
+
+  it("un groupe qui veut jouer seul forme son équipe, que personne ne complète", () => {
+    const seuls = groupe(n('beginner', 3)).map((p) => ({ ...p, ownTeam: true }));
+    const duo = groupe(n('beginner', 2)).map((p) => ({ ...p, ownTeam: true }));
+    const f = proposeFormation({ teams: [], seeking: [...seuls, ...duo, ...n('confirmed', 2)] });
+    expect(f.newTeams).toContainEqual({ playerIds: seuls.map((p) => p.id) });
+    // Le duo, trop petit pour jouer seul, est complété avec les deux autres.
+    expect(f.newTeams).toHaveLength(2);
+    expect(f.newTeams.find((t) => t.playerIds.includes(duo[0].id))!.playerIds).toHaveLength(4);
   });
 });

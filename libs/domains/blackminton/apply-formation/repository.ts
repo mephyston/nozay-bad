@@ -21,7 +21,7 @@ export class ApplyFormationRepository {
     const statements: unknown[] = [
       ...completions.map((c) => place(c.playerIds, c.teamId)),
       ...created.flatMap((t) => [
-        db.insert(teams).values({ eveningId, name: t.name, nameKey: t.nameKey, code: t.code, completable: true, formedByOrganizer: true, createdAt: now }),
+        db.insert(teams).values({ eveningId, name: t.name, nameKey: t.nameKey, code: t.code, completable: t.completable, formedByOrganizer: true, createdAt: now }),
         place(t.playerIds, sql`(SELECT id FROM blackminton_teams WHERE code = ${t.code})`)
       ]),
       ...created.map((t) => db.delete(teams).where(and(eq(teams.code, t.code), sql`NOT EXISTS (SELECT 1 FROM blackminton_players WHERE team_id = ${teams.id})`)))

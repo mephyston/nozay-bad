@@ -13,15 +13,6 @@ export class TeamRepository {
     return row;
   }
 
-  async findByCode(db: Db, eveningId: number, code: string): Promise<TeamRow | undefined> {
-    const [row] = await db
-      .select()
-      .from(blackmintonTeamsTable)
-      .where(and(eq(blackmintonTeamsTable.eveningId, eveningId), eq(blackmintonTeamsTable.code, code)))
-      .limit(1);
-    return row;
-  }
-
   async findPlayer(db: Db, id: number): Promise<PlayerRow | undefined> {
     const [row] = await db.select().from(blackmintonPlayersTable).where(eq(blackmintonPlayersTable.id, id)).limit(1);
     return row;
@@ -44,35 +35,6 @@ export class TeamRepository {
   async nameKeys(db: Db, eveningId: number): Promise<Set<string>> {
     const rows = await db.select({ key: blackmintonTeamsTable.nameKey }).from(blackmintonTeamsTable).where(eq(blackmintonTeamsTable.eveningId, eveningId));
     return new Set(rows.map((r) => r.key));
-  }
-
-  async nameTaken(db: Db, eveningId: number, nameKey: string, exceptTeamId?: number): Promise<boolean> {
-    const [row] = await db
-      .select({ id: blackmintonTeamsTable.id })
-      .from(blackmintonTeamsTable)
-      .where(and(eq(blackmintonTeamsTable.eveningId, eveningId), eq(blackmintonTeamsTable.nameKey, nameKey)))
-      .limit(1);
-    return !!row && row.id !== exceptTeamId;
-  }
-
-  /**
-   * Faire entrer un joueur sans équipe, d'une seule instruction gardée : l'équipe compte
-   * moins de 6 joueurs et le joueur n'a pas d'équipe. Deux entrées simultanées dans une
-   * équipe à 5 n'en font passer qu'une. Rend `false` si la garde a refusé.
-   */
-  async join(db: Db, playerId: number, teamId: number, now: Date): Promise<boolean> {
-    const rows = await db
-      .update(blackmintonPlayersTable)
-      .set({ teamId, updatedAt: now })
-      .where(
-        and(
-          eq(blackmintonPlayersTable.id, playerId),
-          isNull(blackmintonPlayersTable.teamId),
-          sql`(SELECT COUNT(*) FROM blackminton_players WHERE team_id = ${teamId}) < ${TEAM_MAX}`
-        )
-      )
-      .returning({ id: blackmintonPlayersTable.id });
-    return rows.length === 1;
   }
 
   /**
@@ -99,10 +61,5 @@ export class TeamRepository {
       db.update(players).set({ teamId: null, updatedAt: now }).where(and(eq(players.teamId, teamId), sql`${adultsLeft} = 0`, notEntered)),
       db.delete(blackmintonTeamsTable).where(and(eq(blackmintonTeamsTable.id, teamId), sql`${adultsLeft} = 0`, notEntered))
     ] as const;
-  }
-
-  async leave(db: Db, player: PlayerRow, now: Date): Promise<void> {
-    const statements = this.leaveStatements(db, player, now);
-    if (statements.length > 0) await db.batch(statements as unknown as Parameters<Db['batch']>[0]);
   }
 }

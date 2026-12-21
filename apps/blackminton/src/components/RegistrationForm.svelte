@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Checkbox, ErrorAlert } from '@nba/ui';
   import PlayerFields from './PlayerFields.svelte';
+  import TeamWishChoice from './TeamWishChoice.svelte';
   import { emptyPlayer, euros, missing, priceOf, toPayload, type Kind, type PlayerDraft, type Prices } from '../lib/registration-model';
 
   interface Props {
@@ -16,6 +17,9 @@
 
   let players = $state<PlayerDraft[]>(withSelf ? [emptyPlayer('self')] : []);
   let acceptTerms = $state(false);
+  let teamWish = $state<'own' | 'open'>('open');
+  /** Les joueurs du tournoi de cette inscription : ensemble, ils jouent dans la même équipe. */
+  const auTournoi = $derived(players.filter((p) => p.formula !== 'free_play').length);
   let error = $state('');
   let busy = $state(false);
 
@@ -43,6 +47,8 @@
           eventId,
           self: self ? toPayload(self) : null,
           others: players.filter((p) => p.kind !== 'self').map(toPayload),
+          // Le vœu ne se pose qu'à la première démarche, et dès 3 joueurs du tournoi.
+          teamWish: withSelf && auTournoi >= 3 ? teamWish : 'open',
           acceptTerms
         })
       });
@@ -72,9 +78,18 @@
     <Button type="button" variant="outline" onclick={() => ajouter('minor')}>Ajouter un mineur</Button>
   </div>
   <p class="text-muted-foreground text-xs">
-    Un adulte ajouté reçoit un e-mail et gère ensuite lui-même son inscription. Un mineur n'a pas d'adresse : c'est vous qui
-    gérez la sienne, et il est inscrit avec vous.
+    Vous venez à plusieurs ? Inscrivez-les ici : au tournoi, vous jouerez dans la même équipe. Un adulte ajouté reçoit un
+    e-mail et gère ensuite lui-même son inscription. Un mineur n'a pas d'adresse : c'est vous qui gérez la sienne.
   </p>
+
+  {#if withSelf && auTournoi >= 3}
+    <section class="space-y-2">
+      <h2 class="font-semibold">Votre équipe au tournoi</h2>
+      <TeamWishChoice bind:value={teamWish} />
+    </section>
+  {:else if withSelf && auTournoi === 2}
+    <p class="text-sm">Au tournoi, vous jouerez ensemble ; les organisateurs compléteront votre équipe.</p>
+  {/if}
 
   {#if players.length > 0}
     <label class="flex items-start gap-3 text-sm">

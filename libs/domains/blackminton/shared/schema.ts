@@ -16,6 +16,10 @@ export type Formula = (typeof FORMULAS)[number];
 export const LEVELS = ['beginner', 'intermediate', 'confirmed'] as const;
 export type Level = (typeof LEVELS)[number];
 
+/** Le vœu d'un groupe pour le tournoi (RF-BLK-005) : jouer seul (`own`) ou accepter d'être complété. */
+export const TEAM_WISHES = ['own', 'open'] as const;
+export type TeamWish = (typeof TEAM_WISHES)[number];
+
 export const PAYMENT_METHODS = ['cash', 'sumup', 'offered'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -105,6 +109,8 @@ export const blackmintonPlayersTable = sqliteTable('blackminton_players', {
   teamId: integer('team_id').references(() => blackmintonTeamsTable.id),
   photoConsent: integer('photo_consent', { mode: 'boolean' }).notNull().default(false),
   termsAcceptedAt: integer('terms_accepted_at', { mode: 'timestamp' }),
+  /** Porté par qui a ouvert le groupe : le groupe joue seul ou accepte d'être complété. */
+  teamWish: text('team_wish', { enum: TEAM_WISHES }).notNull().default('open'),
   /** Inscrit sur place par un organisateur. */
   addedOnSite: integer('added_on_site', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
@@ -116,7 +122,8 @@ export const blackmintonPlayersTable = sqliteTable('blackminton_players', {
   check('blackminton_players_email_check', sql`${table.isMinor} = 1 OR ${table.email} IS NOT NULL`),
   check('blackminton_players_minor_check', sql`${table.isMinor} = 0 OR (${table.email} IS NULL AND ${table.registrantId} IS NOT NULL)`),
   check('blackminton_players_level_check', sql`${table.formula} = 'free_play' OR ${table.level} IS NOT NULL`),
-  check('blackminton_players_team_check', sql`${table.formula} <> 'free_play' OR ${table.teamId} IS NULL`)
+  check('blackminton_players_team_check', sql`${table.formula} <> 'free_play' OR ${table.teamId} IS NULL`),
+  check('blackminton_players_team_wish_check', sql`${table.teamWish} IN ('own', 'open')`)
 ]);
 
 /**

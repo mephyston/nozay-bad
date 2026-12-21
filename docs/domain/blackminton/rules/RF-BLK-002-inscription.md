@@ -22,7 +22,6 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 - son prénom, son nom et son courriel (déjà vérifié) ;
 - sa formule ;
 - son niveau, obligatoire si la formule comprend le tournoi et jamais demandé pour le jeu libre seul ;
-- son choix d'équipe, si la formule comprend le tournoi : créer une équipe, rejoindre une équipe avec un code ou être en recherche d'équipe (RF-BLK-003) ;
 - l'acceptation des conditions d'inscription et de la politique de confidentialité, obligatoire ;
 - le consentement à apparaître sur les photos publiées par le club, facultatif et décoché par défaut.
 
@@ -32,16 +31,20 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 |---|---|---|
 | Courriel | Obligatoire | Aucun |
 | Prénom, nom, formule, niveau, photos | Saisis par l'inscripteur | Saisis par l'inscripteur, qui consent pour lui |
-| Choix d'équipe | Équipe de l'inscripteur ou recherche d'équipe | Équipe de l'inscripteur ou recherche d'équipe |
+| Au tournoi | Joue avec le groupe de l'inscripteur | Joue avec le groupe de l'inscripteur |
 | Peut être capitaine | Oui | Non |
-| Prévenu | Par courriel : « X t'a inscrit », avec sa formule, son équipe et le lien du portail | Non |
+| Prévenu | Par courriel : « X t'a inscrit », avec sa formule et le lien du portail | Non |
 | Gère son inscription | Oui, en se connectant avec son propre courriel, sans confirmation préalable | Non, c'est l'inscripteur qui la gère |
+
+**Le groupe.** L'inscripteur et tous ceux qu'il inscrit, puis ceux qu'un adulte ajouté inscrit à son tour, forment un groupe : au tournoi, ils jouent dans la même équipe. Pour jouer avec des amis, on les inscrit soi-même, avec leur courriel ; chacun reçoit un courriel et gère ensuite son inscription. Le portail ne parle pas d'équipe : ni nom, ni code, ni création. Les équipes naissent à la formation, par l'organisateur (RF-BLK-005).
+
+**Vœu du groupe.** Dès que le groupe compte 3 joueurs du tournoi, celui qui l'a ouvert indique, à l'inscription puis jusqu'à la clôture, si le groupe joue **rien que lui** ou s'il **accepte d'être complété** (par défaut). En deçà de 3, il n'y a rien à choisir : l'équipe sera complétée. Le nom de l'équipe et les coéquipiers apparaissent sur le portail dès que l'organisateur a formé les équipes.
 
 **Seuls des joueurs.** En v1, l'inscripteur joue toujours. Un mineur n'est jamais inscrit seul.
 
 **Un courriel, un joueur par soirée.** Un courriel déjà inscrit à la soirée est refusé avec « Cette adresse est déjà inscrite », sans dire par qui. Le propriétaire de l'adresse reçoit de toute façon un courriel à chaque inscription validée sous son adresse. Un doublon de mineur (même prénom, même nom, même inscripteur) est signalé à l'organisateur, qui tranche.
 
-**Modifications jusqu'à la clôture.** Jusqu'à la clôture des inscriptions, le joueur, ou l'inscripteur pour un mineur, peut changer de formule, de niveau, d'équipe ou annuler. Un adulte ajouté peut le faire lui-même, comme son inscripteur. Si un adulte ajouté annule, l'inscripteur le voit sur le portail, sans courriel. Passer à « Jeu libre » retire le joueur de son équipe.
+**Modifications jusqu'à la clôture.** Jusqu'à la clôture des inscriptions, le joueur, ou l'inscripteur pour un mineur, peut changer de formule, de niveau ou annuler. Un adulte ajouté peut le faire lui-même, comme son inscripteur. Si un adulte ajouté annule, l'inscripteur le voit sur le portail, sans courriel. Passer à « Jeu libre » retire le joueur de son équipe.
 
 **Annulation et inscripteur.** Un inscripteur ne peut pas annuler sa propre inscription tant qu'il reste un mineur qu'il a inscrit : il annule d'abord celle du mineur. S'il annule la sienne, les adultes qu'il avait inscrits restent inscrits et deviennent autonomes. Une démarche inscrit au plus dix joueurs en plus de l'inscripteur ; un inscrit peut revenir en ajouter d'autres.
 
@@ -65,24 +68,31 @@ Fonctionnalité: Inscription à la soirée blackminton
   Scénario: Un externe s'inscrit au tournoi
     Étant donné une soirée dont les inscriptions sont ouvertes
     Et Léa, qui n'est pas adhérente, a vérifié son courriel avec le code reçu
-    Quand elle s'inscrit à « Tournoi », niveau « intermédiaire », en recherche d'équipe
+    Quand elle s'inscrit seule à « Tournoi », niveau « intermédiaire »
     Et accepte les conditions d'inscription
     Alors son inscription est enregistrée
     Et elle reçoit un courriel de confirmation annonçant 5 € à payer sur place
 
   Scénario: Le niveau n'est pas demandé pour le jeu libre seul
     Quand un joueur choisit la formule « Jeu libre »
-    Alors le formulaire ne demande ni niveau ni équipe
+    Alors le formulaire ne demande pas de niveau
 
   Scénario: Le niveau est obligatoire pour le tournoi
     Quand un joueur s'inscrit à « Les deux » sans niveau
     Alors l'inscription est refusée avec « Indiquez votre niveau »
 
-  Scénario: Un parent inscrit son enfant dans son équipe
-    Étant donné Marc, membre de l'équipe « Les Fluos »
-    Quand il ajoute sa fille Jade, mineure, formule « Tournoi », dans son équipe
-    Alors Jade fait partie des « Fluos »
+  Scénario: Un parent inscrit son enfant, qui jouera avec lui
+    Quand Marc s'inscrit au tournoi et ajoute sa fille Jade, mineure, formule « Tournoi »
+    Alors Jade est dans le groupe de Marc, qui jouera dans la même équipe
     Et aucun courriel n'est envoyé pour Jade
+
+  Scénario: Un groupe de trois choisit de jouer seul
+    Quand Léa s'inscrit au tournoi avec Tom et Zoé, et choisit « Rien que nous »
+    Alors leur groupe formera une équipe à lui seul, que l'organisateur ne complète pas
+
+  Scénario: Un groupe de deux n'a rien à choisir
+    Quand Léa s'inscrit au tournoi avec Tom
+    Alors le formulaire annonce que l'équipe sera complétée par les organisateurs
 
   Scénario: Un adulte ajouté est prévenu et garde la main
     Étant donné Marc qui inscrit Paul avec le courriel paul@exemple.fr

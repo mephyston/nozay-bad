@@ -5,7 +5,7 @@ import { loadLineup } from '../shared/lineup.repository';
 import { TeamRepository } from '../shared/team.repository';
 import { TournamentRepository } from '../shared/tournament.repository';
 import { drawTeamName } from '../shared/team-names';
-import { generateTeamCode, teamNameKey, TEAM_MAX } from '../shared/teams';
+import { generateTeamCode, teamNameKey, TEAM_MAX, TEAM_MIN } from '../shared/teams';
 import type { ApplyFormationInput, NewTeam } from './dto';
 import { ApplyFormationRepository } from './repository';
 
@@ -34,6 +34,11 @@ export async function applyFormation(db: Db, event: EventInfo | null | undefined
   const formed = input.newTeams.filter((t) => t.playerIds.length > 0);
   if (formed.some((t) => t.playerIds.length > TEAM_MAX)) throw new AppError(`Une équipe formée dépasserait ${TEAM_MAX} joueurs.`, 409);
 
+  // L'équipe faite d'un seul groupe qui veut jouer seul n'est pas complétable.
+  const ownGroup = (ids: number[]) => {
+    const players = ids.map((id) => seeking.get(id)!);
+    return players.length >= TEAM_MIN && players.every((p) => p.ownTeam && p.groupId === players[0].groupId);
+  };
   const repo = new ApplyFormationRepository();
   // Un nom pris entre la lecture et l'écriture fait échouer le lot entier : on retire une fois.
   for (let attempt = 0; ; attempt++) {
@@ -41,7 +46,7 @@ export async function applyFormation(db: Db, event: EventInfo | null | undefined
     const created: NewTeam[] = formed.map((t) => {
       const name = drawTeamName(taken);
       taken.add(teamNameKey(name));
-      return { name, nameKey: teamNameKey(name), code: generateTeamCode(), playerIds: t.playerIds };
+      return { name, nameKey: teamNameKey(name), code: generateTeamCode(), playerIds: t.playerIds, completable: !ownGroup(t.playerIds) };
     });
     try {
       const placed = await repo.apply(db, evening.id, input.completions.filter((c) => c.playerIds.length > 0), created, now);

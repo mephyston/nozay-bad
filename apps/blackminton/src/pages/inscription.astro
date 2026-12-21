@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import RegistrationForm from '../components/RegistrationForm.svelte';
 import MyRegistration from '../components/MyRegistration.svelte';
-import TeamPanel from '../components/TeamPanel.svelte';
+import GroupPanel from '../components/GroupPanel.svelte';
 import { myRegistration, nextEvening } from '../lib/portal-api';
 import { resolveEnv } from '../lib/http';
 import { dateHeure, dateLongue } from '../lib/format';
@@ -36,7 +36,7 @@ const open = mine?.registrationState === 'open';
       {mine.me ? (
         <>
           <MyRegistration client:load {mine} prices={evening.prices} />
-          {open && mine.me.formula !== 'free_play' && <TeamPanel client:load {mine} />}
+          {mine.me.formula !== 'free_play' && <GroupPanel client:load {mine} />}
           {open ? (
             <>
               <p class="text-muted-foreground text-sm">Modifiable jusqu'au {dateHeure(mine.registrationClosesAt)}.</p>

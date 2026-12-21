@@ -58,7 +58,10 @@ function unitsOf(players: LineupPlayer[], essai: number): LineupPlayer[][] {
 }
 
 export function proposeFormation(lineup: Lineup, essai = 0): Formation {
-  let free = unitsOf(lineup.seeking.filter((p) => p.present), essai);
+  // Un groupe qui veut jouer seul forme sa propre équipe, dès 3 présents ; en deçà, il sera complété.
+  const units = unitsOf(lineup.seeking.filter((p) => p.present), essai);
+  const own = units.filter((u) => u[0].ownTeam && u.length >= TEAM_MIN);
+  let free = units.filter((u) => !own.includes(u));
   const present = new Map(lineup.teams.map((t) => [t.id, t.players.filter((p) => p.present)]));
   const completions = new Map<number, number[]>();
   const sizeOf = (teamId: number) => lineup.teams.find((t) => t.id === teamId)!.players.length + (completions.get(teamId)?.length ?? 0);
@@ -79,7 +82,7 @@ export function proposeFormation(lineup: Lineup, essai = 0): Formation {
 
   // 2. Former des équipes avec les autres : chaque groupe va dans l'équipe qui a le plus de
   // place, à place égale la plus faible. Les joueurs seuls, rangés par niveau, équilibrent.
-  const engaged = lineup.teams.filter((t) => present.get(t.id)!.length > 0).length;
+  const engaged = lineup.teams.filter((t) => present.get(t.id)!.length > 0).length + own.length;
   const count = free.reduce((n, u) => n + u.length, 0);
   const t = formedCount(count, engaged);
   const formed: LineupPlayer[][] = Array.from({ length: t }, () => []);
@@ -107,7 +110,7 @@ export function proposeFormation(lineup: Lineup, essai = 0): Formation {
 
   return {
     completions: [...completions].map(([teamId, playerIds]) => ({ teamId, playerIds })),
-    newTeams: formed.filter((team) => team.length > 0).map((team) => ({ playerIds: team.map((p) => p.id) })),
+    newTeams: [...own, ...formed.filter((team) => team.length > 0)].map((team) => ({ playerIds: team.map((p) => p.id) })),
     incomplete: lineup.teams.filter((team) => present.get(team.id)!.length < TEAM_MIN).map((team) => team.id),
     unplaced: free.flat().map((p) => p.id)
   };

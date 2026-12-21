@@ -1,5 +1,5 @@
 import { Type } from '@sinclair/typebox';
-import { FORMULAS, LEVELS } from '../shared/schema';
+import { FORMULAS, LEVELS, TEAM_WISHES } from '../shared/schema';
 
 const name = Type.String({ minLength: 1, maxLength: 60 });
 const formula = Type.Union(FORMULAS.map((f) => Type.Literal(f)));
@@ -23,5 +23,6 @@ export const registerPlayersSchema = Type.Object({
     Type.Object({ ...player, isMinor: Type.Boolean(), email: Type.Optional(Type.Union([email, Type.Null()])) }),
     { maxItems: 10 }
   ),
+  teamWish: Type.Optional(Type.Union(TEAM_WISHES.map((w) => Type.Literal(w)))),
   acceptTerms: Type.Literal(true)
 });

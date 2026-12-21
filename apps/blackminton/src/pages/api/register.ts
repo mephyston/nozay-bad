@@ -28,6 +28,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     email: player.email,
     self: body.self ?? null,
     others: Array.isArray(body.others) ? body.others : [],
+    ...(body.teamWish === 'own' || body.teamWish === 'open' ? { teamWish: body.teamWish } : {}),
     acceptTerms: true
   });
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);

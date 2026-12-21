@@ -1,4 +1,4 @@
-import type { Formula, Level } from '../shared/schema';
+import type { Formula, Level, TeamWish } from '../shared/schema';
 import type { PlayerView } from '../shared/player-view';
 
 export interface PlayerInput {
@@ -26,6 +26,8 @@ export interface RegisterPlayersInput {
   email: string;
   self?: PlayerInput | null;
   others: AddedPlayerInput[];
+  /** Le groupe joue seul ou accepte d'être complété (RF-BLK-005) ; retenu à la première démarche. */
+  teamWish?: TeamWish;
   acceptTerms: true;
 }
 

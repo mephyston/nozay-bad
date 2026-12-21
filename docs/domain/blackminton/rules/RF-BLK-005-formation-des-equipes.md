@@ -18,7 +18,7 @@
 
 **Qui compte.** Seuls les joueurs présents, c'est-à-dire payés ou offerts (RF-BLK-004), inscrits au tournoi, entrent dans la formation. Un absent reste inscrit mais n'est placé nulle part.
 
-**Un groupe joue ensemble.** Les joueurs inscrits ensemble, par un même inscripteur (RF-BLK-002), veulent jouer dans la même équipe. L'outil ne les sépare jamais ; seul l'organisateur peut le faire, à la main. Un groupe de plus de 6 joueurs est coupé en parts de 6.
+**Un groupe joue ensemble.** Les joueurs inscrits ensemble (le groupe, RF-BLK-002) veulent jouer dans la même équipe. L'outil ne les sépare jamais ; seul l'organisateur peut le faire, à la main. Un groupe de plus de 6 joueurs est coupé en parts de 6. Un groupe qui veut jouer seul et compte au moins 3 présents forme sa propre équipe, non complétable ; en deçà, il est complété comme les autres.
 
 **Valeur d'un niveau.** Débutant = 1, intermédiaire = 2, confirmé = 3. La force d'une équipe est la moyenne des valeurs de ses joueurs présents.
 
@@ -100,6 +100,11 @@ Fonctionnalité: Formation des équipes
     Étant donné Léa, qui a inscrit Tom et Zoé, tous trois présents et sans équipe
     Quand l'organisateur lance la proposition
     Alors Léa, Tom et Zoé sont dans la même équipe
+
+  Scénario: Un groupe qui veut jouer seul forme son équipe
+    Étant donné Léa, Tom et Zoé, présents, inscrits ensemble avec le vœu « rien que nous »
+    Quand l'organisateur applique la proposition
+    Alors ils forment une équipe à eux trois, non complétable
 
   Scénario: Glisser tout un groupe
     Étant donné Léa et Tom, inscrits ensemble, dans « Les Comètes », dont Léa est capitaine
