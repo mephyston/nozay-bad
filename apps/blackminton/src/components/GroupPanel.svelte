@@ -51,7 +51,6 @@
 {/snippet}
 
 <section class="space-y-3">
-  <p class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Tournoi</p>
   {#if mine.team}
     <h2 class="text-xl font-bold">{mine.team.name}</h2>
     <p class="text-sm">{avec}</p>
