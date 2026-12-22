@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Pencil, X } from '@lucide/svelte';
   import { Button, ErrorAlert } from '@nba/ui';
   import PlayerEditor from './PlayerEditor.svelte';
   import type { Prices } from '../lib/registration-model';
@@ -55,9 +56,14 @@
       </p>
     </div>
     {#if open && edition !== p.id}
-      <span class="flex shrink-0 gap-1">
-        <Button variant="ghost" size="sm" disabled={busy !== null} onclick={() => (edition = p.id)}>Modifier</Button>
-        <Button variant="ghost" size="sm" disabled={busy !== null} onclick={() => annuler(p)}>{busy === p.id ? '…' : 'Annuler'}</Button>
+      <!-- Au doigt : deux ronds de 44 px, le libellé revient sur grand écran. -->
+      <span class="flex shrink-0 gap-2">
+        <Button variant="outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Modifier {p.firstName}" disabled={busy !== null} onclick={() => (edition = p.id)}>
+          <Pencil /><span class="hidden sm:inline">Modifier</span>
+        </Button>
+        <Button variant="destructive-outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Annuler l'inscription de {p.firstName}" disabled={busy !== null} onclick={() => annuler(p)}>
+          <X /><span class="hidden sm:inline">{busy === p.id ? '…' : 'Annuler'}</span>
+        </Button>
       </span>
     {/if}
   </li>
