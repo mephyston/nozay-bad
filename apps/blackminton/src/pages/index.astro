@@ -43,6 +43,20 @@ const etapes = evening
         </ol>
       </section>
 
+      <section aria-labelledby="buvette" class="buvette flex items-center gap-4 rounded-2xl border-2 border-[#00e5ff] bg-[#00e5ff]/10 p-5">
+        {/* Une assiette, une fourchette et un couteau, au néon : le repas qu'on partage. */}
+        <svg class="size-16 shrink-0 text-[#00e5ff]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="32" cy="34" r="15" />
+          <circle cx="32" cy="34" r="9" stroke-width="1.5" opacity="0.6" />
+          <path d="M7 12 v11 a4 4 0 0 0 8 0 V12 M11 12 v40" />
+          <path d="M57 52 V12 c-5 3 -7 9 -7 16 c0 4 3 6 7 6" />
+        </svg>
+        <div class="space-y-1">
+          <h2 id="buvette" class="text-xl font-bold text-[#00e5ff]">Buvette participative</h2>
+          <p class="text-sm">Apportez un plat sucré ou salé, ou une boisson : tout se partage entre les matchs.</p>
+        </div>
+      </section>
+
       <section aria-labelledby="tarifs" class="space-y-3 pt-4">
         <h2 id="tarifs" class="text-xl font-bold">Tarifs</h2>
         <div class="grid grid-cols-3 gap-2">
@@ -67,10 +81,6 @@ const etapes = evening
         <strong>Venez en blanc ou en fluo</strong> : sous la lumière noire, c'est vous qui brillez.
       </p>
 
-      <p class="rounded-xl border border-[#00e5ff]/40 bg-[#00e5ff]/10 p-4 text-sm">
-        <strong>Buvette participative</strong> : apportez un plat sucré ou salé, ou une boisson, à partager entre les matchs.
-      </p>
-
       {ceSoir && <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>}
 
       {evening.registrationState === 'open' && (
@@ -88,3 +98,8 @@ const etapes = evening
     </>
   )}
 </Layout>
+
+<style>
+  .buvette { box-shadow: 0 0 24px #00e5ff40; }
+  .buvette svg { filter: drop-shadow(0 0 6px #00e5ff); }
+</style>
