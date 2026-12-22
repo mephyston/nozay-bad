@@ -609,7 +609,7 @@
   class="bg-background sticky top-0 z-40 border-b"
   style="height: calc(3.5rem + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px)"
 >
-  <div class="mx-auto flex h-full max-w-md items-center justify-between px-4">
+  <div class="mx-auto flex h-full max-w-2xl items-center justify-between px-4">
     <div class="flex items-center gap-2">
       <img src="/logo.png" alt="" class="size-7 shrink-0 object-contain" />
       <div>
@@ -624,7 +624,7 @@
 </header>
 
 <div
-  class="mx-auto flex max-w-md flex-col"
+  class="mx-auto flex max-w-2xl flex-col"
   style={`min-height: calc(100dvh - 3.5rem); padding-bottom: ${showNav ? 'calc(env(safe-area-inset-bottom, 0px) + 5.5rem)' : '0px'}`}
 >
   {#if error}
@@ -675,7 +675,7 @@
     </main>
 
   {:else if screen === 'sell'}
-    <main class="grid grow auto-rows-min grid-cols-3 gap-2 p-3" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 13rem)">
+    <main class="grid grow auto-rows-min grid-cols-3 gap-2 p-3 sm:grid-cols-4" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 13rem)">
       {#each activeItems as item (item.id)}
         {@const quantity = cart.get(item.id) ?? 0}
         <button
@@ -710,7 +710,7 @@
     </main>
 
     <div class="bg-background fixed inset-x-0 bottom-0 z-10 border-t" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.75rem)">
-      <div class="mx-auto max-w-md space-y-2 p-3">
+      <div class="mx-auto max-w-2xl space-y-2 p-3">
         {#if !cartEmpty}
           <button type="button" class="flex min-h-10 w-full items-center gap-2 text-sm" onclick={() => go('cart')}>
             <ShoppingBasket class="size-5" />
@@ -753,7 +753,7 @@
       <Button variant="ghost" class="w-full" onclick={() => { resetSale(); go('sell'); }}>Vider le panier</Button>
     </main>
     <div class="bg-background fixed inset-x-0 bottom-0 z-10 border-t p-3" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem)">
-      <div class="mx-auto max-w-md">
+      <div class="mx-auto max-w-2xl">
         <Button size="lg" class="h-14 w-full text-lg" onclick={() => go('pay')}>Encaisser {formatEuros(totalCents)}</Button>
       </div>
     </div>
