@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, uiAlert, uiConfirm } from '@nba/ui';
+  import { Button, dockDePage, uiAlert, uiConfirm } from '@nba/ui';
   import { UserPlus } from '@lucide/svelte';
   import { DeskSheet, OnsiteSheet, PlayerSheet, RegistrationsRoster, removePlayer, type Roster } from '@nba/blackminton-ui';
 
@@ -43,6 +43,9 @@
     arrivant = true;
   }
 
+  // Sur téléphone, l'inscription d'un arrivant est le bouton rond de la barre du bas.
+  $effect(() => dockDePage.declarerActions(canWrite && !roster.closed ? [{ id: 'arrivant', label: 'Inscrire un arrivant', icon: UserPlus, run: () => inscrire(null) }] : []));
+
   async function retirer() {
     const p = joueur;
     if (!p) return;
@@ -67,7 +70,7 @@
 
 {#if canWrite && !roster.closed}
   <div class="mb-4 flex flex-wrap items-center gap-3">
-    <Button onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>
+    <Button class="hidden md:inline-flex" onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>
     {#if message}<p role="status" class="text-muted-foreground text-sm">{message}</p>{/if}
   </div>
 {/if}

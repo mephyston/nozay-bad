@@ -149,7 +149,7 @@
   </div>
 </header>
 
-<main class="mx-auto max-w-2xl space-y-4 p-4">
+<main class="mx-auto max-w-2xl space-y-4 p-4 pb-24">
   {#if error}
     <div role="alert" class="bg-destructive/10 text-destructive rounded-lg p-3 text-sm">
       <p>{error}</p>
@@ -214,12 +214,24 @@
       {/if}
     </section>
   {:else if roster}
-    {#if !roster.closed}<Button size="lg" class="h-12 w-full" onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>{/if}
     <RegistrationsRoster {roster} onOpenGroup={ouvrir} />
   {:else if !error}
     <p class="text-muted-foreground">Chargement…</p>
   {/if}
 </main>
+
+<!-- Le bouton rond de l'accueil, à portée de pouce, comme l'action principale de l'admin. -->
+{#if roster && !roster.closed && leadId === null}
+  <button
+    type="button"
+    aria-label="Inscrire un arrivant"
+    class="bg-primary text-primary-foreground fixed right-4 flex size-14 items-center justify-center rounded-full shadow-lg active:scale-95"
+    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem)"
+    onclick={() => inscrire(null)}
+  >
+    <UserPlus class="size-6" />
+  </button>
+{/if}
 
 {#if roster && eventId !== null}
   <OnsiteSheet
