@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { MatchList, StandingsTable, type TournamentView } from '@nba/blackminton-ui';
 
   /**
@@ -41,6 +41,34 @@
   const monEquipe = $derived(live && highlight ? live.standings.find((s) => s.id === highlight) ?? null : null);
   const adversaire = $derived(monMatch ? (monMatch.teamA.id === highlight ? monMatch.teamB : monMatch.teamA).name : '');
 
+  // Sur l'écran, les derniers résultats seulement, et pas plus haut que la colonne des terrains.
+  const AVENIR = 3;
+  const derniers = $derived(live ? live.results.slice(0, Math.max(4, live.onCourt.length + Math.min(live.upcoming.length, AVENIR))) : []);
+  const moitie = $derived(live ? Math.ceil(live.standings.length / 2) : 0);
+
+  /**
+   * Sur l'écran, l'agrandissement le plus grand (1,6 au plus) qui fait tenir la vue dans la hauteur.
+   * Par `transform` et non par `zoom` : Chrome n'applique pas toujours un `zoom` changé aux colonnes d'une grille.
+   */
+  let cadre = $state<HTMLElement | null>(null);
+  let zoom = $state(1.6);
+  async function ajuster() {
+    if (!ecran || !cadre) return;
+    // L'agrandissement change la mise en page (retours à la ligne) : on mesure à l'écran et on corrige en quelques passes.
+    for (let passe = 0; passe < 4; passe++) {
+      await tick();
+      const r = cadre.getBoundingClientRect();
+      const ratio = (window.innerHeight - 32 - r.top) / r.height;
+      const voulu = Math.min(1.6, zoom * ratio);
+      if (r.height === 0 || Math.abs(voulu - zoom) < 0.01) return;
+      zoom = voulu * (ratio < 1 ? 0.99 : 1);
+    }
+  }
+  $effect(() => {
+    void [tournament, vue, appels.length];
+    void ajuster();
+  });
+
   async function relire() {
     const res = await fetch('/api/tournoi').catch(() => null);
     const payload = (await res?.json().catch(() => null)) as { tournament?: TournamentView | null } | null;
@@ -65,7 +93,12 @@
     }, 1000);
     const lecture = setInterval(() => void relire(), ecran ? 5_000 : 15_000);
     const defile = ecran ? setInterval(() => (vue += 1), 20_000) : undefined;
-    return () => [horloge, lecture, defile].forEach((id) => clearInterval(id));
+    const redimensionner = () => void ajuster();
+    window.addEventListener('resize', redimensionner);
+    return () => {
+      [horloge, lecture, defile].forEach((id) => clearInterval(id));
+      window.removeEventListener('resize', redimensionner);
+    };
   });
 </script>
 
@@ -83,7 +116,7 @@
       {/each}
     </div>
   {/if}
-  <div class="space-y-6">
+  <div class="space-y-6" bind:this={cadre} style={ecran ? `width: ${100 / zoom}%; transform: scale(${zoom}); transform-origin: top left` : undefined}>
     <header class="flex flex-wrap items-baseline justify-between gap-3">
       <h2 class="font-bold {ecran ? 'text-5xl' : 'text-xl'}">{live.stage === 'pool' ? 'Matchs de poule' : live.stage === 'finals' ? 'Finales de classement' : 'Classement final'}</h2>
       {#if live.stage === 'pool'}
@@ -125,14 +158,14 @@
           {#if live.upcoming.length > 0}
             <section class="space-y-2">
               <h3 class="font-semibold">À suivre</h3>
-              <MatchList matches={ecran ? live.upcoming.slice(0, 6) : live.upcoming} {highlight} />
+              <MatchList matches={ecran ? live.upcoming.slice(0, AVENIR) : live.upcoming} {highlight} />
             </section>
           {/if}
         </div>
         {#if live.results.length > 0}
           <section class="space-y-2">
             <h3 class="font-semibold">Résultats</h3>
-            <MatchList matches={ecran ? live.results.slice(0, 8) : live.results} {highlight} />
+            <MatchList matches={ecran ? derniers : live.results} {highlight} />
           </section>
         {/if}
       </div>
@@ -146,7 +179,14 @@
     {/if}
 
     {#if montre('classement')}
-      <StandingsTable title="Classement de la poule" standings={live.standings} {highlight} />
+      {#if ecran && live.standings.length > 8}
+        <div class="grid grid-cols-2 gap-6">
+          <StandingsTable title="Classement de la poule" standings={live.standings.slice(0, moitie)} {highlight} />
+          <StandingsTable title="Suite du classement" standings={live.standings.slice(moitie)} {highlight} />
+        </div>
+      {:else}
+        <StandingsTable title="Classement de la poule" standings={live.standings} {highlight} />
+      {/if}
     {/if}
   </div>
 {/if}
