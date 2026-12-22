@@ -5,7 +5,7 @@ Le domaine **Blackminton** organise la soirée blackminton annuelle du club : du
 - le **jeu libre**, de 17h30 à 20h ;
 - le **tournoi par équipes**, de 20h à 22h30, juste après.
 
-On s'inscrit à l'une, à l'autre ou aux deux, et l'on paie sur place. Le domaine couvre l'inscription, la constitution des équipes, l'accueil et le paiement, puis le déroulé du tournoi : poules, tours, finales de classement, scores et suivi en direct.
+On s'inscrit à l'une, à l'autre ou aux deux, et l'on paie sur place. Le domaine couvre l'inscription, la constitution des équipes, l'accueil et le paiement, puis le déroulé du tournoi : poule unique, appariement au fil des matchs, finales de classement, scores et suivi en direct.
 
 Trois applications s'appuient sur lui :
 
@@ -27,7 +27,7 @@ Trois applications s'appuient sur lui :
 |---|---|---|
 | **Soirée** | Une édition de la soirée blackminton, rattachée à un rendez-vous de l'agenda, avec ses propres réglages. | `Entity` |
 | **Formule** | Ce à quoi le joueur s'inscrit : jeu libre, tournoi ou les deux. Chaque formule a son prix, réglé pour chaque soirée. | `Enum` (`free_play`, `tournament`, `both`) ; 500, 500, 800 centimes |
-| **Niveau** | Le niveau déclaré par le joueur. Il est demandé dès que la formule comprend le tournoi et sert à équilibrer les équipes et les poules. | `Enum` (`beginner` = 1, `intermediate` = 2, `confirmed` = 3) |
+| **Niveau** | Le niveau déclaré par le joueur. Il est demandé dès que la formule comprend le tournoi et sert à équilibrer les équipes. | `Enum` (`beginner` = 1, `intermediate` = 2, `confirmed` = 3) |
 | **Joueur** | Une personne inscrite à la soirée. En v1, toute inscription est celle d'un joueur. | `Entity` |
 | **Inscripteur** | Le joueur adulte qui a saisi l'inscription d'un autre joueur. Le joueur qui s'inscrit lui-même est son propre inscripteur. | `Entity` (joueur) |
 | **Groupe** | Un inscripteur et les joueurs qu'il a inscrits. On l'encaisse en une fois à l'accueil. | Vue |
@@ -46,10 +46,12 @@ Trois applications s'appuient sur lui :
 | **Caissier·ère** | Rôle de l'admin d'un bénévole de l'accueil : il voit les inscrits et encaisse en espèces, sans rien organiser. | Rôle (`caissier`) |
 | **Paiement** | L'encaissement de la formule d'un joueur, en espèces, par SumUp ou offert. Il vaut pointage de présence. | `Enum` (`cash`, `sumup`, `offered`) |
 | **Rotation** | Un créneau pendant lequel tous les terrains jouent un match chacun. Sa durée est celle d'un match (12 min par défaut). | Durée |
-| **Poule** | L'une des deux moitiés de même force, A et B, entre lesquelles le tournoi répartit les équipes. Une équipe ne rencontre que la poule d'en face. | `Entity` |
-| **Tour** | Une série de matchs où chaque équipe joue une fois contre une équipe d'en face de bilan proche, tirée quand le tour précédent est fini. Le nombre de tours est calculé pour tenir dans la soirée. | `Entity` |
-| **Repos** | Le tour sans match d'une équipe, quand le nombre d'équipes est impair. Il tourne, et le classement se fait à la moyenne. | Attribut du tour |
-| **Finale de classement** | Après le dernier tour, la rencontre des équipes de même rang dans les deux poules (1ᵉʳ contre 1ᵉʳ…). Elle donne le classement final. | Attribut du match |
+| **Poule** | La poule unique où toutes les équipes du tournoi se rencontrent, classée au taux de victoires puis au point-average. | `Entity` |
+| **Appariement** | La création d'un match entre deux équipes libres de rang proche, dès qu'un score les libère : on n'attend pas les autres matchs. | Attribut du match (`round`) |
+| **À suivre** | Un match apparié qui attend qu'un terrain se libère ; il n'a pas encore de numéro de terrain. | État du match |
+| **Point-average** | Les points marqués moins les points encaissés en poule : il départage deux équipes au même taux de victoires. | Calcul |
+| **Heure des finales** | Le moment où le tournoi passe aux finales de classement : aucun match de poule ne commence moins d'une durée de match avant. | `HH:MM` |
+| **Finale de classement** | Après la poule, la rencontre de deux équipes voisines au classement (1ᵉʳ contre 2ᵉ, 3ᵉ contre 4ᵉ…). Elle donne le classement final. | Attribut du match |
 | **Match** | Une rencontre en 21 points entre deux équipes, sur un terrain et à une rotation donnés. Seul le score final est enregistré. Le relais de joueurs tous les 7 points est une règle de terrain. | `Entity` |
 
 ---

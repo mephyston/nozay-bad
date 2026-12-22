@@ -27,6 +27,7 @@ La soirée blackminton revient chaque année, avec ses dates, ses tarifs et son 
 | Prix du jeu libre, du tournoi, des deux | 5 €, 5 €, 8 € |
 | Horaires du jeu libre | 17h30 à 20h |
 | Horaires du tournoi | 20h à 22h30 |
+| Début des finales | Vide : fin du tournoi moins 20 min (RF-BLK-006) |
 | Ouverture des inscriptions en ligne | Fermée tant qu'elle n'est pas ouverte |
 | Clôture des inscriptions en ligne | La veille de la soirée à 23h59 |
 | Limite des inscriptions sur place et formation des équipes | 19h45 le jour même |

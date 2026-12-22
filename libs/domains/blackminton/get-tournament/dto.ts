@@ -7,7 +7,6 @@ export interface TeamRef {
 
 export interface MatchView {
   id: number;
-  round: number;
   finalRank: number | null;
   teamA: TeamRef;
   teamB: TeamRef;
@@ -21,40 +20,51 @@ export interface StandingView extends TeamRef {
   rank: number;
   played: number;
   wins: number;
+  /** Le taux de victoires, de 0 à 1 : premier critère du classement. */
+  winRate: number;
+  /** Le point-average, points marqués moins encaissés : il départage les égalités. */
+  pointAverage: number;
   pointsFor: number;
   pointsAgainst: number;
   withdrawn: boolean;
 }
 
-export interface RoundView {
-  round: number;
-  final: boolean;
-  matches: MatchView[];
-  resting: TeamRef[];
+/** L'horaire du tournoi : les finales, et le dernier moment où un match de poule commence (« HH:MM »). */
+export interface TournamentSchedule {
+  finalsAt: string;
+  lastPoolStart: string;
+  /** L'heure des finales, ce jour-là (« 2027-01-16T22:10 ») : l'écran en tire le compte à rebours. */
+  finalsAtLocal: string;
 }
 
-/** Avant le lancement : les équipes qui entreraient, et le nombre de tours proposé. */
-export interface TournamentDraft {
+/** Avant le lancement : les équipes qui entreraient, et à peu près combien de matchs chacune jouera. */
+export interface TournamentDraft extends TournamentSchedule {
   launched: false;
   candidates: (TeamRef & { present: number; strength: number | null })[];
-  proposedRounds: number;
-  maxRounds: number;
-  capacity: number;
+  estimatedMatchesPerTeam: number;
   courts: number;
   closed: boolean;
 }
 
-export interface TournamentLive {
+export interface TournamentLive extends TournamentSchedule {
   launched: true;
-  rounds: number;
-  currentRound: number;
-  /** `rounds` : les tours ; `finals` : les finales de classement ; `done` : classement final établi. */
-  stage: 'rounds' | 'finals' | 'done';
-  maxRounds: number;
+  /** Plus aucun match de poule ne commence : l'heure des finales approche, ou elles sont lancées. */
+  poolClosed: boolean;
+  /** `pool` : les matchs de poule ; `finals` : les finales de classement ; `done` : classement final établi. */
+  stage: 'pool' | 'finals' | 'done';
   courts: number;
-  pools: { A: StandingView[]; B: StandingView[] };
-  /** Du dernier tiré au premier. */
-  history: RoundView[];
+  /** La poule unique, classée. */
+  standings: StandingView[];
+  /** Les matchs en cours, terrain par terrain. */
+  onCourt: MatchView[];
+  /** Les matchs appariés qui attendent un terrain, dans l'ordre où ils le prendront. */
+  upcoming: MatchView[];
+  /** Les matchs joués, le dernier saisi en tête. */
+  results: MatchView[];
+  /** Les équipes libres qui attendent un adversaire. */
+  waiting: TeamRef[];
+  /** Les finales de classement, du rang 1 au dernier. */
+  finals: MatchView[];
   ranking: (TeamRef & { rank: number })[] | null;
   closed: boolean;
 }

@@ -2,7 +2,7 @@
   import type { MatchView } from '../dto';
 
   /**
-   * Les matchs d'un tour ou des finales (RF-BLK-007) : terrain, équipes, score. Un match sans
+   * Des matchs de poule ou des finales (RF-BLK-007) : terrain, équipes, score. Un match sans
    * terrain attend qu'un terrain se libère. `onPick` : l'admin ouvre la saisie du score.
    */
   let {
@@ -16,7 +16,7 @@
   } = $props();
 
   const vainqueur = (m: MatchView, cote: 'A' | 'B') => m.scoreA !== null && m.scoreB !== null && (cote === 'A' ? m.scoreA > m.scoreB : m.scoreB > m.scoreA);
-  const lieu = (m: MatchView) => (m.finalRank !== null ? `Finale ${m.finalRank === 1 ? 'des 1ᵉʳˢ' : `des ${m.finalRank}ᵉˢ`}` : m.court ? `Terrain ${m.court}` : m.scoreA === null ? 'En attente' : 'Joué');
+  const lieu = (m: MatchView) => (m.finalRank !== null ? `Finale ${m.finalRank === 1 ? 'des 1ᵉʳˢ' : `des ${m.finalRank}ᵉˢ`}` : m.court && m.scoreA === null ? `Terrain ${m.court}` : m.scoreA === null ? 'À suivre' : 'Joué');
 </script>
 
 <ul class="bg-card divide-y rounded-xl border">

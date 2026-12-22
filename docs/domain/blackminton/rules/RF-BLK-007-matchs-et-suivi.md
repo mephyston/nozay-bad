@@ -2,7 +2,7 @@
 
 ## 1. Description et Objectif Métier
 
-Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel match envoyer sur quel terrain, et les joueurs où et quand ils jouent. La saisie du score final suffit à faire avancer le planning. Un écran projeté dans le gymnase fait partie de l'ambiance.
+Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel match envoyer sur quel terrain, et les joueurs où et quand ils jouent. La saisie du score final suffit à faire avancer le planning. Un écran de direct projeté dans le gymnase fait partie de l'ambiance.
 
 ---
 
@@ -16,24 +16,27 @@ Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel matc
 
 ## 3. Définition de la Règle Métier
 
-**Planning.** L'outil attribue à chaque match un terrain et une rotation. Il fait jouer d'abord les matchs dont les deux équipes sont libres, en évitant autant que possible qu'une équipe joue deux rotations de suite. Les matchs d'un tour n'entrent au planning qu'une fois tous les scores du tour précédent saisis : c'est alors que le tour est tiré (RF-BLK-006). Les finales de classement suivent le dernier tour.
+**File des terrains.** Un match apparié (RF-BLK-006) prend aussitôt un terrain libre. Sinon il est **à suivre**, sans numéro de terrain : le premier terrain libéré revient au match qui attend depuis le plus longtemps, dans l'ordre d'appariement. Passé l'heure du dernier match de poule, un terrain libéré ne prend plus qu'une finale.
 
 **Match en 21 points.** Le premier à 21 gagne. Le changement de joueurs tous les 7 points (un simple jusqu'à 7, un double jusqu'à 14, un double jusqu'à 21) est annoncé en début de soirée et n'est pas suivi par l'outil.
 
-**Saisie du score.** Seuls les organisateurs saisissent, depuis l'admin, le score final de chaque match. Un score valide a un vainqueur à 21 et un perdant entre 0 et 20. La saisie libère le terrain : le match suivant s'y affiche. Un organisateur corrige un score tant que le tour suivant qui en dépend n'a pas commencé.
+**Saisie du score.** Seuls les organisateurs saisissent, depuis l'admin, le score final de chaque match. Un score valide a un vainqueur à 21 et un perdant entre 0 et 20. La saisie libère le terrain et apparie les équipes redevenues libres. Un score se corrige à tout moment : le classement se recalcule, les appariements déjà faits restent.
 
 **Match non joué.** Une équipe retirée perd ses matchs restants 21-0, et ce score est saisi par l'outil.
 
-**Suivi public sur le portail**, en lecture seule, sans connexion :
-- les terrains : le match en cours et le suivant, terrain par terrain ;
-- les poules : le classement de A et de B, mis à jour à chaque score ;
-- les tours : les matchs et les scores, tour par tour ;
-- les finales : les rencontres de classement, puis le classement final ;
-- pour un joueur connecté, son équipe est mise en évidence.
+**Suivi public sur le portail** (`/tournoi`), en lecture seule, sans connexion :
+- sur les terrains : les matchs en cours, terrain par terrain ;
+- à suivre : les matchs appariés qui attendent un terrain, sans numéro ;
+- les résultats, le plus récent en haut ;
+- le temps restant avant les finales ;
+- le classement de la poule (victoires, taux de victoires, point-average), puis les finales et le classement final ;
+- pour un joueur connecté, son équipe est mise en évidence, avec son rang, son prochain adversaire et son terrain dès qu'il est connu.
 
 Il n'affiche que les noms d'équipe.
 
-**Écran projeté.** La page `/ecran` du portail est en plein écran, sur fond sombre, avec de gros caractères. Elle fait défiler seule les vues terrains, poules, tours et finales, et se met à jour toutes les 15 s, sans aucune action.
+**Écran de direct.** La page `/direct` du portail (`/live` et `/ecran` y mènent) est en plein écran, sur fond sombre, avec les plus gros caractères qui tiennent dans la hauteur de l'écran ; elle ne montre que les derniers résultats, autant que de matchs sur les terrains et à suivre, et le classement sur deux colonnes au-delà de 8 équipes. Sa vue principale montre les matchs sur les terrains, à suivre, les derniers résultats et le compte à rebours avant les finales ; elle alterne toutes les 20 s avec le classement, puis les finales. Elle se met à jour toutes les 5 s, sans aucune action.
+
+**Appel des matchs.** Chaque match qui reçoit un terrain est appelé : sur l'écran de direct, un grand bandeau « Terrain 3 : Les Comètes contre Bad Guys » couvre la vue pendant 20 s ; dans l'onglet Tournoi de l'admin, il entre dans le bloc « À appeler » jusqu'à ce que l'organisateur au micro le marque « Appelé » (un état de son navigateur seulement). Un bouton « Actualiser » relit le tournoi, pour voir les matchs suivants quand un autre organisateur a saisi un score.
 
 ---
 
@@ -44,27 +47,38 @@ Il n'affiche que les noms d'équipe.
 
 Fonctionnalité: Matchs et suivi du tournoi
 
-  Scénario: Saisir un score libère le terrain
-    Étant donné le match « Les Fluos » contre « Équipe 3 » en cours sur le terrain 3
-    Quand l'organisateur saisit 21-17
-    Alors « Les Fluos » sont vainqueurs
-    Et le match suivant du planning s'affiche sur le terrain 3
+  Scénario: Un match à suivre prend le premier terrain libéré
+    Étant donné 2 terrains occupés et deux matchs à suivre
+    Quand l'organisateur saisit le score du match du terrain 2
+    Alors le plus ancien match à suivre passe sur le terrain 2
 
   Scénario: Score invalide
     Quand l'organisateur saisit 21-21
     Alors le score est refusé avec « Un match se gagne à 21, le perdant a moins de 21 »
 
-  Scénario: Le tour suivant attend le précédent
-    Étant donné un match du tour 3 encore en cours
-    Alors aucun match du tour 4 n'est au planning
+  Scénario: Correction à tout moment
+    Étant donné un score saisi et des matchs appariés depuis
+    Quand l'organisateur corrige ce score
+    Alors le nouveau score est retenu et les matchs appariés restent
 
   Scénario: Le suivi public ne montre pas les joueurs
-    Quand un visiteur non connecté ouvre le suivi des poules
+    Quand un visiteur non connecté ouvre le suivi du tournoi
     Alors il voit les noms d'équipe et les scores
     Et aucun nom de joueur
 
-  Scénario: L'écran projeté se met à jour seul
-    Étant donné l'écran projeté ouvert
+  Scénario: Le joueur voit son prochain terrain
+    Étant donné un joueur connecté dont l'équipe a un match à suivre
+    Quand un terrain se libère pour ce match
+    Alors le suivi lui affiche le numéro du terrain
+
+  Scénario: L'écran de direct se met à jour seul
+    Étant donné l'écran de direct ouvert
     Quand l'organisateur saisit un score
-    Alors l'écran l'affiche dans les 15 s, sans action
+    Alors l'écran l'affiche dans les 5 s, sans action
+
+  Scénario: Appel d'un match
+    Étant donné un match à suivre
+    Quand le terrain 3 se libère pour lui
+    Alors l'écran de direct affiche « Terrain 3 » et les deux équipes en grand pendant 20 s
+    Et l'admin le liste « À appeler » jusqu'à ce qu'il soit marqué « Appelé »
 ```

@@ -43,7 +43,7 @@ export type { CardLookup, CardTransaction, CardAttemptState, NewCardAttempt } fr
 export { verifyPendingCardPayments } from './pay-by-card/handler';
 export type { Roster, RosterGroup, RosterPlayer, RosterTeam } from './list-registrations/dto';
 export type { TeamFormation } from './propose-teams/dto';
-export type { TournamentView, TournamentLive, TournamentDraft, MatchView, StandingView, RoundView } from './get-tournament/dto';
+export type { TournamentView, TournamentLive, TournamentDraft, MatchView, StandingView } from './get-tournament/dto';
 export { FORMULAS, LEVELS, PAYMENT_METHODS, type Formula, type Level, type PaymentMethod } from './shared/schema';
 
 /** Le routeur du domaine, monté sous `/blackminton` par l'API qui lui fournit l'agenda. */

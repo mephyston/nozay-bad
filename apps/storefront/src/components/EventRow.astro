@@ -1,4 +1,5 @@
 ---
+import { Button } from '@nba/ui';
 import DatePill from './DatePill.astro';
 import AddToCalendar from './AddToCalendar.astro';
 import type { CalendarItemRef } from '../lib/calendar-feed';
@@ -183,10 +184,11 @@ const sameDay = end !== null && end.toDateString() === start.toDateString();
       </a>
     )}
 
+    {/* Le même bouton que l'inscription au jeu libre ou aux indiv : pleine largeur au téléphone. */}
     {blackminton && (
-      <a href={blackminton.href} class="relative z-10 mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
-        S'inscrire à la soirée
-      </a>
+      <div class="relative z-10 mt-3">
+        <Button href={blackminton.href} class="w-full font-bold sm:w-auto">S'inscrire à la soirée</Button>
+      </div>
     )}
 
     <slot />
