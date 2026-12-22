@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ListRow, ListSearchField, ListView, TONE_CLASS } from '@nba/ui';
+  import { ListRow, ListSearchField, ListView, SegmentedFilter, TONE_CLASS } from '@nba/ui';
   import { Users } from '@lucide/svelte';
   import type { Roster } from '../dto';
   import { filterGroups, groupLabel, groupTotal, lines, summary } from './roster-model';
@@ -12,10 +12,19 @@
 
   let terme = $state('');
   const groupes = $derived(filterGroups(roster.groups, terme));
-  const lignes = $derived(lines(groupes));
+  const toutes = $derived(lines(groupes));
+  /** Le filtre par paiement : réglés (payé ou offert) ou à encaisser (rien payé, un reste, un trop-perçu). */
+  let statut = $state('tous');
+  const regle = (l: { valueTone?: string }) => l.valueTone === 'success';
+  const lignes = $derived(statut === 'regles' ? toutes.filter(regle) : statut === 'a-encaisser' ? toutes.filter((l) => !regle(l)) : toutes);
+  const filtres = $derived([
+    { value: 'tous', label: 'Tous', count: toutes.length },
+    { value: 'a-encaisser', label: 'À encaisser', count: toutes.filter((l) => !regle(l)).length },
+    { value: 'regles', label: 'Réglés', count: toutes.filter(regle).length }
+  ]);
   const chiffres = $derived(summary(roster));
   /** Une couleur par ligne, pour voir d'un coup d'œil qui a payé : vert réglé ou offert, orange un reste, rouge rien payé. */
-  const COULEUR = { success: 'border-l-4 border-l-success bg-success/10', warning: 'border-l-4 border-l-warning bg-warning/10', foreground: 'border-l-4 border-l-destructive bg-destructive/10', muted: '' } as const;
+  const COULEUR = { success: 'border-l-4 border-l-success bg-success/10 [&>div]:bg-transparent', warning: 'border-l-4 border-l-warning bg-warning/10 [&>div]:bg-transparent', foreground: 'border-l-4 border-l-destructive bg-destructive/10 [&>div]:bg-transparent', muted: '' } as const;
 </script>
 
 <div class="space-y-6">
@@ -37,14 +46,15 @@
 
   <section class="space-y-3">
     <ListSearchField placeholder="Chercher un nom, une adresse, une équipe" bind:value={terme} />
+    <SegmentedFilter value={statut} options={filtres} onChange={(v) => (statut = v || 'tous')} />
     <ListView
       items={lignes}
       sections={(l) => l.groupKey}
       sectionLabel={(cle) => groupLabel(groupes, cle)}
       sectionValue={(cle) => groupTotal(groupes, cle)}
       emptyIcon={Users}
-      emptyTitle={terme ? 'Aucun inscrit ne correspond' : 'Aucun inscrit pour le moment'}
-      emptyDescription={terme ? undefined : 'Les inscriptions se prennent sur le portail de la soirée.'}
+      emptyTitle={terme || statut !== 'tous' ? 'Aucun inscrit ne correspond' : 'Aucun inscrit pour le moment'}
+      emptyDescription={terme || statut !== 'tous' ? undefined : 'Les inscriptions se prennent sur le portail de la soirée.'}
     >
       {#snippet listRow(ligne)}
         <ListRow
