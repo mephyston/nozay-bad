@@ -15,7 +15,8 @@
     open = $bindable(false),
     eventId,
     prices,
-    endpoint,
+    endpoint = '',
+    save,
     adults,
     teams,
     teamsFormed,
@@ -26,7 +27,9 @@
     open?: boolean;
     eventId: number;
     prices: EveningPrices;
-    endpoint: string;
+    /** Le relais de l'admin ; la caisse passe plutôt `save`, qui appelle sa propre route. */
+    endpoint?: string;
+    save?: (body: Record<string, unknown>) => Promise<unknown>;
     /** Les adultes inscrits, qui peuvent accompagner un mineur. */
     adults: { id: number; name: string }[];
     teams: { id: number; name: string; size: number }[];
@@ -71,9 +74,7 @@
     busy = true;
     error = '';
     try {
-      await relayWrite(endpoint, {
-        action: 'addPlayer',
-        eventId,
+      const body = {
         firstName,
         lastName,
         formula,
@@ -83,7 +84,8 @@
         email: isMinor ? null : email,
         registrantId: registrant ? Number(registrant) : null,
         teamId: tournoi && team ? Number(team) : null
-      });
+      };
+      await (save ? save(body) : relayWrite(endpoint, { action: 'addPlayer', eventId, ...body }));
       onchanged(firstName);
       open = false;
     } catch (e) {
