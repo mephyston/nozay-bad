@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, CollapsibleSection, uiConfirm } from '@nba/ui';
   import type { MatchView, StandingView, TournamentView } from '../dto';
+  import { RefreshCw } from '@lucide/svelte';
   import { relayWrite } from '../../shared/relay-api';
   import LaunchPanel from './LaunchPanel.svelte';
   import MatchList from './MatchList.svelte';
@@ -18,6 +19,26 @@
   let match = $state<MatchView | null>(null);
   let message = $state('');
   let error = $state('');
+  let actualise = $state(false);
+
+  // Les matchs déjà annoncés au micro : un état de ce navigateur seulement, gardé au rechargement.
+  const cle = `blackminton-appeles-${eventId}`;
+  let appeles = $state<number[]>(JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(cle)) || '[]'));
+  const aAppeler = $derived(live ? live.onCourt.filter((m) => !appeles.includes(m.id)) : []);
+  function appele(id: number) {
+    appeles = [...appeles, id];
+    localStorage.setItem(cle, JSON.stringify(appeles));
+  }
+
+  /** Relire le tournoi : un autre organisateur a pu saisir un score et faire avancer le planning. */
+  async function actualiser() {
+    actualise = true;
+    try {
+      await onReload();
+    } finally {
+      actualise = false;
+    }
+  }
 
   const ecrire = $derived(canWrite && !tournament.closed);
   const live = $derived(tournament.launched ? tournament : null);
@@ -58,7 +79,10 @@
 {:else if live}
   <div class="space-y-6">
     <header class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold">{titre}</h2>
+      <div class="flex items-center gap-2">
+        <h2 class="text-lg font-semibold">{titre}</h2>
+        <Button variant="ghost" size="sm" disabled={actualise} onclick={actualiser}><RefreshCw class="size-4 {actualise ? 'animate-spin' : ''}" />Actualiser</Button>
+      </div>
       {#if live.stage === 'pool'}
         <div class="flex flex-wrap items-center gap-3 text-sm">
           <span class="text-muted-foreground">{live.poolClosed ? 'Plus de nouveau match de poule' : `Matchs de poule jusqu'à ${heure(live.lastPoolStart)}`} · finales à {heure(live.finalsAt)}</span>
@@ -75,6 +99,21 @@
         <ol class="bg-card divide-y rounded-xl border text-sm">
           {#each live.ranking as r (r.id)}<li class="flex gap-3 px-4 py-2"><span class="w-6 font-semibold tabular-nums">{r.rank}</span>{r.name}</li>{/each}
         </ol>
+      </section>
+    {/if}
+
+    {#if aAppeler.length > 0}
+      <section class="border-primary bg-primary/5 space-y-2 rounded-xl border p-4">
+        <h3 class="font-semibold">À appeler</h3>
+        <ul class="divide-y text-sm">
+          {#each aAppeler as m (m.id)}
+            <li class="flex items-center gap-3 py-2">
+              <span class="w-20 shrink-0 font-semibold">{m.finalRank !== null ? 'Finale · ' : ''}Terrain {m.court}</span>
+              <span class="grow">{m.teamA.name} contre {m.teamB.name}</span>
+              <Button variant="outline" size="sm" onclick={() => appele(m.id)}>Appelé</Button>
+            </li>
+          {/each}
+        </ul>
       </section>
     {/if}
 

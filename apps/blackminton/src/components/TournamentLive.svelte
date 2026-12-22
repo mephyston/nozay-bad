@@ -8,12 +8,18 @@
    * restant avant les finales. Relu toutes les 15 s. En mode `ecran`, la vue du direct alterne
    * toutes les 20 s avec le classement, puis les finales, en gros caractères pour être lue de loin.
    * `highlight` : l'équipe du joueur connecté, mise en évidence, avec son prochain match.
+   * Sur l'écran, chaque match qui reçoit un terrain est appelé par un bandeau pendant 20 s ; la
+   * relecture passe alors à 5 s pour que l'appel suive de près la saisie du score.
    */
   let { initial, highlight = null, ecran = false }: { initial: TournamentView | null; highlight?: number | null; ecran?: boolean } = $props();
 
   let tournament = $state<TournamentView | null>(initial);
   let vue = $state(0);
   let maintenant = $state(Date.now());
+  type Appel = { id: number; court: number; a: string; b: string; jusqua: number };
+  let appels = $state<Appel[]>([]);
+  /** Les matchs déjà vus sur un terrain : seuls les nouveaux sont appelés, pas ceux du chargement. */
+  const vus = new Set<number>(initial?.launched ? initial.onCourt.map((m) => m.id) : []);
 
   const live = $derived(tournament?.launched ? tournament : null);
   const vues = $derived(!live ? [] : live.ranking ? ['classement final', 'classement'] : live.finals.length > 0 ? ['direct', 'finales', 'classement'] : ['direct', 'classement']);
@@ -38,12 +44,26 @@
   async function relire() {
     const res = await fetch('/api/tournoi').catch(() => null);
     const payload = (await res?.json().catch(() => null)) as { tournament?: TournamentView | null } | null;
-    if (payload && 'tournament' in payload) tournament = payload.tournament ?? null;
+    if (payload && 'tournament' in payload) {
+      tournament = payload.tournament ?? null;
+      appeler();
+    }
+  }
+
+  function appeler() {
+    if (!ecran || !tournament?.launched) return;
+    const nouveaux = tournament.onCourt.filter((m) => m.court !== null && !vus.has(m.id));
+    for (const m of nouveaux) vus.add(m.id);
+    const jusqua = Date.now() + 20_000;
+    appels = [...appels.filter((x) => x.jusqua > Date.now()), ...nouveaux.map((m) => ({ id: m.id, court: m.court!, a: m.teamA.name, b: m.teamB.name, jusqua }))];
   }
 
   onMount(() => {
-    const horloge = setInterval(() => (maintenant = Date.now()), 1000);
-    const lecture = setInterval(() => void relire(), 15_000);
+    const horloge = setInterval(() => {
+      maintenant = Date.now();
+      if (appels.some((x) => x.jusqua <= maintenant)) appels = appels.filter((x) => x.jusqua > maintenant);
+    }, 1000);
+    const lecture = setInterval(() => void relire(), ecran ? 5_000 : 15_000);
     const defile = ecran ? setInterval(() => (vue += 1), 20_000) : undefined;
     return () => [horloge, lecture, defile].forEach((id) => clearInterval(id));
   });
@@ -52,6 +72,17 @@
 {#if !live}
   <p class="text-muted-foreground {ecran ? 'text-3xl' : ''}">Le tournoi n'a pas encore commencé. Les matchs s'afficheront ici dès son lancement.</p>
 {:else}
+  {#if appels.length > 0}
+    <div class="bg-background/90 fixed inset-0 z-10 grid content-center justify-items-center {appels.length > 2 ? 'grid-cols-2 gap-4' : 'gap-10'} p-8" role="status">
+      {#each appels as x (x.id)}
+        {@const petit = appels.length > 2}
+        <div class="border-primary bg-card w-full max-w-5xl rounded-3xl border-4 text-center {petit ? 'p-4' : 'p-8'}">
+          <p class="text-primary font-extrabold {petit ? 'text-4xl' : 'text-6xl'}">Terrain {x.court}</p>
+          <p class="mt-2 font-bold {petit ? 'text-2xl' : 'text-5xl'}">{x.a} <span class="text-muted-foreground">contre</span> {x.b}</p>
+        </div>
+      {/each}
+    </div>
+  {/if}
   <div class="space-y-6">
     <header class="flex flex-wrap items-baseline justify-between gap-3">
       <h2 class="font-bold {ecran ? 'text-5xl' : 'text-xl'}">{live.stage === 'pool' ? 'Matchs de poule' : live.stage === 'finals' ? 'Finales de classement' : 'Classement final'}</h2>

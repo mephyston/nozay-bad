@@ -34,7 +34,9 @@ Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel matc
 
 Il n'affiche que les noms d'équipe.
 
-**Écran de direct.** La page `/direct` du portail (`/live` et `/ecran` y mènent) est en plein écran, sur fond sombre, avec de gros caractères. Sa vue principale montre les matchs sur les terrains, à suivre, les derniers résultats et le compte à rebours avant les finales ; elle alterne toutes les 20 s avec le classement, puis les finales. Elle se met à jour toutes les 15 s, sans aucune action.
+**Écran de direct.** La page `/direct` du portail (`/live` et `/ecran` y mènent) est en plein écran, sur fond sombre, avec de gros caractères. Sa vue principale montre les matchs sur les terrains, à suivre, les derniers résultats et le compte à rebours avant les finales ; elle alterne toutes les 20 s avec le classement, puis les finales. Elle se met à jour toutes les 5 s, sans aucune action.
+
+**Appel des matchs.** Chaque match qui reçoit un terrain est appelé : sur l'écran de direct, un grand bandeau « Terrain 3 : Les Comètes contre Bad Guys » couvre la vue pendant 20 s ; dans l'onglet Tournoi de l'admin, il entre dans le bloc « À appeler » jusqu'à ce que l'organisateur au micro le marque « Appelé » (un état de son navigateur seulement). Un bouton « Actualiser » relit le tournoi, pour voir les matchs suivants quand un autre organisateur a saisi un score.
 
 ---
 
@@ -72,5 +74,11 @@ Fonctionnalité: Matchs et suivi du tournoi
   Scénario: L'écran de direct se met à jour seul
     Étant donné l'écran de direct ouvert
     Quand l'organisateur saisit un score
-    Alors l'écran l'affiche dans les 15 s, sans action
+    Alors l'écran l'affiche dans les 5 s, sans action
+
+  Scénario: Appel d'un match
+    Étant donné un match à suivre
+    Quand le terrain 3 se libère pour lui
+    Alors l'écran de direct affiche « Terrain 3 » et les deux équipes en grand pendant 20 s
+    Et l'admin le liste « À appeler » jusqu'à ce qu'il soit marqué « Appelé »
 ```
