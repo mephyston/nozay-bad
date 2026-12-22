@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { Button, Checkbox, ErrorAlert } from '@nba/ui';
+  import { Baby, Pencil, UserPlus, X } from '@lucide/svelte';
+  import { Button, Checkbox, ErrorAlert, FormSheet } from '@nba/ui';
   import PlayerFields from './PlayerFields.svelte';
   import TeamWishChoice from './TeamWishChoice.svelte';
-  import { emptyPlayer, euros, missing, priceOf, toPayload, type Kind, type PlayerDraft, type Prices } from '../lib/registration-model';
+  import { FORMULES, emptyPlayer, euros, missing, priceOf, toPayload, type Kind, type PlayerDraft, type Prices } from '../lib/registration-model';
 
   interface Props {
     eventId: number;
@@ -26,10 +27,31 @@
   const total = $derived(players.reduce((sum, p) => sum + priceOf(p.formula, prices), 0));
   const nomDeFamille = () => players.find((p) => p.kind === 'self')?.lastName || familyName;
 
+  // Un joueur ajouté se saisit dans un tiroir, sur une copie : « Fermer » ne laisse rien
+  // de partiel dans la liste. `index` à -1 : un nouveau joueur.
+  let brouillon = $state<{ player: PlayerDraft; index: number } | null>(null);
+  let erreurTiroir = $state('');
+
   // Un mineur porte en général le nom de son inscripteur ; un adulte ajouté est souvent un
   // ami : son nom reste vide.
   function ajouter(kind: Kind) {
-    players.push(emptyPlayer(kind, kind === 'minor' ? nomDeFamille() : ''));
+    erreurTiroir = '';
+    brouillon = { player: emptyPlayer(kind, kind === 'minor' ? nomDeFamille() : ''), index: -1 };
+  }
+
+  function modifier(index: number) {
+    erreurTiroir = '';
+    brouillon = { player: { ...players[index] }, index };
+  }
+
+  function valider(event: Event) {
+    event.preventDefault();
+    if (!brouillon) return;
+    const manque = missing(brouillon.player);
+    if (manque) return void (erreurTiroir = manque);
+    if (brouillon.index < 0) players.push(brouillon.player);
+    else players[brouillon.index] = brouillon.player;
+    brouillon = null;
   }
 
   async function envoyer(event: Event) {
@@ -66,18 +88,27 @@
 </script>
 
 <form class="space-y-4" onsubmit={envoyer} novalidate>
-  {#each players as _, i (i)}
-    <PlayerFields
-      bind:player={players[i]}
-      {prices}
-      index={i}
-      onremove={players[i].kind === 'self' ? undefined : () => players.splice(i, 1)}
-    />
+  {#each players as p, i (i)}
+    {#if p.kind === 'self'}
+      <PlayerFields bind:player={players[i]} {prices} index={i} />
+    {:else}
+      <div class="bg-card flex items-center justify-between gap-3 rounded-xl border p-3 pl-4">
+        <div class="min-w-0">
+          <p class="truncate font-medium">{p.firstName} {p.lastName} <span class="text-muted-foreground text-xs">· {p.kind === 'minor' ? 'mineur' : 'adulte'}</span></p>
+          <p class="text-muted-foreground text-sm">{FORMULES.find((f) => f.value === p.formula)?.label} · {euros(priceOf(p.formula, prices))}</p>
+        </div>
+        <span class="flex shrink-0 gap-2">
+          <Button type="button" variant="outline" class="size-11 rounded-full p-0" aria-label="Modifier {p.firstName}" onclick={() => modifier(i)}><Pencil /></Button>
+          <Button type="button" variant="destructive-outline" class="size-11 rounded-full p-0" aria-label="Retirer {p.firstName}" onclick={() => players.splice(i, 1)}><X /></Button>
+        </span>
+      </div>
+    {/if}
   {/each}
 
   <div class="flex flex-wrap gap-2">
-    <Button type="button" variant="outline" onclick={() => ajouter('adult')}>Ajouter un adulte</Button>
-    <Button type="button" variant="outline" onclick={() => ajouter('minor')}>Ajouter un mineur</Button>
+    <!-- Les couleurs fluo de l'affiche : ajouter des amis est ce qu'on veut voir faire. -->
+    <Button type="button" variant="outline" class="border-2 border-[#00e5ff] shadow-[0_0_14px_#00e5ff66] font-bold text-[#00e5ff] hover:bg-[#00e5ff]/10 hover:text-[#00e5ff]" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
+    <Button type="button" variant="outline" class="border-2 border-[#ff2bd6] shadow-[0_0_14px_#ff2bd666] font-bold text-[#ff2bd6] hover:bg-[#ff2bd6]/10 hover:text-[#ff2bd6]" onclick={() => ajouter('minor')}><Baby />Ajouter un mineur</Button>
   </div>
   <p class="text-muted-foreground text-xs">
     Vous venez à plusieurs ? Inscrivez-les ici : au tournoi, vous jouerez dans la même équipe. Un adulte ajouté reçoit un
@@ -110,3 +141,17 @@
     </div>
   {/if}
 </form>
+
+{#if brouillon}
+  <!-- Un tiroir qui monte du bas sur téléphone : le formulaire de la page ne s'allonge pas. -->
+  <FormSheet
+    open
+    title={brouillon.index < 0 ? (brouillon.player.kind === 'minor' ? 'Ajouter un mineur' : 'Ajouter un adulte') : `Modifier ${brouillon.player.firstName}`}
+    error={erreurTiroir}
+    submitLabel={brouillon.index < 0 ? 'Ajouter' : 'Enregistrer'}
+    onSubmit={valider}
+    onOpenChange={(o) => { if (!o) brouillon = null; }}
+  >
+    <PlayerFields bind:player={brouillon.player} {prices} index={99} bare />
+  </FormSheet>
+{/if}

@@ -11,6 +11,6 @@ const { settings, features } = await loadClubContext(env as any, 'storefront');
 const clubName = settings.shortName || settings.name;
 ---
 
-<Layout title="Caisse">
+<Layout title="Buvette">
   <CaisseApp client:only="svelte" {affiliateKey} {clubName} soiree={features.blackminton !== false} />
 </Layout>

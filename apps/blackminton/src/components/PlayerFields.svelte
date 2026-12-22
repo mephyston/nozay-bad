@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox, Input } from '@nba/ui';
+  import { Input } from '@nba/ui';
   import { FORMULES, NIVEAUX, euros, withTournament, type PlayerDraft, type Prices } from '../lib/registration-model';
 
   interface Props {
@@ -7,22 +7,26 @@
     prices: Prices;
     index: number;
     onremove?: () => void;
+    /** Dans un tiroir : ni carte ni titre, le tiroir les porte. */
+    bare?: boolean;
   }
 
-  let { player = $bindable(), prices, index, onremove }: Props = $props();
+  let { player = $bindable(), prices, index, onremove, bare = false }: Props = $props();
 
   const titre = $derived(player.kind === 'self' ? 'Vous' : player.kind === 'adult' ? 'Adulte ajouté' : 'Mineur ajouté');
   const id = (champ: string) => `p${index}-${champ}`;
 </script>
 
-<fieldset class="bg-card space-y-4 rounded-xl border p-4">
+<fieldset class={bare ? 'space-y-4' : 'bg-card space-y-4 rounded-xl border p-4'}>
   <legend class="sr-only">{titre}</legend>
-  <div class="flex items-center justify-between gap-2">
-    <p class="font-semibold">{titre}</p>
-    {#if onremove}
-      <button type="button" class="text-muted-foreground hover:text-foreground min-h-11 px-2 text-sm" onclick={onremove}>Retirer</button>
-    {/if}
-  </div>
+  {#if !bare}
+    <div class="flex items-center justify-between gap-2">
+      <p class="font-semibold">{titre}</p>
+      {#if onremove}
+        <button type="button" class="text-muted-foreground hover:text-foreground min-h-11 px-2 text-sm" onclick={onremove}>Retirer</button>
+      {/if}
+    </div>
+  {/if}
 
   <div class="grid gap-3 sm:grid-cols-2">
     <label class="block space-y-1">
@@ -76,11 +80,4 @@
     </div>
   {/if}
 
-  <label class="flex items-start gap-3 text-sm">
-    <Checkbox bind:checked={player.photoConsent} class="mt-0.5" aria-label="Consentement photo" />
-    <span>
-      {player.kind === 'self' ? "J'accepte" : player.kind === 'minor' ? "J'autorise ce mineur" : 'Il accepte'}
-      d'apparaître sur les photos publiées par le club <span class="text-muted-foreground">(facultatif)</span>.
-    </span>
-  </label>
 </fieldset>

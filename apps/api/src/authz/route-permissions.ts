@@ -504,7 +504,8 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/events/:eventId/offers', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/payments/:paymentId/cancel', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // Modifier, inscrire sur place, retirer : l'organisateur, depuis l'admin (RF-BLK-002).
-  { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  // Inscrire un arrivant : organisateurs, et la caisse qui tient l'accueil (RF-BLK-002).
+  { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', callers: ['caisse'], feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'DELETE', path: '/blackminton/events/:eventId/players/:playerId', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // Formation des équipes et tournoi (RF-BLK-005 à 007) : l'onglet Équipes et l'onglet Tournoi de l'admin.
@@ -522,7 +523,8 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/events/:eventId/players/:playerId/team', permission: 'blackminton:evenings:write', callers: ['caisse'], feature: 'blackminton' },
   // `blackminton` : Worker du portail des joueurs, ouvert aux externes. Il vérifie l'adresse
   // par code et tient la session. La soirée publique ne porte ni nom ni courriel.
-  { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  // L'espace adhérent (service) y lit le nombre d'inscrits de la soirée pour son agenda.
+  { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], service: true, feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations/mine', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations/:playerId/cancel', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },

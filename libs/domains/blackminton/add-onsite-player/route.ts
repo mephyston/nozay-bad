@@ -21,7 +21,7 @@ const body = Type.Object({
   teamId: Type.Optional(id)
 });
 
-/** Inscription d'un arrivant par un organisateur (admin). */
+/** Inscription d'un arrivant par un organisateur (admin) ou l'accueil (caisse). */
 export const createAddOnsitePlayerRoute = ({ findEvent }: BlackmintonDeps) =>
   new Hono<{ Bindings: { DB: D1Database } }>().post(
     '/events/:eventId/players',

@@ -15,7 +15,8 @@
     open = $bindable(false),
     eventId,
     prices,
-    endpoint,
+    endpoint = '',
+    save,
     adults,
     teams,
     teamsFormed,
@@ -26,7 +27,9 @@
     open?: boolean;
     eventId: number;
     prices: EveningPrices;
-    endpoint: string;
+    /** Le relais de l'admin ; la caisse passe plutôt `save`, qui appelle sa propre route. */
+    endpoint?: string;
+    save?: (body: Record<string, unknown>) => Promise<unknown>;
     /** Les adultes inscrits, qui peuvent accompagner un mineur. */
     adults: { id: number; name: string }[];
     teams: { id: number; name: string; size: number }[];
@@ -40,7 +43,6 @@
   let lastName = $state('');
   let formula = $state<Formula>('both');
   let level = $state<Level | ''>('');
-  let photoConsent = $state(false);
   let isMinor = $state(false);
   let email = $state('');
   let registrant = $state('');
@@ -55,7 +57,7 @@
         firstName = lastName = email = team = error = '';
         level = '';
         formula = 'both';
-        photoConsent = isMinor = false;
+        isMinor = false;
         registrant = groupId ? String(groupId) : '';
       });
     }
@@ -71,19 +73,17 @@
     busy = true;
     error = '';
     try {
-      await relayWrite(endpoint, {
-        action: 'addPlayer',
-        eventId,
+      const body = {
         firstName,
         lastName,
         formula,
         level: tournoi ? level : null,
-        photoConsent,
         isMinor,
         email: isMinor ? null : email,
         registrantId: registrant ? Number(registrant) : null,
         teamId: tournoi && team ? Number(team) : null
-      });
+      };
+      await (save ? save(body) : relayWrite(endpoint, { action: 'addPlayer', eventId, ...body }));
       onchanged(firstName);
       open = false;
     } catch (e) {
@@ -95,7 +95,7 @@
 </script>
 
 <FormSheet bind:open title="Inscrire un arrivant" description="Lisez-lui les conditions : il les accepte oralement." {error} isSubmitting={busy} submitLabel="Inscrire" submittingLabel="Inscription…" onSubmit={inscrire}>
-  <PlayerFields prefix="bm-arrivant" {prices} bind:firstName bind:lastName bind:formula bind:level bind:photoConsent />
+  <PlayerFields prefix="bm-arrivant" {prices} bind:firstName bind:lastName bind:formula bind:level />
   <SwitchField id="bm-arrivant-mineur" label="Mineur" hint="Un mineur arrive avec un adulte inscrit, qui consent pour lui." bind:checked={isMinor} />
   {#if !isMinor}
     <FormField id="bm-arrivant-courriel" label="Courriel"><Input id="bm-arrivant-courriel" type="email" placeholder="Courriel" autocomplete="off" bind:value={email} /></FormField>

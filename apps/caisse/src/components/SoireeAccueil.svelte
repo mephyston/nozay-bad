@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Banknote, Check, ChevronLeft, CreditCard } from '@lucide/svelte';
+  import { Banknote, Check, ChevronLeft, CreditCard, UserPlus } from '@lucide/svelte';
   import { Button, Select } from '@nba/ui';
-  import { RegistrationsRoster, TEAM_MAX, type Roster } from '@nba/blackminton-ui';
+  import { OnsiteSheet, RegistrationsRoster, TEAM_MAX, type Roster } from '@nba/blackminton-ui';
   import { isIosDevice, sumUpLink } from '../lib/sumup-link';
   import { callApi, formatEuros } from '../lib/cart';
 
@@ -24,7 +24,18 @@
   let pending = $state<{ foreignTxId: string; amountCents: number } | null>(null);
   let busy = $state(false);
   let error = $state('');
+  /** L'erreur se règle en refaisant la connexion Cloudflare Access (ReconnectError). */
+  let aReconnecter = $state(false);
   let notice = $state('');
+
+  // Inscrire un arrivant (RF-BLK-002) : seul, ou dans le groupe ouvert (l'enfant d'un adulte présent).
+  let arrivant = $state(false);
+  let groupeArrivant = $state<number | null>(null);
+  const adultes = $derived((roster?.groups ?? []).flatMap((g) => g.players).filter((p) => !p.isMinor).map((p) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })));
+  function inscrire(groupId: number | null) {
+    groupeArrivant = groupId;
+    arrivant = true;
+  }
 
   const groupe = $derived(roster?.groups.find((g) => g.leadId === leadId) ?? null);
   const doit = (p: { payment: { dueCents: number } }) => p.payment.dueCents > 0;
@@ -33,10 +44,12 @@
   async function run(action: () => Promise<void>) {
     busy = true;
     error = '';
+    aReconnecter = false;
     try {
       await action();
     } catch (e) {
       error = e instanceof Error ? e.message : 'Une erreur est survenue.';
+      aReconnecter = e instanceof Error && 'reconnect' in e;
     } finally {
       busy = false;
     }
@@ -132,13 +145,18 @@
     </div>
     <div class="flex items-center">
       {#if buvette}<a href="/buvette" class="text-muted-foreground flex min-h-11 items-center px-2 text-xs font-medium">Buvette</a>{/if}
-      <a href="/reconnexion?depuis=soiree" class="text-muted-foreground -mr-2 flex min-h-11 items-center px-2 text-xs font-medium">Se reconnecter</a>
     </div>
   </div>
 </header>
 
-<main class="mx-auto max-w-2xl space-y-4 p-4">
-  {#if error}<div role="alert" class="bg-destructive/10 text-destructive rounded-lg p-3 text-sm">{error}</div>{/if}
+<main class="mx-auto max-w-2xl space-y-4 p-4 pb-24">
+  {#if error}
+    <div role="alert" class="bg-destructive/10 text-destructive rounded-lg p-3 text-sm">
+      <p>{error}</p>
+      <!-- Navigation dure : la page efface les cookies Cloudflare Access. -->
+      {#if aReconnecter}<a href="/reconnexion?depuis=soiree" class="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Se reconnecter</a>{/if}
+    </div>
+  {/if}
   {#if notice}<div role="status" class="bg-muted rounded-lg p-3 text-sm">{notice}</div>{/if}
   {#each open.filter((a) => a.anomaly) as a (a.foreignTxId)}
     <div role="alert" class="border-warning/40 bg-warning/10 text-warning rounded-lg border p-3 text-sm">{a.players.join(', ')} : {a.message}</div>
@@ -159,7 +177,7 @@
       <ul class="bg-card divide-y rounded-2xl border">
         {#each groupe.players as p (p.id)}
           <li>
-            <button type="button" class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-60" disabled={!doit(p) || roster?.closed} onclick={() => basculer(p.id)}>
+            <button type="button" class="flex min-h-14 w-full items-center gap-3 border-l-4 px-4 py-3 text-left disabled:opacity-60 {doit(p) ? (p.payment.status === 'owes' ? 'border-l-warning bg-warning/10' : 'border-l-destructive bg-destructive/10') : 'border-l-success bg-success/10'}" disabled={!doit(p) || roster?.closed} onclick={() => basculer(p.id)}>
               <span class="flex size-6 shrink-0 items-center justify-center rounded-md border {selection.includes(p.id) ? 'bg-primary text-primary-foreground border-primary' : ''}">
                 {#if selection.includes(p.id)}<Check class="size-4" />{/if}
               </span>
@@ -183,6 +201,7 @@
           </li>
         {/each}
       </ul>
+      {#if !roster?.closed}<Button variant="outline" class="w-full" onclick={() => inscrire(groupe!.leadId)}><UserPlus />Ajouter au groupe</Button>{/if}
       {#if !roster?.closed && groupe.players.some(doit)}
         <p class="text-center">À encaisser : <strong class="text-2xl tabular-nums">{formatEuros(total)}</strong></p>
         <div class="grid grid-cols-2 gap-2">
@@ -200,3 +219,35 @@
     <p class="text-muted-foreground">Chargement…</p>
   {/if}
 </main>
+
+<!-- Le bouton rond de l'accueil, à portée de pouce, comme l'action principale de l'admin. -->
+{#if roster && !roster.closed && leadId === null}
+  <button
+    type="button"
+    aria-label="Inscrire un arrivant"
+    class="bg-primary text-primary-foreground fixed right-4 flex size-14 items-center justify-center rounded-full shadow-lg active:scale-95"
+    style="bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem)"
+    onclick={() => inscrire(null)}
+  >
+    <UserPlus class="size-6" />
+  </button>
+{/if}
+
+{#if roster && eventId !== null}
+  <OnsiteSheet
+    bind:open={arrivant}
+    eventId={eventId}
+    prices={roster.prices}
+    save={(body) => callApi(`blackminton/events/${eventId}/players`, body)}
+    adults={adultes}
+    teams={roster.teams}
+    teamsFormed={roster.teamsFormed}
+    onsiteLimitAt={roster.onsiteLimitAt}
+    groupId={groupeArrivant}
+    onchanged={async (prenom) => {
+      notice = `${prenom} est inscrit : encaissez son paiement.`;
+      await relire();
+      if (groupeArrivant !== null) ouvrir(groupeArrivant);
+    }}
+  />
+{/if}

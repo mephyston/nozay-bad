@@ -29,12 +29,12 @@ Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel matc
 - à suivre : les matchs appariés qui attendent un terrain, sans numéro ;
 - les résultats, le plus récent en haut ;
 - le temps restant avant les finales ;
-- le classement de la poule (victoires, taux de victoires, point-average), puis les finales et le classement final ;
+- le classement de la poule (victoires, taux de victoires, point-average), puis les finales et le classement final, médailles aux trois premiers ;
 - pour un joueur connecté, son équipe est mise en évidence, avec son rang, son prochain adversaire et son terrain dès qu'il est connu.
 
 Il n'affiche que les noms d'équipe.
 
-**Écran de direct.** La page `/direct` du portail (`/live` et `/ecran` y mènent) est en plein écran, sur fond sombre, avec les plus gros caractères qui tiennent dans la hauteur de l'écran ; elle ne montre que les derniers résultats, autant que de matchs sur les terrains et à suivre, et le classement sur deux colonnes au-delà de 8 équipes. Sa vue principale montre les matchs sur les terrains, à suivre, les derniers résultats et le compte à rebours avant les finales ; elle alterne toutes les 20 s avec le classement, puis les finales. Elle se met à jour toutes les 5 s, sans aucune action.
+**Écran de direct.** La page `/direct` du portail (`/live` et `/ecran` y mènent) est en plein écran, sur fond sombre, avec les plus gros caractères qui tiennent dans la hauteur de l'écran ; elle ne montre que les derniers résultats, autant que de matchs sur les terrains et à suivre, et le classement sur deux colonnes au-delà de 8 équipes. Une fois les finales jouées, il ne montre plus que le classement final, médailles d'or, d'argent et de bronze aux trois premiers ; s'il dépasse la hauteur de l'écran, il défile seul, marque une pause en bas, puis repart du haut. Sa vue principale montre les matchs sur les terrains, à suivre, les derniers résultats et le compte à rebours avant les finales ; elle alterne toutes les 20 s avec le classement, puis les finales. Elle se met à jour toutes les 5 s, sans aucune action.
 
 **Appel des matchs.** Chaque match qui reçoit un terrain est appelé : sur l'écran de direct, un grand bandeau « Terrain 3 : Les Comètes contre Bad Guys » couvre la vue pendant 20 s ; dans l'onglet Tournoi de l'admin, il entre dans le bloc « À appeler » jusqu'à ce que l'organisateur au micro le marque « Appelé » (un état de son navigateur seulement). Un bouton « Actualiser » relit le tournoi, pour voir les matchs suivants quand un autre organisateur a saisi un score.
 

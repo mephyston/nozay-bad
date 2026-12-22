@@ -48,7 +48,16 @@ export async function fetchUpcomingEvents(
     if (!res.ok) return [];
 
     const json = (await res.json()) as { data?: AgendaEvent[] };
-    return json.data ?? [];
+    const events = json.data ?? [];
+    // Les inscrits d'une soirée blackminton vivent sur son portail, pas dans l'agenda : on
+    // y lit leur nombre, que le portail tait sous son seuil (RF-BLK-001).
+    const soiree = events.find((e) => e.category === 'blackminton');
+    if (soiree) {
+      const portail = await api.fetch('http://localhost/blackminton/portal/evening').catch(() => null);
+      const evening = portail?.ok ? ((await portail.json()) as { data?: { eventId: number; playersCount: number | null } }).data : null;
+      if (evening?.eventId === soiree.id) soiree.registrationCount = evening.playersCount ?? 0;
+    }
+    return events;
   } catch {
     return [];
   }

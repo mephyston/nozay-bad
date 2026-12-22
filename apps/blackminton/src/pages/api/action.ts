@@ -27,8 +27,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     case 'update-player': {
       const playerId = id(body.playerId);
       if (!playerId) return json({ ok: false, error: 'Demande invalide.' }, 400);
-      const { formula, level, photoConsent } = body;
-      result = await portalWrite(env, 'PUT', `/blackminton/portal/players/${playerId}`, { ...base, formula, level, photoConsent });
+      const { formula, level } = body;
+      result = await portalWrite(env, 'PUT', `/blackminton/portal/players/${playerId}`, { ...base, formula, level });
       break;
     }
     default:

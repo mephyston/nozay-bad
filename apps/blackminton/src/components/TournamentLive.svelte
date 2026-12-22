@@ -22,7 +22,7 @@
   const vus = new Set<number>(initial?.launched ? initial.onCourt.map((m) => m.id) : []);
 
   const live = $derived(tournament?.launched ? tournament : null);
-  const vues = $derived(!live ? [] : live.ranking ? ['classement final', 'classement'] : live.finals.length > 0 ? ['direct', 'finales', 'classement'] : ['direct', 'classement']);
+  const vues = $derived(!live ? [] : live.ranking ? (ecran ? ['classement final'] : ['classement final', 'classement']) : live.finals.length > 0 ? ['direct', 'finales', 'classement'] : ['direct', 'classement']);
   const montre = (v: string) => !ecran || vues[vue % vues.length] === v;
 
   /** L'heure de Paris, lue comme si elle était UTC : comparable à `finalsAtLocal`. */
@@ -43,6 +43,7 @@
 
   // Sur l'écran, les derniers résultats seulement, et pas plus haut que la colonne des terrains.
   const AVENIR = 3;
+  const MEDAILLES = [{ emoji: '🥇', nom: 'Médaille d\'or' }, { emoji: '🥈', nom: 'Médaille d\'argent' }, { emoji: '🥉', nom: 'Médaille de bronze' }];
   const derniers = $derived(live ? live.results.slice(0, Math.max(4, live.onCourt.length + Math.min(live.upcoming.length, AVENIR))) : []);
   const moitie = $derived(live ? Math.ceil(live.standings.length / 2) : 0);
 
@@ -52,8 +53,18 @@
    */
   let cadre = $state<HTMLElement | null>(null);
   let zoom = $state(1.6);
+  /** Le classement final, sur l'écran : à taille fixe, il défile seul s'il dépasse la hauteur. */
+  let defilant = $state<HTMLElement | null>(null);
+  let hauteurDefilant = $state<number | null>(null);
   async function ajuster() {
     if (!ecran || !cadre) return;
+    if (live?.ranking) {
+      zoom = 1.6;
+      await tick();
+      if (defilant) hauteurDefilant = Math.max(200, (window.innerHeight - 32 - defilant.getBoundingClientRect().top) / zoom);
+      return;
+    }
+    hauteurDefilant = null;
     // L'agrandissement change la mise en page (retours à la ligne) : on mesure à l'écran et on corrige en quelques passes.
     for (let passe = 0; passe < 4; passe++) {
       await tick();
@@ -93,10 +104,24 @@
     }, 1000);
     const lecture = setInterval(() => void relire(), ecran ? 5_000 : 15_000);
     const defile = ecran ? setInterval(() => (vue += 1), 20_000) : undefined;
+    // Le défilement du classement final : descendre lentement, marquer une pause en bas, repartir du haut.
+    let pause = 60;
+    const defile2 = ecran ? setInterval(() => {
+      const d = defilant;
+      if (!d || d.scrollHeight <= d.clientHeight) return;
+      if (pause > 0) return void (pause -= 1);
+      if (d.scrollTop + d.clientHeight >= d.scrollHeight - 1) {
+        d.scrollTop = 0;
+        pause = 60;
+      } else {
+        d.scrollTop += 1;
+        if (d.scrollTop + d.clientHeight >= d.scrollHeight - 1) pause = 60;
+      }
+    }, 40) : undefined;
     const redimensionner = () => void ajuster();
     window.addEventListener('resize', redimensionner);
     return () => {
-      [horloge, lecture, defile].forEach((id) => clearInterval(id));
+      [horloge, lecture, defile, defile2].forEach((id) => clearInterval(id));
       window.removeEventListener('resize', redimensionner);
     };
   });
@@ -140,11 +165,17 @@
     {/if}
 
     {#if live.ranking && montre('classement final')}
-      <ol class="bg-card divide-y rounded-xl border">
-        {#each live.ranking as r (r.id)}
-          <li class="flex gap-3 px-4 py-2" class:text-primary={highlight === r.id}><span class="w-8 font-bold tabular-nums">{r.rank}</span>{r.name}</li>
-        {/each}
-      </ol>
+      <div bind:this={defilant} class="bg-card rounded-xl border" class:overflow-hidden={ecran} style={hauteurDefilant ? `max-height: ${hauteurDefilant}px` : undefined}>
+        <ol class="divide-y">
+          {#each live.ranking as r (r.id)}
+            <li class="flex items-center gap-3 px-4 py-2 {r.rank <= 3 ? 'text-lg font-bold' : ''}" class:text-primary={highlight === r.id}>
+              <span class="w-8 text-center font-bold tabular-nums">{r.rank}</span>
+              <span class="w-8 text-center text-2xl">{#if r.rank <= 3}<span role="img" aria-label={MEDAILLES[r.rank - 1].nom}>{MEDAILLES[r.rank - 1].emoji}</span>{/if}</span>
+              {r.name}
+            </li>
+          {/each}
+        </ol>
+      </div>
     {/if}
 
     {#if !live.ranking && montre('direct')}

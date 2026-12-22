@@ -107,17 +107,16 @@ export const NAV_GROUPS: NavGroup[] = [
       // des annonces, une actualité s'adresse aussi bien aux adhérents qu'aux visiteurs.
       { name: 'Actualités', icon: 'Newspaper', href: '/admin/website/posts', permission: 'cms:posts:read', keywords: ['article', 'news', 'annonce', 'publication', 'blog'] },
       { name: 'Notifications', icon: 'Bell', href: '/admin/notifications', permission: 'notifications:messages:read', feature: 'push', keywords: ['push', 'message', 'envoi', 'alerte', 'rappel'] },
-      { name: 'Créneaux', icon: 'CalendarClock', href: '/admin/website/schedules', permission: 'schedules:slots:read', feature: 'schedules', keywords: ['horaires', 'gymnase', 'entrainement', 'planning', 'seances'] },
-      { name: 'Agenda', icon: 'CalendarDays', href: '/admin/website/events', permission: 'events:events:read', feature: 'events', keywords: ['evenement', 'calendrier', 'tournoi', 'date', 'soiree'] }
+      { name: 'Créneaux', icon: 'CalendarClock', href: '/admin/website/schedules', permission: 'schedules:slots:read', feature: 'schedules', keywords: ['horaires', 'gymnase', 'entrainement', 'planning', 'seances'] }
     ]
   },
   {
-    // Rubrique à part, et non sous « Communication » : le rôle Caissier·ère n'a qu'elle.
-    // Elle ouvre la prochaine soirée, sans passer par l'agenda.
-    label: 'Soirées',
-    feature: 'blackminton',
+    // L'agenda et la soirée blackminton. Le rôle Caissier·ère n'y voit que la soirée, qui
+    // s'ouvre sur la prochaine date sans passer par l'agenda ; une rubrique vide est masquée.
+    label: 'Événements',
     items: [
-      { name: 'Soirée blackminton', icon: 'Banknote', href: '/admin/blackminton', permission: 'blackminton:evenings:read', keywords: ['blackminton', 'accueil', 'inscrits', 'encaisser', 'caisse', 'soiree'] }
+      { name: 'Agenda', icon: 'CalendarDays', href: '/admin/website/events', permission: 'events:events:read', feature: 'events', keywords: ['evenement', 'calendrier', 'tournoi', 'date', 'soiree'] },
+      { name: 'Soirée blackminton', icon: 'Banknote', href: '/admin/blackminton', permission: 'blackminton:evenings:read', feature: 'blackminton', keywords: ['blackminton', 'accueil', 'inscrits', 'encaisser', 'caisse', 'soiree'] }
     ]
   },
   {

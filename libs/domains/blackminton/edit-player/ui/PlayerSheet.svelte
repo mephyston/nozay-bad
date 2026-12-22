@@ -13,7 +13,6 @@
     lastName: string;
     formula: Formula;
     level: Level | null;
-    photoConsent: boolean;
     teamId: number | null;
   }
 
@@ -48,7 +47,6 @@
   let lastName = $state('');
   let formula = $state<Formula>('both');
   let level = $state<Level | ''>('');
-  let photoConsent = $state(false);
   let team = $state('aucune');
   let busy = $state(false);
   let error = $state('');
@@ -58,7 +56,7 @@
   $effect(() => {
     if (open && !etaitOuvert) {
       untrack(() => {
-        ({ firstName, lastName, formula, photoConsent } = player);
+        ({ firstName, lastName, formula } = player);
         level = player.level ?? '';
         team = player.teamId ? String(player.teamId) : 'aucune';
         error = '';
@@ -89,8 +87,7 @@
         firstName,
         lastName,
         formula,
-        level: includesTournament(formula) ? level : null,
-        photoConsent
+        level: includesTournament(formula) ? level : null
       });
       const voulue = team === 'aucune' ? null : Number(team);
       if (includesTournament(formula) && voulue !== player.teamId) {
@@ -113,7 +110,7 @@
 </script>
 
 <FormSheet bind:open title="Modifier {player.firstName}" {error} isSubmitting={busy} onSubmit={enregistrer}>
-  <PlayerFields prefix="bm-modif" {prices} bind:firstName bind:lastName bind:formula bind:level bind:photoConsent />
+  <PlayerFields prefix="bm-modif" {prices} bind:firstName bind:lastName bind:formula bind:level />
   {#if includesTournament(formula)}
     <FormField id="bm-modif-equipe" label="Équipe">
       <ChoiceField id="bm-modif-equipe" label="Équipe" options={choixEquipes} bind:value={team} />

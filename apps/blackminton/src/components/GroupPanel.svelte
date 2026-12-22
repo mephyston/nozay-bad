@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Info } from '@lucide/svelte';
   import { ErrorAlert } from '@nba/ui';
   import TeamWishChoice from './TeamWishChoice.svelte';
   import { act, messageOf } from '../lib/portal-actions';
@@ -42,26 +43,28 @@
   }
 </script>
 
-<section class="bg-card space-y-3 rounded-xl border p-4">
-  <p class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Tournoi</p>
+<!-- Ce que le joueur doit retenir de son équipe : un encadré d'information, pas une ligne de texte. -->
+{#snippet info(texte: string)}
+  <p class="border-info/40 bg-info/10 flex items-start gap-2 rounded-lg border p-3 text-sm">
+    <Info class="text-info mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{texte}</span>
+  </p>
+{/snippet}
+
+<section class="space-y-3">
   {#if mine.team}
     <h2 class="text-xl font-bold">{mine.team.name}</h2>
     <p class="text-sm">{avec}</p>
   {:else if groupe <= 1 && !inscripteur}
-    <p class="text-sm">Les organisateurs vous placeront dans une équipe le soir du tournoi.</p>
+    {@render info('Les organisateurs vous placeront dans une équipe le soir du tournoi.')}
     <p class="text-muted-foreground text-xs">Pour jouer avec des amis, inscrivez-les ci-dessous : vous serez dans la même équipe.</p>
   {:else if !mine.group.isLead}
-    <p class="text-sm">
-      Vous jouez avec le groupe inscrit par {inscripteur},
-      {mine.group.wish === 'own' && groupe >= 3 ? 'qui forme une équipe à lui seul.' : 'que les organisateurs pourront compléter.'}
-    </p>
+    {@render info(`Vous jouez avec le groupe inscrit par ${inscripteur}, ${mine.group.wish === 'own' && groupe >= 3 ? 'qui forme une équipe à lui seul.' : 'que les organisateurs pourront compléter.'}`)}
   {:else if groupe < 3}
-    <p class="text-sm">Vous jouerez ensemble ; les organisateurs compléteront votre équipe le soir du tournoi.</p>
+    {@render info('Vous jouerez ensemble ; les organisateurs compléteront votre équipe le soir du tournoi.')}
   {:else}
     <p class="text-sm">Vous jouez ensemble, à {groupe}. Votre équipe :</p>
     <TeamWishChoice bind:value={wish} disabled={!open || busy} onchange={choisir} />
     {#if saved}<p role="status" class="text-success text-sm">Choix enregistré.</p>{/if}
   {/if}
-  {#if !mine.team}<p class="text-muted-foreground text-xs">Le nom de votre équipe apparaîtra ici dès que les organisateurs auront formé les équipes.</p>{/if}
   {#if error}<ErrorAlert message={error} />{/if}
 </section>
