@@ -1,4 +1,5 @@
 ---
+import PlayerMenu from '../components/PlayerMenu.svelte';
 import { EnvBanner } from '@nba/ui';
 import SiteFooter from '../components/SiteFooter.astro';
 import '@fontsource-variable/outfit';
@@ -50,11 +51,7 @@ const player = Astro.locals.player;
         </a>
         <nav aria-label="Portail" class="ml-auto flex shrink-0 items-center gap-1 text-sm">
           <a href="/" class="font-display flex min-h-11 items-center px-2 tracking-wide text-[#ff2bd6] uppercase">Soirée Blackminton</a>
-          {player && (
-            <form method="post" action="/api/logout">
-              <button type="submit" class="text-muted-foreground hover:text-foreground min-h-11 px-2">Se déconnecter</button>
-            </form>
-          )}
+          {player && <PlayerMenu client:load email={player.email} />}
         </nav>
       </div>
     </header>
