@@ -17,8 +17,8 @@ describe('modèle de la liste des inscrits', () => {
   };
 
   it("signale un joueur du tournoi sans équipe et nomme l'équipe des autres", () => {
-    expect(toLine(groupe.players[0], groupe)).toMatchObject({ subtitle: "Les deux confirmé · en recherche d'équipe · pas de photo · alice@example.org", value: '8 €', valueCaption: 'à payer' });
-    expect(toLine(groupe.players[1], groupe)).toMatchObject({ subtitle: 'Tournoi confirmé · Éclairs · pas de photo · mineur' });
+    expect(toLine(groupe.players[0], groupe)).toMatchObject({ subtitle: "Les deux confirmé · en recherche d'équipe · alice@example.org", value: '8 €', valueCaption: 'à payer' });
+    expect(toLine(groupe.players[1], groupe)).toMatchObject({ subtitle: 'Tournoi confirmé · Éclairs · mineur' });
   });
 
   it('une recherche sur un enfant rend tout son groupe, sans tenir compte des accents', () => {

@@ -29,7 +29,7 @@ Aucune page ne nomme le club en dur.
 
 **Acceptation.** L'inscription exige la case « J'accepte les conditions d'inscription et la politique de confidentialité ». L'inscripteur l'accepte pour les joueurs qu'il ajoute.
 
-**Droit à l'image.** La case « J'accepte d'apparaître sur les photos publiées par le club » est facultative et décochée par défaut. Pour un mineur, c'est l'inscripteur qui la coche. L'organisateur voit la liste des joueurs qui n'ont pas consenti.
+**Droit à l'image.** L'inscription ne demande pas de consentement photo : le portail, l'admin et la caisse n'en affichent aucun.
 
 **Pas de CGV en v1.** Rien n'est vendu en ligne. Des CGV deviendront nécessaires avec un paiement en ligne.
 
@@ -47,11 +47,6 @@ Fonctionnalité: Données personnelles du portail blackminton
   Scénario: L'acceptation des conditions est obligatoire
     Quand un joueur valide son inscription sans cocher les conditions
     Alors l'inscription est refusée avec « Acceptez les conditions d'inscription pour continuer »
-
-  Scénario: Le consentement photo est facultatif
-    Quand un joueur s'inscrit sans cocher la case photos
-    Alors son inscription est enregistrée
-    Et il figure dans la liste « Pas de photo » de l'organisateur
 
   Scénario: Effacement trop tôt
     Étant donné une soirée du 16/01/2027

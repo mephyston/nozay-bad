@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Checkbox, ErrorAlert } from '@nba/ui';
+  import { Button, ErrorAlert } from '@nba/ui';
   import type { PlayerView } from '@nba/blackminton-api';
   import { FORMULES, NIVEAUX, euros, withTournament, type Formula, type Level, type Prices } from '../lib/registration-model';
   import { act, messageOf } from '../lib/portal-actions';
@@ -14,7 +14,6 @@
   let { eventId, player, prices, onclose }: Props = $props();
   let formula = $state<Formula>(player.formula);
   let level = $state<Level | ''>(player.level ?? '');
-  let photo = $state(player.photoConsent);
   let error = $state('');
   let busy = $state(false);
 
@@ -25,7 +24,7 @@
     error = '';
     busy = true;
     try {
-      await act(eventId, 'update-player', { playerId: player.id, formula, level: withTournament(formula) ? level : null, photoConsent: photo });
+      await act(eventId, 'update-player', { playerId: player.id, formula, level: withTournament(formula) ? level : null });
       location.reload();
     } catch (e) {
       error = messageOf(e);
@@ -67,10 +66,6 @@
   {#if quitteEquipe}
     <p class="text-warning text-sm">Sans le tournoi, {player.firstName} quittera son équipe.</p>
   {/if}
-  <label class="flex items-start gap-3 text-sm">
-    <Checkbox bind:checked={photo} class="mt-0.5" aria-label="Consentement photo" />
-    <span>Apparaître sur les photos publiées par le club</span>
-  </label>
   {#if error}<ErrorAlert message={error} />{/if}
   <div class="flex gap-2">
     <Button disabled={busy} onclick={enregistrer}>{busy ? 'Enregistrement…' : 'Enregistrer'}</Button>

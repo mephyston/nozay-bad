@@ -34,8 +34,6 @@ function accueil(p: RosterPlayer): Pick<RosterLine, 'value' | 'valueTone' | 'val
 
 export function toLine(p: RosterPlayer, group: RosterGroup): RosterLine {
   const niveau = p.level ? ` ${LEVEL_LABELS[p.level].toLowerCase()}` : '';
-  // Le consentement photo est facultatif : l'organisateur doit voir qui l'a refusé (RF-BLK-008).
-  const photo = p.photoConsent ? '' : ' · pas de photo';
   return {
     id: p.id,
     groupKey: keyOf(group),
@@ -43,7 +41,7 @@ export function toLine(p: RosterPlayer, group: RosterGroup): RosterLine {
     title: `${p.firstName} ${p.lastName}`,
     ...accueil(p),
     // L'âge et l'adresse passent en sous-titre : à droite, l'état du paiement.
-    subtitle: `${FORMULES[p.formula]}${niveau}${equipe(p)}${photo}${p.isMinor ? ' · mineur' : p.email ? ` · ${p.email}` : ''}`
+    subtitle: `${FORMULES[p.formula]}${niveau}${equipe(p)}${p.isMinor ? ' · mineur' : p.email ? ` · ${p.email}` : ''}`
   };
 }
 

@@ -27,15 +27,14 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 - son prénom, son nom et son courriel (déjà vérifié) ;
 - sa formule ;
 - son niveau, obligatoire si la formule comprend le tournoi et jamais demandé pour le jeu libre seul ;
-- l'acceptation des conditions d'inscription et de la politique de confidentialité, obligatoire ;
-- le consentement à apparaître sur les photos publiées par le club, facultatif et décoché par défaut.
+- l'acceptation des conditions d'inscription et de la politique de confidentialité, obligatoire.
 
 **Inscription d'autres joueurs.** Un joueur qui s'inscrit peut ajouter, dans la même démarche, d'autres joueurs dont il devient l'inscripteur :
 
 | | Adulte ajouté | Mineur ajouté |
 |---|---|---|
 | Courriel | Obligatoire | Aucun |
-| Prénom, nom, formule, niveau, photos | Saisis par l'inscripteur | Saisis par l'inscripteur, qui consent pour lui |
+| Prénom, nom, formule, niveau | Saisis par l'inscripteur | Saisis par l'inscripteur, qui consent pour lui |
 | Au tournoi | Joue avec le groupe de l'inscripteur | Joue avec le groupe de l'inscripteur |
 | Peut être capitaine | Oui | Non |
 | Prévenu | Par courriel : « X t'a inscrit », avec sa formule et le lien du portail | Non |
@@ -55,7 +54,7 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 **Après la clôture.** Seul un organisateur modifie, y compris juste avant la soirée pour retirer un absent. Le jour même, il inscrit les arrivants sur place jusqu'à la limite sur place, avec les mêmes informations, l'acceptation se faisant oralement.
 
-**Ce que fait l'organisateur.** Depuis l'admin, jusqu'à la clôture de la soirée, il corrige le nom, la formule, le niveau ou le consentement photo d'un inscrit, inscrit un arrivant et retire un inscrit. La caisse de l'accueil inscrit aussi un arrivant, seul ou dans le groupe ouvert, sans rien pouvoir corriger ni retirer. Un arrivant adulte donne son courriel ; un mineur arrive avec un adulte déjà inscrit, dans son groupe. Jusqu'à la limite sur place, un arrivant au tournoi est en recherche d'équipe ; après, il rejoint une équipe qui a de la place, ou s'inscrit au jeu libre.
+**Ce que fait l'organisateur.** Depuis l'admin, jusqu'à la clôture de la soirée, il corrige le nom, la formule ou le niveau d'un inscrit, inscrit un arrivant et retire un inscrit. La caisse de l'accueil inscrit aussi un arrivant, seul ou dans le groupe ouvert, sans rien pouvoir corriger ni retirer. Un arrivant adulte donne son courriel ; un mineur arrive avec un adulte déjà inscrit, dans son groupe. Jusqu'à la limite sur place, un arrivant au tournoi est en recherche d'équipe ; après, il rejoint une équipe qui a de la place, ou s'inscrit au jeu libre.
 
 **Un joueur payé reste inscrit.** Un joueur qui a un paiement en vigueur n'annule pas lui-même son inscription (« Cette inscription est déjà payée : adressez-vous à l'organisateur »). L'organisateur annule d'abord le paiement, puis retire le joueur ; les paiements annulés partent avec l'inscription, la comptabilité n'ayant reçu que la synthèse de la clôture.
 

@@ -43,7 +43,6 @@
   let lastName = $state('');
   let formula = $state<Formula>('both');
   let level = $state<Level | ''>('');
-  let photoConsent = $state(false);
   let isMinor = $state(false);
   let email = $state('');
   let registrant = $state('');
@@ -58,7 +57,7 @@
         firstName = lastName = email = team = error = '';
         level = '';
         formula = 'both';
-        photoConsent = isMinor = false;
+        isMinor = false;
         registrant = groupId ? String(groupId) : '';
       });
     }
@@ -79,7 +78,6 @@
         lastName,
         formula,
         level: tournoi ? level : null,
-        photoConsent,
         isMinor,
         email: isMinor ? null : email,
         registrantId: registrant ? Number(registrant) : null,
@@ -97,7 +95,7 @@
 </script>
 
 <FormSheet bind:open title="Inscrire un arrivant" description="Lisez-lui les conditions : il les accepte oralement." {error} isSubmitting={busy} submitLabel="Inscrire" submittingLabel="Inscription…" onSubmit={inscrire}>
-  <PlayerFields prefix="bm-arrivant" {prices} bind:firstName bind:lastName bind:formula bind:level bind:photoConsent />
+  <PlayerFields prefix="bm-arrivant" {prices} bind:firstName bind:lastName bind:formula bind:level />
   <SwitchField id="bm-arrivant-mineur" label="Mineur" hint="Un mineur arrive avec un adulte inscrit, qui consent pour lui." bind:checked={isMinor} />
   {#if !isMinor}
     <FormField id="bm-arrivant-courriel" label="Courriel"><Input id="bm-arrivant-courriel" type="email" placeholder="Courriel" autocomplete="off" bind:value={email} /></FormField>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox, Input } from '@nba/ui';
+  import { Input } from '@nba/ui';
   import { FORMULES, NIVEAUX, euros, withTournament, type PlayerDraft, type Prices } from '../lib/registration-model';
 
   interface Props {
@@ -76,11 +76,4 @@
     </div>
   {/if}
 
-  <label class="flex items-start gap-3 text-sm">
-    <Checkbox bind:checked={player.photoConsent} class="mt-0.5" aria-label="Consentement photo" />
-    <span>
-      {player.kind === 'self' ? "J'accepte" : player.kind === 'minor' ? "J'autorise ce mineur" : 'Il accepte'}
-      d'apparaître sur les photos publiées par le club <span class="text-muted-foreground">(facultatif)</span>.
-    </span>
-  </label>
 </fieldset>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChoiceField, FormField, Input, SwitchField } from '@nba/ui';
+  import { ChoiceField, FormField, Input } from '@nba/ui';
   import { includesTournament, priceOf, type EveningPrices } from './evening';
   import { euros, FORMULA_LABELS, LEVEL_LABELS } from './labels';
   import { FORMULAS, LEVELS, type Formula, type Level } from './schema';
@@ -11,8 +11,7 @@
     firstName = $bindable(''),
     lastName = $bindable(''),
     formula = $bindable<Formula>('both'),
-    level = $bindable<Level | ''>(''),
-    photoConsent = $bindable(false)
+    level = $bindable<Level | ''>('')
   }: {
     /** Préfixe des identifiants de champ : deux formulaires peuvent coexister. */
     prefix: string;
@@ -21,7 +20,6 @@
     lastName?: string;
     formula?: Formula;
     level?: Level | '';
-    photoConsent?: boolean;
   } = $props();
 
   const formules = $derived(FORMULAS.map((f) => ({ value: f, label: `${FORMULA_LABELS[f]} · ${euros(priceOf(f, prices))}` })));
@@ -38,4 +36,3 @@
     <ChoiceField id="{prefix}-niveau" label="Niveau" options={niveaux} value={level} onChange={(v) => (level = v as Level)} />
   </FormField>
 {/if}
-<SwitchField id="{prefix}-photo" label="Accepte d'apparaître sur les photos" bind:checked={photoConsent} />
