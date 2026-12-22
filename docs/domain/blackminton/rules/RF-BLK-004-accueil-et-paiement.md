@@ -27,7 +27,7 @@ Tout se paie sur place, en espèces ou par SumUp. L'organisateur doit voir qui a
 - **L'application caisse** tient l'accueil : elle encaisse en espèces ou par SumUp. Pour SumUp, elle ouvre l'application SumUp du téléphone avec le montant, par le même lien que la buvette, et relit le paiement chez SumUp au retour.
 - **L'admin** sert à voir qui est là et, au besoin, à encaisser en espèces. Elle ne propose pas SumUp : installée en application (PWA), elle ne reçoit pas le retour de l'application SumUp.
 - **Le rôle « Caissier·ère »** de l'admin donne accès à la liste des inscrits et à l'encaissement en espèces, rien d'autre. Il y arrive par l'entrée de menu « Soirée blackminton », qui ouvre la prochaine soirée de l'agenda.
-- **La liste des inscrits** (caisse et admin) colore chaque ligne selon le paiement : vert réglé ou offert, orange un reste à payer ou un trop-perçu à rendre, rouge rien de payé. Un filtre la réduit aux inscrits « À encaisser » ou « Réglés ».
+- **La liste des inscrits** (caisse et admin) colore chaque ligne selon le paiement : vert réglé ou offert, orange un reste à payer ou un trop-perçu à rendre, rouge rien de payé. Un filtre la réduit aux inscrits « À régler » ou « Réglés ».
 - **Offrir** est une décision d'organisateur : le rôle Caissier·ère ne le peut pas, la caisse non plus. Corriger, ajouter ou retirer un joueur et annuler un paiement restent aussi aux organisateurs.
 
 **SumUp à la caisse.** L'écran « Soirée » de la caisse fige, à l'envoi, les joueurs cochés et leur dû, puis ouvre l'application SumUp avec le total. Rien n'est payé avant la relecture chez SumUp, au retour de son application, à la demande du bénévole (« Vérifier le paiement »), à chaque ouverture de l'écran, et toutes les 5 minutes par le serveur pendant 24 h.

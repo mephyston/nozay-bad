@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ListRow, ListSearchField, ListView, SegmentedFilter, TONE_CLASS } from '@nba/ui';
+  import { ListRow, ListSearchField, ListView, TONE_CLASS } from '@nba/ui';
   import { Users } from '@lucide/svelte';
   import type { Roster } from '../dto';
   import { filterGroups, groupLabel, groupTotal, lines, summary } from './roster-model';
@@ -13,14 +13,14 @@
   let terme = $state('');
   const groupes = $derived(filterGroups(roster.groups, terme));
   const toutes = $derived(lines(groupes));
-  /** Le filtre par paiement : réglés (payé ou offert) ou à encaisser (rien payé, un reste, un trop-perçu). */
+  /** Le filtre par paiement : réglés (payé ou offert) ou à régler (rien payé, un reste, un trop-perçu). */
   let statut = $state('tous');
   const regle = (l: { valueTone?: string }) => l.valueTone === 'success';
   const lignes = $derived(statut === 'regles' ? toutes.filter(regle) : statut === 'a-encaisser' ? toutes.filter((l) => !regle(l)) : toutes);
   const filtres = $derived([
-    { value: 'tous', label: 'Tous', count: toutes.length },
-    { value: 'a-encaisser', label: 'À encaisser', count: toutes.filter((l) => !regle(l)).length },
-    { value: 'regles', label: 'Réglés', count: toutes.filter(regle).length }
+    { value: 'tous', label: 'Tous', count: toutes.length, point: '' },
+    { value: 'a-encaisser', label: 'À régler', count: toutes.filter((l) => !regle(l)).length, point: 'bg-destructive' },
+    { value: 'regles', label: 'Réglés', count: toutes.filter(regle).length, point: 'bg-success' }
   ]);
   const chiffres = $derived(summary(roster));
   /** Une couleur par ligne, pour voir d'un coup d'œil qui a payé : vert réglé ou offert, orange un reste, rouge rien payé. */
@@ -46,7 +46,21 @@
 
   <section class="space-y-3">
     <ListSearchField placeholder="Chercher un nom, une adresse, une équipe" bind:value={terme} />
-    <SegmentedFilter value={statut} options={filtres} onChange={(v) => (statut = v || 'tous')} />
+    <!-- Des pastilles plutôt que des segments : chacune porte la couleur des lignes qu'elle garde. -->
+    <div class="grid grid-cols-3 gap-2" role="group" aria-label="Filtrer par paiement">
+      {#each filtres as f (f.value)}
+        <button
+          type="button"
+          aria-pressed={statut === f.value}
+          class="flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-medium whitespace-nowrap transition-colors {statut === f.value ? 'bg-foreground text-background border-foreground' : 'bg-card hover:bg-muted'}"
+          onclick={() => (statut = f.value)}
+        >
+          {#if f.point}<span class="size-2.5 rounded-full {f.point}" aria-hidden="true"></span>{/if}
+          {f.label}
+          <span class="tabular-nums {statut === f.value ? 'opacity-70' : 'text-muted-foreground'}">{f.count}</span>
+        </button>
+      {/each}
+    </div>
     <ListView
       items={lignes}
       sections={(l) => l.groupKey}
