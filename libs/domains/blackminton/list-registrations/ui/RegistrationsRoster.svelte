@@ -14,6 +14,8 @@
   const groupes = $derived(filterGroups(roster.groups, terme));
   const lignes = $derived(lines(groupes));
   const chiffres = $derived(summary(roster));
+  /** Une couleur par ligne, pour voir d'un coup d'œil qui a payé : vert réglé ou offert, orange un reste, rouge rien payé. */
+  const COULEUR = { success: 'border-l-4 border-l-success bg-success/10', warning: 'border-l-4 border-l-warning bg-warning/10', foreground: 'border-l-4 border-l-destructive bg-destructive/10', muted: '' } as const;
 </script>
 
 <div class="space-y-6">
@@ -52,6 +54,7 @@
           value={ligne.value}
           valueTone={ligne.valueTone}
           valueCaption={ligne.valueCaption}
+          class={ligne.valueTone ? COULEUR[ligne.valueTone as keyof typeof COULEUR] : undefined}
           onclick={onOpenGroup ? () => onOpenGroup(ligne.leadId) : undefined}
           chevron={onOpenGroup ? undefined : 'none'}
         />

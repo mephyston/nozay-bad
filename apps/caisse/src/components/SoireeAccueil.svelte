@@ -159,7 +159,7 @@
       <ul class="bg-card divide-y rounded-2xl border">
         {#each groupe.players as p (p.id)}
           <li>
-            <button type="button" class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-60" disabled={!doit(p) || roster?.closed} onclick={() => basculer(p.id)}>
+            <button type="button" class="flex min-h-14 w-full items-center gap-3 border-l-4 px-4 py-3 text-left disabled:opacity-60 {doit(p) ? (p.payment.status === 'owes' ? 'border-l-warning bg-warning/10' : 'border-l-destructive bg-destructive/10') : 'border-l-success bg-success/10'}" disabled={!doit(p) || roster?.closed} onclick={() => basculer(p.id)}>
               <span class="flex size-6 shrink-0 items-center justify-center rounded-md border {selection.includes(p.id) ? 'bg-primary text-primary-foreground border-primary' : ''}">
                 {#if selection.includes(p.id)}<Check class="size-4" />{/if}
               </span>

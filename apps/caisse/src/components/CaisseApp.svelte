@@ -614,7 +614,7 @@
       <img src="/logo.png" alt="" class="size-7 shrink-0 object-contain" />
       <div>
         <span class="text-foreground block text-sm font-bold tracking-tight">{clubName || 'Buvette'}</span>
-        <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Caisse</span>
+        <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Buvette</span>
       </div>
     </div>
     <!--
