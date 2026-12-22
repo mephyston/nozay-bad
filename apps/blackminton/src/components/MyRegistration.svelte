@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Pencil, X } from '@lucide/svelte';
-  import { Button, ErrorAlert } from '@nba/ui';
+  import { AlertDialog, Button, ErrorAlert } from '@nba/ui';
   import PlayerEditor from './PlayerEditor.svelte';
   import type { Prices } from '../lib/registration-model';
   import { FORMULES, NIVEAUX, euros } from '../lib/registration-model';
@@ -26,9 +26,13 @@
   const formule = (p: PlayerView) => FORMULES.find((f) => f.value === p.formula)!.label;
   const niveau = (p: PlayerView) => NIVEAUX.find((n) => n.value === p.level)?.label;
 
-  async function annuler(p: PlayerView) {
-    const qui = p.id === mine.me?.id ? 'votre inscription' : `l'inscription de ${p.firstName}`;
-    if (!confirm(`Annuler ${qui} ?`)) return;
+  /** Le joueur dont on confirme l'annulation, dans un tiroir plutôt qu'une fenêtre du navigateur. */
+  let aAnnuler = $state<PlayerView | null>(null);
+  const enEdition = $derived([mine.me, ...mine.added].find((p) => p?.id === edition) ?? null);
+
+  async function annuler() {
+    const p = aAnnuler;
+    if (!p) return;
     error = '';
     busy = p.id;
     try {
@@ -55,22 +59,44 @@
         {formule(p)}{niveau(p) ? ` · ${niveau(p)}` : ''}{equipe(p)} · {euros(p.priceCents)}
       </p>
     </div>
-    {#if open && edition !== p.id}
+    {#if open}
       <!-- Au doigt : deux ronds de 44 px, le libellé revient sur grand écran. -->
       <span class="flex shrink-0 gap-2">
         <Button variant="outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Modifier {p.firstName}" disabled={busy !== null} onclick={() => (edition = p.id)}>
           <Pencil /><span class="hidden sm:inline">Modifier</span>
         </Button>
-        <Button variant="destructive-outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Annuler l'inscription de {p.firstName}" disabled={busy !== null} onclick={() => annuler(p)}>
+        <Button variant="destructive-outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Annuler l'inscription de {p.firstName}" disabled={busy !== null} onclick={() => { error = ''; aAnnuler = p; }}>
           <X /><span class="hidden sm:inline">{busy === p.id ? '…' : 'Annuler'}</span>
         </Button>
       </span>
     {/if}
   </li>
-  {#if edition === p.id}
-    <PlayerEditor eventId={mine.eventId} player={p} {prices} onclose={() => (edition = null)} />
-  {/if}
 {/snippet}
+
+{#if enEdition}
+  {#key enEdition.id}<PlayerEditor eventId={mine.eventId} player={enEdition} {prices} onclose={() => (edition = null)} />{/key}
+{/if}
+
+{#if aAnnuler}
+  <!-- Une simple fenêtre de confirmation, au centre : pas de tiroir pour un oui ou non. -->
+  <AlertDialog.Root open onOpenChange={(o) => { if (!o && busy === null) aAnnuler = null; }}>
+    <AlertDialog.Content>
+      <AlertDialog.Header>
+        <AlertDialog.Title>Annuler l'inscription ?</AlertDialog.Title>
+        <AlertDialog.Description>
+          {aAnnuler.id === mine.me?.id ? 'Votre inscription à la soirée sera annulée.' : `L'inscription de ${aAnnuler.firstName} ${aAnnuler.lastName} sera annulée.`}
+        </AlertDialog.Description>
+      </AlertDialog.Header>
+      {#if error}<ErrorAlert message={error} />{/if}
+      <AlertDialog.Footer>
+        <AlertDialog.Cancel disabled={busy !== null}>Garder</AlertDialog.Cancel>
+        <Button variant="destructive" class="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={busy !== null} onclick={annuler}>
+          {busy !== null ? 'Annulation…' : "Annuler l'inscription"}
+        </Button>
+      </AlertDialog.Footer>
+    </AlertDialog.Content>
+  </AlertDialog.Root>
+{/if}
 
 <section class="bg-card rounded-xl border px-4">
   <ul class="divide-y">

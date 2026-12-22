@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, ErrorAlert } from '@nba/ui';
+  import { FormSheet } from '@nba/ui';
   import type { PlayerView } from '@nba/blackminton-api';
   import { FORMULES, NIVEAUX, euros, withTournament, type Formula, type Level, type Prices } from '../lib/registration-model';
   import { act, messageOf } from '../lib/portal-actions';
@@ -19,7 +19,8 @@
 
   const quitteEquipe = $derived(player.teamId !== null && !withTournament(formula));
 
-  async function enregistrer() {
+  async function enregistrer(event: Event) {
+    event.preventDefault();
     if (withTournament(formula) && !level) return void (error = 'Indiquez le niveau : la formule comprend le tournoi.');
     error = '';
     busy = true;
@@ -33,7 +34,8 @@
   }
 </script>
 
-<div class="space-y-3 pb-3">
+<!-- Un tiroir qui monte du bas sur téléphone, comme partout ailleurs. -->
+<FormSheet open title="Modifier {player.firstName}" {error} isSubmitting={busy} submitLabel="Enregistrer" submittingLabel="Enregistrement…" onSubmit={enregistrer} onOpenChange={(o) => { if (!o) onclose(); }}>
   <div role="radiogroup" aria-label="Formule" class="grid grid-cols-3 gap-2">
     {#each FORMULES as f (f.value)}
       <button
@@ -66,9 +68,4 @@
   {#if quitteEquipe}
     <p class="text-warning text-sm">Sans le tournoi, {player.firstName} quittera son équipe.</p>
   {/if}
-  {#if error}<ErrorAlert message={error} />{/if}
-  <div class="flex gap-2">
-    <Button disabled={busy} onclick={enregistrer}>{busy ? 'Enregistrement…' : 'Enregistrer'}</Button>
-    <Button variant="ghost" onclick={onclose}>Fermer</Button>
-  </div>
-</div>
+</FormSheet>
