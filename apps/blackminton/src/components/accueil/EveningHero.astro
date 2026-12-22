@@ -6,7 +6,9 @@ import { dateLongue, dateHeure, euros, heure } from '../../lib/format';
  * L'affiche de la soirée, en tête de l'accueil (RF-BLK-001).
  *
  * Tout est dessiné ici, en SVG et en dégradés : aucune image à charger, l'affiche est là au
- * premier rendu. Les traits fluo sont les trajectoires d'un volant sous la lumière noire.
+ * premier rendu. Les traits fluo sont les trajectoires d'un volant sous la lumière noire : ils se
+ * dessinent au chargement, puis toutes les 7 s un volant lumineux en parcourt un. Rien ne bouge
+ * si le téléphone demande de limiter les animations.
  * Au téléphone, l'affiche remplit l'écran sous l'en-tête : le bouton s'y voit sans défiler.
  */
 interface Props {
@@ -18,18 +20,23 @@ interface Props {
 
 const { evening, signupHref, club } = Astro.props;
 const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, evening.prices.both);
+// Les trajectoires fluo du volant : dessinées au chargement, puis un volant lumineux en parcourt une de temps en temps.
+const traits = [
+  { d: 'M-20 520 C 80 380, 200 300, 420 120', couleur: '#ff2bd6' },
+  { d: 'M-30 160 C 120 260, 260 240, 430 420', couleur: '#00e5ff' },
+  { d: 'M60 640 C 140 470, 260 420, 430 470', couleur: '#b6ff00' }
+];
 ---
 
 <section class="hero relative isolate overflow-hidden border-b bg-black" aria-labelledby="titre-soiree">
   <svg class="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-[min(100%,44rem)] sm:[mask-image:linear-gradient(to_right,transparent,black_35%)]" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path class="trait" d="M-20 520 C 80 380, 200 300, 420 120" stroke="#ff2bd6" />
-    <path class="trait" d="M-30 160 C 120 260, 260 240, 430 420" stroke="#00e5ff" />
-    <path class="trait" d="M60 640 C 140 470, 260 420, 430 470" stroke="#b6ff00" />
-    <g class="volant" transform="translate(318 230) rotate(35)">
+    {traits.map((t, i) => <path class="trait" d={t.d} stroke={t.couleur} pathLength="1" style={`color:${t.couleur};--i:${i}`} />)}
+    {traits.map((t, i) => <path class="comete" d={t.d} stroke={t.couleur} pathLength="1" style={`color:${t.couleur};--i:${i}`} />)}
+    <g class="arrivee"><g class="volant" transform="translate(318 230) rotate(35)">
       <path d="M0 0 L-16 -44 L16 -44 Z" fill="none" stroke="#f5f5f5" stroke-width="2.5" stroke-linejoin="round" />
       <path d="M-8 -44 L-4 -6 M0 -44 L0 -6 M8 -44 L4 -6" stroke="#f5f5f5" stroke-width="1.5" />
       <circle cx="0" cy="4" r="8" fill="#ff2bd6" />
-    </g>
+    </g></g>
   </svg>
 
   <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-2xl flex-col justify-end gap-6 px-4 pt-16 pb-10 sm:min-h-[34rem]">
@@ -74,9 +81,14 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
     opacity: 0.85;
     filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
   }
-  .trait:nth-of-type(1) { color: #ff2bd6; }
-  .trait:nth-of-type(2) { color: #00e5ff; }
-  .trait:nth-of-type(3) { color: #b6ff00; }
+  .comete {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.12 2;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px currentColor);
+  }
   .volant { filter: drop-shadow(0 0 8px #ff2bd6); }
   .hero::after {
     /* Assombrit le bas de l'affiche : le texte reste lisible par-dessus les traits. */
@@ -90,9 +102,32 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
     text-shadow: 0 0 6px #ff2bd6, 0 0 24px #ff2bd699;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .trait { animation: lueur 3.2s ease-in-out infinite alternate; }
-    .trait:nth-of-type(2) { animation-delay: -1.1s; }
-    .trait:nth-of-type(3) { animation-delay: -2.2s; }
+    /* Les traits se tracent l'un après l'autre, puis scintillent ; le volant arrive au bout. */
+    .trait {
+      stroke-dasharray: 1;
+      animation:
+        dessin 0.9s ease-out calc(var(--i) * 0.35s) backwards,
+        lueur 3.2s ease-in-out calc(1.6s - var(--i) * 1.1s) infinite alternate;
+    }
+    .arrivee {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: arrivee 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 1.2s backwards;
+    }
+    /* Un passage d'1,2 s toutes les 7 s, chaque trait à son tour (cycle de 21 s). */
+    .comete { animation: smash 21s linear calc(2s + var(--i) * 7s) infinite; }
+  }
+  @keyframes dessin {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes arrivee {
+    from { opacity: 0; transform: translate(-40px, 40px) scale(0.4); }
+  }
+  @keyframes smash {
+    0% { stroke-dashoffset: 0.12; opacity: 1; }
+    5.7% { stroke-dashoffset: -1; opacity: 1; }
+    5.71%, 100% { stroke-dashoffset: -1; opacity: 0; }
   }
   @keyframes lueur {
     from { opacity: 0.55; }
