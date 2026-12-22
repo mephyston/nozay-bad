@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { ListRow, ListSearchField, ListView, TONE_CLASS } from '@nba/ui';
   import { Users } from '@lucide/svelte';
   import type { Roster } from '../dto';
@@ -8,7 +9,17 @@
    * Les inscrits d'une soirée blackminton (RF-BLK-002) : chaque groupe sous celui qui l'a
    * ouvert, comme l'accueil les encaissera. Les équipes ont leur propre onglet.
    */
-  let { roster, onOpenGroup }: { roster: Roster; /** Appui sur un joueur : l'accueil de son groupe. */ onOpenGroup?: (leadId: number) => void } = $props();
+  let {
+    roster,
+    onOpenGroup,
+    actions
+  }: {
+    roster: Roster;
+    /** Appui sur un joueur : l'accueil de son groupe. */
+    onOpenGroup?: (leadId: number) => void;
+    /** Les boutons de l'écran, au bout de la recherche et du filtre sur grand écran. */
+    actions?: Snippet;
+  } = $props();
 
   let terme = $state('');
   const groupes = $derived(filterGroups(roster.groups, terme));
@@ -45,14 +56,15 @@
   {/if}
 
   <section class="space-y-3">
-    <ListSearchField placeholder="Chercher un nom, une adresse, une équipe" bind:value={terme} />
+    <div class="flex flex-col gap-3 md:flex-row md:items-center">
+    <div class="md:flex-1"><ListSearchField placeholder="Chercher un nom, une adresse, une équipe" bind:value={terme} /></div>
     <!-- Des pastilles plutôt que des segments : chacune porte la couleur des lignes qu'elle garde. -->
-    <div class="grid grid-cols-3 gap-2" role="group" aria-label="Filtrer par paiement">
+    <div class="grid grid-cols-3 gap-2 md:flex" role="group" aria-label="Filtrer par paiement">
       {#each filtres as f (f.value)}
         <button
           type="button"
           aria-pressed={statut === f.value}
-          class="flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-medium whitespace-nowrap transition-colors {statut === f.value ? 'bg-foreground text-background border-foreground' : 'bg-card hover:bg-muted'}"
+          class="flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2 text-sm md:px-4 font-medium whitespace-nowrap transition-colors {statut === f.value ? 'bg-foreground text-background border-foreground' : 'bg-card hover:bg-muted'}"
           onclick={() => (statut = f.value)}
         >
           {#if f.point}<span class="size-2.5 rounded-full {f.point}" aria-hidden="true"></span>{/if}
@@ -60,6 +72,8 @@
           <span class="tabular-nums {statut === f.value ? 'opacity-70' : 'text-muted-foreground'}">{f.count}</span>
         </button>
       {/each}
+    </div>
+    {@render actions?.()}
     </div>
     <ListView
       items={lignes}

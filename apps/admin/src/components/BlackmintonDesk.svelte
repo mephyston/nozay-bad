@@ -68,17 +68,17 @@
   }
 </script>
 
-{#if canWrite && !roster.closed}
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <Button class="hidden md:inline-flex" onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>
-    {#if message}<p role="status" class="text-muted-foreground text-sm">{message}</p>{/if}
-  </div>
-{/if}
+{#if message}<p role="status" class="text-muted-foreground mb-4 text-sm">{message}</p>{/if}
 
 <RegistrationsRoster
   {roster}
   onOpenGroup={canWrite || canCollect ? (id) => { leadId = id; accueil = true; } : undefined}
-/>
+>
+  {#snippet actions()}
+    <!-- Sur téléphone, l'action vit dans le bouton rond de la barre du bas. -->
+    {#if canWrite && !roster.closed}<Button class="hidden md:inline-flex" onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>{/if}
+  {/snippet}
+</RegistrationsRoster>
 
 {#if groupe}
   <DeskSheet
