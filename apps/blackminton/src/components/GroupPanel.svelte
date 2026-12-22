@@ -62,6 +62,5 @@
     <TeamWishChoice bind:value={wish} disabled={!open || busy} onchange={choisir} />
     {#if saved}<p role="status" class="text-success text-sm">Choix enregistré.</p>{/if}
   {/if}
-  {#if !mine.team}<p class="text-muted-foreground text-xs">Le nom de votre équipe apparaîtra ici dès que les organisateurs auront formé les équipes.</p>{/if}
   {#if error}<ErrorAlert message={error} />{/if}
 </section>
