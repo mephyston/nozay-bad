@@ -38,7 +38,8 @@ export const blackmintonEveningsTable = sqliteTable('blackminton_evenings', {
   tournamentEndsAt: text('tournament_ends_at').notNull().default('22:30'),
   /**
    * Début des finales de classement : plus aucun match de poule ne commence après. Vide, la
-   * fin du tournoi moins 20 minutes. « Lancer les finales maintenant » y pose l'heure du clic.
+   * fin du tournoi moins 20 minutes. « Lancer les finales maintenant » y pose le moment du clic, daté
+   * (« 2027-01-16T21:40 »), pour qu'il vaille même un autre jour.
    */
   finalsAt: text('finals_at'),
   /**

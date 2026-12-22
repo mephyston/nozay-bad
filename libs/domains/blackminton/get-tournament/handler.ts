@@ -14,8 +14,8 @@ export async function getTournament(db: Db, event: EventInfo | null | undefined,
   const repo = new TournamentRepository();
   const tournament = await repo.find(db, evening.id);
   const closed = evening.closedAt != null;
-  const horaire = finalsSchedule(evening);
-  const schedule = { ...horaire, finalsAtLocal: `${evening.event.startsAt.slice(0, 10)}T${horaire.finalsAt}` };
+  const { finalsAt, lastPoolStart, finalsAtLocal } = finalsSchedule(evening, evening.event.startsAt.slice(0, 10));
+  const schedule = { finalsAt, lastPoolStart, finalsAtLocal };
 
   if (!tournament) {
     const teams = tournamentTeams(await loadLineup(db, evening.id));

@@ -14,7 +14,7 @@ export interface TournamentEvening extends TournamentTimes {
 }
 
 /** L'heure, ce jour-là, après laquelle plus aucun match de poule ne commence (« 2027-01-16T21:58 »). */
-export const poolDeadline = (e: TournamentEvening) => `${e.event.startsAt.slice(0, 10)}T${finalsSchedule(e).lastPoolStart}`;
+export const poolDeadline = (e: TournamentEvening) => finalsSchedule(e, e.event.startsAt.slice(0, 10)).poolDeadline;
 
 /** Les matchs de poule peuvent-ils encore commencer ? */
 export const poolOpen = (e: TournamentEvening, now: Date) => parisNow(now) < poolDeadline(e);

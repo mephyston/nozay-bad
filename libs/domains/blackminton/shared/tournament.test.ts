@@ -12,8 +12,10 @@ describe('format du tournoi (RF-BLK-006)', () => {
 
   it('fixe les finales 20 min avant la fin, et le dernier match de poule une durée de match avant', () => {
     const soiree = { tournamentStartsAt: '20:00', tournamentEndsAt: '22:30', finalsAt: null, matchMinutes: 12 };
-    expect(finalsSchedule(soiree)).toEqual({ finalsAt: '22:10', lastPoolStart: '21:58' });
-    expect(finalsSchedule({ ...soiree, finalsAt: '21:30' })).toEqual({ finalsAt: '21:30', lastPoolStart: '21:18' });
+    expect(finalsSchedule(soiree, '2027-01-16')).toEqual({ finalsAt: '22:10', lastPoolStart: '21:58', finalsAtLocal: '2027-01-16T22:10', poolDeadline: '2027-01-16T21:58' });
+    expect(finalsSchedule({ ...soiree, finalsAt: '21:30' })).toMatchObject({ finalsAt: '21:30', lastPoolStart: '21:18' });
+    // Lancées par le bouton un autre jour, peu après minuit : la date du clic l'emporte.
+    expect(finalsSchedule({ ...soiree, finalsAt: '2026-12-22T00:05' }, '2027-01-16')).toMatchObject({ finalsAtLocal: '2026-12-22T00:05', poolDeadline: '2026-12-21T23:53' });
     // 10 rotations sur 7 terrains : 16 équipes jouent environ 7 matchs, 8 équipes (4 terrains) environ 9.
     expect(estimatedMatchesPerTeam(16, 7, soiree)).toBe(7);
     expect(estimatedMatchesPerTeam(8, 7, soiree)).toBe(9);

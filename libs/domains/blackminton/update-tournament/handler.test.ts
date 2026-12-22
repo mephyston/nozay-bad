@@ -25,7 +25,7 @@ describe('lancer les finales maintenant (RF-BLK-006)', () => {
   it('arrête les matchs de poule et tire les finales quand les matchs en cours ont leur score', async () => {
     await expect(updateTournament(db, EVENT, { startFinals: true }, SOIR)).rejects.toMatchObject({ status: 404 });
     await launchTournament(db, EVENT, { launchedBy: 'o' }, NOW);
-    expect(await updateTournament(db, EVENT, { startFinals: true }, SOIR)).toEqual({ finalsAt: '20:30', scheduled: null });
+    expect(await updateTournament(db, EVENT, { startFinals: true }, SOIR)).toEqual({ finalsAt: '2027-01-16T20:30', scheduled: null });
     const vue = await getTournament(db, EVENT, SOIR);
     expect(vue.launched && vue.poolClosed).toBe(true);
     const enCours = (await d1.prepare('SELECT id FROM blackminton_matches WHERE score_a IS NULL').all<{ id: number }>()).results;

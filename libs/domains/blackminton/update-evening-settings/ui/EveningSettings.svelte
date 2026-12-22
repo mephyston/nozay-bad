@@ -58,7 +58,7 @@
     prixTournoi = s.tournamentPriceCents / 100;
     prixDeux = s.bothPriceCents / 100;
     [libreDebut, libreFin, tournoiDebut, tournoiFin] = [s.freePlayStartsAt, s.freePlayEndsAt, s.tournamentStartsAt, s.tournamentEndsAt];
-    finales = s.finalsAt ?? '';
+    finales = s.finalsAt?.slice(-5) ?? '';
     ouverture = s.registrationOpensAt ?? '';
     cloture = s.registrationClosesAt ?? '';
     limiteSurPlace = s.onsiteLimitAt;

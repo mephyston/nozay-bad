@@ -46,18 +46,25 @@ const hhmm = (m: number) => `${String(Math.floor(Math.max(0, m) / 60)).padStart(
 export interface TournamentTimes {
   tournamentStartsAt: string;
   tournamentEndsAt: string;
+  /** « HH:MM » réglé, ou « AAAA-MM-JJTHH:MM » posé par « Lancer les finales maintenant ». */
   finalsAt: string | null;
   matchMinutes: number;
 }
 
+/** « 2027-01-16T22:10 » décalé de `delta` minutes, sans fuseau : la date suit si l'on passe minuit. */
+const decaler = (local: string, delta: number) => new Date(Date.parse(`${local}:00Z`) + delta * 60_000).toISOString().slice(0, 16);
+
 /**
  * L'horaire du tournoi (RF-BLK-006) : les finales commencent à l'heure réglée, ou 20 minutes
  * avant la fin ; aucun match de poule ne commence moins d'une durée de match avant elles, pour
- * qu'elles partent à l'heure. Heures locales « HH:MM ».
+ * qu'elles partent à l'heure. `day` : le jour de la soirée, « AAAA-MM-JJ ». Rend les heures
+ * « HH:MM » et les mêmes moments datés, en heure locale. Une heure des finales posée par le bouton
+ * porte sa date : elle vaut même un autre jour (essai, soirée qui déborde après minuit).
  */
-export function finalsSchedule(t: TournamentTimes): { finalsAt: string; lastPoolStart: string } {
-  const finalsAt = t.finalsAt ?? hhmm(minutes(t.tournamentEndsAt) - FINALS_MARGIN_MINUTES);
-  return { finalsAt, lastPoolStart: hhmm(minutes(finalsAt) - t.matchMinutes) };
+export function finalsSchedule(t: TournamentTimes, day = '2000-01-01') {
+  const finalsAtLocal = t.finalsAt?.includes('T') ? t.finalsAt : `${day}T${t.finalsAt ?? hhmm(minutes(t.tournamentEndsAt) - FINALS_MARGIN_MINUTES)}`;
+  const poolDeadline = decaler(finalsAtLocal, -t.matchMinutes);
+  return { finalsAt: finalsAtLocal.slice(11), lastPoolStart: poolDeadline.slice(11), finalsAtLocal, poolDeadline };
 }
 
 /** La part des terrains réellement occupée : les matchs s'enchaînent, mais jamais sans trou. */

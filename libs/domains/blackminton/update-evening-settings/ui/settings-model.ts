@@ -57,7 +57,7 @@ export function resumes(
     {
       group: 'schedule',
       title: 'Horaires',
-      subtitle: `Jeu libre ${heure(s.freePlayStartsAt)}–${heure(s.freePlayEndsAt)} · Tournoi ${heure(s.tournamentStartsAt)}–${heure(s.tournamentEndsAt)}${s.finalsAt ? ` · finales à ${heure(s.finalsAt)}` : ''}`
+      subtitle: `Jeu libre ${heure(s.freePlayStartsAt)}–${heure(s.freePlayEndsAt)} · Tournoi ${heure(s.tournamentStartsAt)}–${heure(s.tournamentEndsAt)}${s.finalsAt ? ` · finales à ${heure(s.finalsAt.slice(-5))}` : ''}`
     },
     {
       group: 'registrations',
