@@ -37,8 +37,9 @@ export class TournamentRepository {
   }
 
   /**
-   * Le passage du tour `from` au tour `to`, à mettre en tête d'un lot : il ne prend que si le
-   * tournoi en est encore à `from`, et pose le jeton dont les matchs du tour dépendent.
+   * Le passage de l'appariement `from` au suivant `to`, à mettre en tête d'un lot : il ne prend
+   * que si le tournoi en est encore à `from`, et pose le jeton dont les nouveaux matchs dépendent.
+   * Deux scores saisis au même instant n'apparient pas deux fois les mêmes équipes.
    */
   advance(db: Db, eveningId: number, from: number, to: number, token: string) {
     return db.update(tournaments).set({ currentRound: to, drawToken: token })
@@ -47,16 +48,17 @@ export class TournamentRepository {
   }
 
   /**
-   * Les matchs d'un tour, chacun gardé par le jeton du tirage : un tirage concurrent qui a
-   * perdu la course n'insère rien. Les premiers matchs prennent les terrains ; un match contre
-   * une équipe retirée est perdu 21-0 d'office et n'occupe aucun terrain.
+   * Les matchs d'un appariement, chacun gardé par son jeton : un appariement concurrent qui a
+   * perdu la course n'insère rien. Les premiers prennent les terrains libres (`freeCourts`), les
+   * autres attendent qu'un terrain se libère. Un match contre une équipe retirée (une finale) est
+   * perdu 21-0 d'office et n'occupe aucun terrain.
    */
-  insertRound(db: Db, eveningId: number, round: number, token: string, pairs: Pairing[], courts: number, withdrawn: Set<number>) {
-    let court = 0;
+  insertMatches(db: Db, eveningId: number, round: number, token: string, pairs: Pairing[], freeCourts: number[], withdrawn: Set<number>) {
+    const terrains = [...freeCourts];
     return pairs.map((p, i) => {
       const forfeit = withdrawn.has(p.teamAId) || withdrawn.has(p.teamBId);
       const [scoreA, scoreB] = !forfeit ? [null, null] : withdrawn.has(p.teamAId) ? [0, 21] : [21, 0];
-      const onCourt = !forfeit && court < courts ? ++court : null;
+      const onCourt = !forfeit ? (terrains.shift() ?? null) : null;
       const v = <T>(value: T, column: string) => sql<T>`${value}`.as(column);
       return db.insert(matches).select(
         db
@@ -86,24 +88,31 @@ export class TournamentRepository {
    * Le forfait d'une équipe retirée sur un match pas encore joué : 21-0 pour l'adversaire, et le
    * terrain passe au match suivant. Gardé : un score saisi entre-temps reste.
    */
-  forfeit(db: Db, match: MatchRow, withdrawnTeamId: number) {
+  forfeit(db: Db, match: MatchRow, withdrawnTeamId: number, poolOpen: boolean) {
     const lost = match.teamAId === withdrawnTeamId;
     const pending = sql`EXISTS (SELECT 1 FROM blackminton_matches WHERE id = ${match.id} AND score_a IS NULL)`;
     return [
-      ...(match.court !== null ? [this.passCourt(db, match.eveningId, match.round, match.court, pending)] : []),
+      ...(match.court !== null ? [this.passCourt(db, match.eveningId, match.court, poolOpen, pending)] : []),
       db.update(matches).set({ scoreA: lost ? 0 : 21, scoreB: lost ? 21 : 0, forfeit: true, scoredBy: 'forfait' })
         .where(and(eq(matches.id, match.id), sql`${matches.scoreA} IS NULL`))
     ];
   }
 
   /**
-   * Le terrain libéré passe au premier match du tour qui en attend un. `when` : une garde de
-   * plus, pour ne le passer que si l'écriture qui le libère a pris.
+   * Le terrain libéré passe au match qui attend depuis le plus longtemps : le premier apparié.
+   * Passé l'heure du dernier match de poule (`poolOpen` faux), seule une finale le prend.
+   * `when` : une garde de plus, pour ne le passer que si l'écriture qui le libère a pris.
    */
-  passCourt(db: Db, eveningId: number, round: number, court: number, when?: SQL) {
+  passCourt(db: Db, eveningId: number, court: number, poolOpen: boolean, when?: SQL) {
+    const finale = poolOpen ? sql`` : sql` AND final_rank IS NOT NULL`;
     return db.update(matches).set({ court }).where(and(
-      sql`${matches.id} = (SELECT id FROM blackminton_matches WHERE evening_id = ${eveningId} AND round = ${round} AND court IS NULL AND score_a IS NULL ORDER BY position LIMIT 1)`,
+      sql`${matches.id} = (SELECT id FROM blackminton_matches WHERE evening_id = ${eveningId} AND court IS NULL AND score_a IS NULL${finale} ORDER BY round, position LIMIT 1)`,
       when
     ));
+  }
+
+  /** Les matchs de poule qui attendaient un terrain, annulés : l'heure des finales approche, ils ne commenceront pas. */
+  cancelWaiting(db: Db, eveningId: number) {
+    return db.delete(matches).where(and(eq(matches.eveningId, eveningId), sql`${matches.court} IS NULL AND ${matches.scoreA} IS NULL AND ${matches.finalRank} IS NULL`));
   }
 }

@@ -3,13 +3,14 @@ import { sql } from 'drizzle-orm';
 import { blackmintonEveningsTable, blackmintonTeamsTable } from './schema';
 
 /**
- * Le tournoi d'une soirée (RF-BLK-006, RF-BLK-007) : deux poules qui s'affrontent, des tours
- * tirés au fil des résultats, puis des finales de classement.
+ * Le tournoi d'une soirée (RF-BLK-006, RF-BLK-007) : une poule unique, des matchs
+ * appariés au fil des résultats, puis des finales de classement.
  *
  * Fichier séparé de `schema.ts` et ré-exporté par lui : le glob de drizzle-kit ne descend
  * qu'au `shared/schema.ts` de chaque domaine.
  */
 
+/** Une poule unique depuis RF-BLK-006 révisée : toutes les équipes sont en A, B n'est plus écrit. */
 export const POOLS = ['A', 'B'] as const;
 export type Pool = (typeof POOLS)[number];
 
@@ -17,14 +18,14 @@ export type Pool = (typeof POOLS)[number];
 export const blackmintonTournamentsTable = sqliteTable('blackminton_tournaments', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   eveningId: integer('evening_id').notNull().unique().references(() => blackmintonEveningsTable.id),
-  /** Le nombre de tours avant les finales ; l'organisateur le change jusqu'au tirage du dernier. */
+  /** Plus lu : l'ancien nombre de tours. C'est l'heure des finales qui borne les matchs de poule. */
   rounds: integer('rounds').notNull(),
-  /** Le dernier tour tiré ; `rounds + 1` = les finales. */
+  /** Le numéro du dernier appariement : il s'incrémente à chaque lot de matchs ajouté au planning. */
   currentRound: integer('current_round').notNull().default(1),
   /**
-   * Le jeton du dernier tirage. Le passage d'un tour au suivant le pose sous garde, et les
-   * matchs du tour n'entrent que s'il est le leur : deux derniers scores saisis au même
-   * instant ne tirent pas deux fois le même tour.
+   * Le jeton du dernier appariement. Le passage au suivant le pose sous garde, et les nouveaux
+   * matchs n'entrent que s'il est le leur : deux scores saisis au même instant n'apparient pas
+   * deux fois les mêmes équipes.
    */
   drawToken: text('draw_token').notNull(),
   launchedBy: text('launched_by').notNull(),
@@ -45,12 +46,13 @@ export const blackmintonEntriesTable = sqliteTable('blackminton_entries', {
   index('blackminton_entries_evening_idx').on(table.eveningId)
 ]);
 
-/** Un match en 21 points, d'un tour ou d'une finale de classement. L'équipe A est celle de la poule A. */
+/** Un match en 21 points : de poule, entre deux équipes d'une même poule, ou finale de classement, la poule A contre la poule B. */
 export const blackmintonMatchesTable = sqliteTable('blackminton_matches', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   eveningId: integer('evening_id').notNull().references(() => blackmintonEveningsTable.id),
+  /** L'appariement qui l'a créé : avec `position`, l'ordre de la file d'attente des terrains. */
   round: integer('round').notNull(),
-  /** L'ordre du match dans son tour : les premiers prennent les terrains. */
+  /** L'ordre du match dans son appariement. */
   position: integer('position').notNull(),
   /** Pour une finale : le rang disputé (1 = les deux premiers). */
   finalRank: integer('final_rank'),

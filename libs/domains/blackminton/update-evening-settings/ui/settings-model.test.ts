@@ -3,7 +3,7 @@ import { dateHeure, htmlVersTexte, resumes, texteVersHtml, type EveningSettingsL
 
 const S: EveningSettingsLike = {
   freePlayPriceCents: 500, tournamentPriceCents: 500, bothPriceCents: 800,
-  freePlayStartsAt: '17:30', freePlayEndsAt: '20:00', tournamentStartsAt: '20:00', tournamentEndsAt: '22:30',
+  freePlayStartsAt: '17:30', freePlayEndsAt: '20:00', tournamentStartsAt: '20:00', tournamentEndsAt: '22:30', finalsAt: null,
   registrationOpensAt: null, registrationClosesAt: null, effectiveClosesAt: '2027-01-15T23:59', registrationState: 'not_open',
   onsiteLimitAt: '19:45', courts: 7, matchMinutes: 12, revenueCategoryId: 3, rulesHtml: null
 };

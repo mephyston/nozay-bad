@@ -4,8 +4,13 @@ import { type Db } from '@nba/db';
 import { updateTournament } from './handler';
 import { EVENT, NOW, openRegistrations, presentTeams } from '../shared/test-fixtures';
 import { launchTournament } from '../launch-tournament/handler';
+import { recordScore } from '../record-score/handler';
+import { getTournament } from '../get-tournament/handler';
 
-describe('nombre de tours (RF-BLK-006)', () => {
+/** 20 h 30 à Paris, le soir du tournoi. */
+const SOIR = new Date('2027-01-16T19:30:00Z');
+
+describe('lancer les finales maintenant (RF-BLK-006)', () => {
   let db: Db;
   let d1: D1Database;
 
@@ -14,14 +19,20 @@ describe('nombre de tours (RF-BLK-006)', () => {
     db = setup.db;
     d1 = setup.mockD1 as unknown as D1Database;
     const eveningId = await openRegistrations(d1);
-    await presentTeams(d1, eveningId, 6);
+    await presentTeams(d1, eveningId, 4);
   });
 
-  it("se change dans la limite des adversaires possibles, jamais sous le tour en cours", async () => {
-    await expect(updateTournament(db, EVENT, { rounds: 2 }, NOW)).rejects.toMatchObject({ status: 404 });
-    await launchTournament(db, EVENT, { rounds: 2, launchedBy: 'o' }, NOW);
-    expect(await updateTournament(db, EVENT, { rounds: 3 }, NOW)).toEqual({ rounds: 3 });
-    await expect(updateTournament(db, EVENT, { rounds: 4 }, NOW)).rejects.toMatchObject({ status: 409 });
-    expect(await updateTournament(db, EVENT, { rounds: 1 }, NOW)).toEqual({ rounds: 1 });
+  it('arrête les matchs de poule et tire les finales quand les matchs en cours ont leur score', async () => {
+    await expect(updateTournament(db, EVENT, { startFinals: true }, SOIR)).rejects.toMatchObject({ status: 404 });
+    await launchTournament(db, EVENT, { launchedBy: 'o' }, NOW);
+    expect(await updateTournament(db, EVENT, { startFinals: true }, SOIR)).toEqual({ finalsAt: '20:30', scheduled: null });
+    const vue = await getTournament(db, EVENT, SOIR);
+    expect(vue.launched && vue.poolClosed).toBe(true);
+    const enCours = (await d1.prepare('SELECT id FROM blackminton_matches WHERE score_a IS NULL').all<{ id: number }>()).results;
+    const saisir = (id: number) => recordScore(db, EVENT, { matchId: id, scoreA: 21, scoreB: 15, scoredBy: 'o' }, SOIR);
+    // Plus de revanche : le premier score n'apparie rien.
+    expect((await saisir(enCours[0].id)).scheduled).toBeNull();
+    expect((await saisir(enCours[1].id)).scheduled).toEqual({ matches: 2, finals: true });
+    await expect(updateTournament(db, EVENT, { startFinals: true }, SOIR)).rejects.toMatchObject({ status: 409 });
   });
 });

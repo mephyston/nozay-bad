@@ -11,6 +11,7 @@ export interface EveningSettingsLike {
   freePlayEndsAt: string;
   tournamentStartsAt: string;
   tournamentEndsAt: string;
+  finalsAt: string | null;
   registrationOpensAt: string | null;
   registrationClosesAt: string | null;
   effectiveClosesAt: string;
@@ -56,7 +57,7 @@ export function resumes(
     {
       group: 'schedule',
       title: 'Horaires',
-      subtitle: `Jeu libre ${heure(s.freePlayStartsAt)}–${heure(s.freePlayEndsAt)} · Tournoi ${heure(s.tournamentStartsAt)}–${heure(s.tournamentEndsAt)}`
+      subtitle: `Jeu libre ${heure(s.freePlayStartsAt)}–${heure(s.freePlayEndsAt)} · Tournoi ${heure(s.tournamentStartsAt)}–${heure(s.tournamentEndsAt)}${s.finalsAt ? ` · finales à ${heure(s.finalsAt)}` : ''}`
     },
     {
       group: 'registrations',

@@ -7,7 +7,12 @@ import { launchTournament } from '../launch-tournament/handler';
 import { getTournament } from '../get-tournament/handler';
 import { withdrawTeam } from '../withdraw-team/handler';
 
-// Le parcours complet se teste ici : lancer, saisir, laisser l'outil tirer, finir.
+/** 22 h 05 à Paris le soir du tournoi : plus aucun match de poule ne commence après 21 h 58. */
+const TARD = new Date('2027-01-16T21:05:00Z');
+
+type Ligne = { id: number; a: number; b: number; court: number | null; rank: number | null };
+
+// Le parcours complet se teste ici : lancer, saisir, laisser l'outil apparier, finir.
 describe('saisie des scores et déroulé du tournoi (RF-BLK-006, RF-BLK-007)', () => {
   let db: Db;
   let d1: D1Database;
@@ -20,55 +25,75 @@ describe('saisie des scores et déroulé du tournoi (RF-BLK-006, RF-BLK-007)', (
     eveningId = await openRegistrations(d1);
   });
 
-  const enCours = async (round: number) =>
-    (await d1.prepare('SELECT id, team_a_id AS a, team_b_id AS b, court FROM blackminton_matches WHERE round = ? AND score_a IS NULL ORDER BY position').bind(round).all<{ id: number; a: number; b: number; court: number | null }>()).results;
-  const saisir = (matchId: number, scoreA = 21, scoreB = 15) => recordScore(db, EVENT, { matchId, scoreA, scoreB, scoredBy: 'orga@example.org' }, NOW);
+  /** Les matchs sans score, dans l'ordre de la file : ceux sur un terrain, puis ceux qui attendent. */
+  const ouverts = async () =>
+    (await d1.prepare('SELECT id, team_a_id AS a, team_b_id AS b, court, final_rank AS rank FROM blackminton_matches WHERE score_a IS NULL ORDER BY round, position').all<Ligne>()).results;
+  const tous = async () =>
+    (await d1.prepare('SELECT id, team_a_id AS a, team_b_id AS b, court, final_rank AS rank FROM blackminton_matches ORDER BY round, position').all<Ligne>()).results;
+  const saisir = (matchId: number, scoreA = 21, scoreB = 15, quand = NOW) => recordScore(db, EVENT, { matchId, scoreA, scoreB, scoredBy: 'orga@example.org' }, quand);
+  const lancer = () => launchTournament(db, EVENT, { launchedBy: 'o' }, NOW);
 
-  it('le dernier score tire le tour suivant, puis les finales, puis le classement final', async () => {
+  it('apparie les équipes libérées au fil des scores, puis les finales à l’heure, puis le classement final', async () => {
     await presentTeams(d1, eveningId, 4);
-    await launchTournament(db, EVENT, { rounds: 2, launchedBy: 'o' }, NOW);
-    const tour1 = await enCours(1);
-    expect((await saisir(tour1[0].id)).drawn).toBeNull();
-    expect((await saisir(tour1[1].id)).drawn).toBe(2);
-    // Personne ne rejoue un adversaire du tour 1.
-    const tour2 = await enCours(2);
-    for (const m of tour2) expect(tour1.some((x) => x.a === m.a && x.b === m.b)).toBe(false);
-    await saisir(tour2[0].id);
-    expect((await saisir(tour2[1].id)).drawn).toBe(3);
-    const finales = await enCours(3);
-    await saisir(finales[0].id);
-    await saisir(finales[1].id, 10, 21);
-    const view = await getTournament(db, EVENT, NOW);
+    await lancer();
+    const [m1, m2] = await ouverts();
+    // Les deux équipes libérées se sont déjà rencontrées, et d'autres restent à rencontrer : elles attendent.
+    expect((await saisir(m1.id)).scheduled).toBeNull();
+    // Le second score libère des adversaires inédits : deux matchs, aussitôt sur les terrains.
+    expect((await saisir(m2.id)).scheduled).toEqual({ matches: 2, finals: false });
+    const second = await ouverts();
+    expect(second.map((m) => m.court)).toEqual([1, 2]);
+    for (const m of second) expect([m1, m2].some((x) => x.a === m.a && x.b === m.b)).toBe(false);
+    // Passé l'heure du dernier match de poule : plus rien n'est apparié, les finales attendent le dernier score.
+    expect((await saisir(second[0].id, 21, 15, TARD)).scheduled).toBeNull();
+    expect((await saisir(second[1].id, 21, 15, TARD)).scheduled).toEqual({ matches: 2, finals: true });
+    const finales = await ouverts();
+    expect(finales.map((m) => m.rank)).toEqual([1, 2]);
+    await saisir(finales[0].id, 21, 15, TARD);
+    await saisir(finales[1].id, 10, 21, TARD);
+    const view = await getTournament(db, EVENT, TARD);
     expect(view.launched && view.stage).toBe('done');
     expect(view.launched && view.ranking?.map((r) => r.id)).toEqual([finales[0].a, finales[0].b, finales[1].b, finales[1].a]);
   });
 
-  it('libère le terrain pour le match suivant ; refuse un score faux et la correction après le tirage', async () => {
+  it('un match apparié attend un terrain ; passé l’heure, le terrain libéré ne lui revient plus et il est annulé', async () => {
     await d1.prepare('UPDATE blackminton_evenings SET courts = 2').run();
-    await presentTeams(d1, eveningId, 6);
-    await launchTournament(db, EVENT, { rounds: 2, launchedBy: 'o' }, NOW);
-    const tour1 = await enCours(1);
-    expect(tour1.map((m) => m.court)).toEqual([1, 2, null]);
-    await expect(saisir(tour1[0].id, 21, 21)).rejects.toThrow('Un match se gagne à 21, le perdant a moins de 21.');
-    await saisir(tour1[1].id);
-    expect((await enCours(1)).map((m) => m.court)).toEqual([1, 2]);
-    // Correction possible tant que le tour suivant n'est pas tiré.
-    await saisir(tour1[1].id, 12, 21);
-    await saisir(tour1[0].id);
-    await saisir(tour1[2].id);
-    await expect(saisir(tour1[1].id, 21, 3)).rejects.toThrow(/ne se corrige plus/);
+    await presentTeams(d1, eveningId, 8);
+    await lancer();
+    const premiers = await ouverts();
+    expect(premiers.map((m) => m.court)).toEqual([1, 2, null, null]);
+    await expect(saisir(premiers[0].id, 21, 21)).rejects.toThrow('Un match se gagne à 21, le perdant a moins de 21.');
+    await saisir(premiers[1].id);
+    // Le terrain 2 passe au match qui attend depuis le plus longtemps.
+    expect((await ouverts()).find((m) => m.id === premiers[2].id)?.court).toBe(2);
+    const view = await getTournament(db, EVENT, NOW);
+    expect(view.launched && view.onCourt.map((m) => m.court)).toEqual([1, 2]);
+    expect(view.launched && view.upcoming.map((m) => m.id)).toEqual([premiers[3].id]);
+    expect(view.launched && view.results.map((m) => m.id)).toEqual([premiers[1].id]);
+    await saisir(premiers[0].id, 21, 15, TARD);
+    expect((await ouverts()).map((m) => [m.id, m.court])).toEqual([[premiers[2].id, 2]]);
   });
 
-  it("une équipe retirée perd ses matchs 21-0 et n'est plus tirée", async () => {
+  it('un score se corrige à tout moment, même après de nouveaux appariements', async () => {
+    await presentTeams(d1, eveningId, 4);
+    await lancer();
+    const [m1, m2] = await ouverts();
+    await saisir(m1.id);
+    await saisir(m2.id);
+    await saisir(m1.id, 12, 21);
+    const score = await d1.prepare('SELECT score_a AS a, score_b AS b FROM blackminton_matches WHERE id = ?').bind(m1.id).first<{ a: number; b: number }>();
+    expect(score).toEqual({ a: 12, b: 21 });
+  });
+
+  it("une équipe retirée perd ses matchs 21-0 et n'est plus appariée", async () => {
     const [premiere] = await presentTeams(d1, eveningId, 4);
-    await launchTournament(db, EVENT, { rounds: 2, launchedBy: 'o' }, NOW);
+    await lancer();
     await withdrawTeam(db, EVENT, premiere, NOW);
-    const tour1 = await enCours(1);
-    expect(tour1).toHaveLength(1);
-    await saisir(tour1[0].id);
-    const tour2 = await enCours(2);
-    expect(tour2.some((m) => m.a === premiere || m.b === premiere)).toBe(false);
-    // Son match du tour 1, perdu par forfait, ne prend pas de score.
+    const restants = await ouverts();
+    expect(restants).toHaveLength(1);
+    await saisir(restants[0].id);
+    expect((await tous()).filter((m) => m.a === premiere || m.b === premiere)).toHaveLength(1);
+    // Son match, perdu par forfait, ne prend pas de score.
     const forfait = await d1.prepare('SELECT id FROM blackminton_matches WHERE forfeit = 1').first<{ id: number }>();
     await expect(saisir(forfait!.id)).rejects.toMatchObject({ status: 409 });
   });

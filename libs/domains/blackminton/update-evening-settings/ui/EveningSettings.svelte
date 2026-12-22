@@ -39,6 +39,7 @@
   let libreFin = $state('');
   let tournoiDebut = $state('');
   let tournoiFin = $state('');
+  let finales = $state('');
   let ouverture = $state('');
   let cloture = $state('');
   let limiteSurPlace = $state('');
@@ -57,6 +58,7 @@
     prixTournoi = s.tournamentPriceCents / 100;
     prixDeux = s.bothPriceCents / 100;
     [libreDebut, libreFin, tournoiDebut, tournoiFin] = [s.freePlayStartsAt, s.freePlayEndsAt, s.tournamentStartsAt, s.tournamentEndsAt];
+    finales = s.finalsAt ?? '';
     ouverture = s.registrationOpensAt ?? '';
     cloture = s.registrationClosesAt ?? '';
     limiteSurPlace = s.onsiteLimitAt;
@@ -78,7 +80,7 @@
       case 'prices':
         return { freePlayPriceCents: cents(prixLibre), tournamentPriceCents: cents(prixTournoi), bothPriceCents: cents(prixDeux) };
       case 'schedule':
-        return { freePlayStartsAt: libreDebut, freePlayEndsAt: libreFin, tournamentStartsAt: tournoiDebut, tournamentEndsAt: tournoiFin };
+        return { freePlayStartsAt: libreDebut, freePlayEndsAt: libreFin, tournamentStartsAt: tournoiDebut, tournamentEndsAt: tournoiFin, finalsAt: finales || null };
       case 'registrations':
         return { registrationOpensAt: ouverture || null, registrationClosesAt: cloture || null };
       case 'tournament':
@@ -143,6 +145,9 @@
     <FormField id="bm-libre-fin" label="Fin du jeu libre"><DateTimeField id="bm-libre-fin" label="Fin du jeu libre" type="time" bind:value={libreFin} /></FormField>
     <FormField id="bm-tournoi-debut" label="Début du tournoi"><DateTimeField id="bm-tournoi-debut" label="Début du tournoi" type="time" bind:value={tournoiDebut} /></FormField>
     <FormField id="bm-tournoi-fin" label="Fin du tournoi"><DateTimeField id="bm-tournoi-fin" label="Fin du tournoi" type="time" bind:value={tournoiFin} /></FormField>
+    <FormField id="bm-finales" label="Début des finales" hint="Vide : 20 min avant la fin du tournoi. Plus aucun match de poule ne commence une durée de match avant.">
+      <DateTimeField id="bm-finales" label="Début des finales" type="time" bind:value={finales} />
+    </FormField>
   {:else if groupe === 'registrations'}
     <FormField id="bm-ouverture" label="Ouverture" hint="Vide : les inscriptions en ligne ne sont pas ouvertes.">
       <DateTimeField id="bm-ouverture" label="Ouverture" type="datetime-local" bind:value={ouverture} />

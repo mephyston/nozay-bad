@@ -6,9 +6,9 @@ import { updateTournament } from './handler';
 import { eventIdParam, refuseInvalid } from '../shared/validation';
 import type { BlackmintonDeps } from '../shared/routes';
 
-const body = Type.Object({ rounds: Type.Integer({ minimum: 1, maximum: 30 }) });
+const body = Type.Object({ startFinals: Type.Literal(true) });
 
-/** Changer le nombre de tours (organisateurs). */
+/** Lancer les finales maintenant (organisateurs). */
 export const createUpdateTournamentRoute = ({ findEvent }: BlackmintonDeps) =>
   new Hono<{ Bindings: { DB: D1Database } }>().put(
     '/events/:eventId/tournament',

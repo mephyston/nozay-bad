@@ -37,6 +37,11 @@ export const blackmintonEveningsTable = sqliteTable('blackminton_evenings', {
   tournamentStartsAt: text('tournament_starts_at').notNull().default('20:00'),
   tournamentEndsAt: text('tournament_ends_at').notNull().default('22:30'),
   /**
+   * Début des finales de classement : plus aucun match de poule ne commence après. Vide, la
+   * fin du tournoi moins 20 minutes. « Lancer les finales maintenant » y pose l'heure du clic.
+   */
+  finalsAt: text('finals_at'),
+  /**
    * Ouverture et clôture des inscriptions en ligne, en date-heure locale
    * (« 2027-01-15T23:59 »). Ouverture vide : les inscriptions ne sont pas ouvertes.
    * Clôture vide : la veille de la soirée à 23h59.
@@ -175,7 +180,7 @@ export const blackmintonCardAttemptsTable = sqliteTable('blackminton_card_attemp
   index('blackminton_card_attempts_status_idx').on(table.status)
 ]);
 
-/** Le tournoi : poules, tours et matchs, ré-exportés depuis `tournament-schema.ts`. */
+/** Le tournoi : poule, inscrits et matchs, ré-exportés depuis `tournament-schema.ts`. */
 export * from './tournament-schema';
 
 /** Les passes de l'espace adhérent vers le portail, ré-exportés depuis `pass-schema.ts`. */

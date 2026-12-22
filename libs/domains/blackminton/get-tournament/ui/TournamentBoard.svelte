@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CollapsibleSection, Select, uiConfirm } from '@nba/ui';
+  import { Button, CollapsibleSection, uiConfirm } from '@nba/ui';
   import type { MatchView, StandingView, TournamentView } from '../dto';
   import { relayWrite } from '../../shared/relay-api';
   import LaunchPanel from './LaunchPanel.svelte';
@@ -8,8 +8,9 @@
   import StandingsTable from './StandingsTable.svelte';
 
   /**
-   * L'onglet « Tournoi » de l'admin (RF-BLK-006, RF-BLK-007) : le lancement, puis le tour en
-   * cours terrain par terrain avec la saisie des scores, les deux poules, les finales.
+   * L'onglet « Tournoi » de l'admin (RF-BLK-006, RF-BLK-007) : le lancement, puis les matchs
+   * terrain par terrain avec la saisie des scores, la file des matchs à suivre, les poules, les
+   * finales. Chaque score apparie aussitôt les équipes qui se libèrent.
    */
   let { eventId, tournament, canWrite = false, endpoint, onReload }: { eventId: number; tournament: TournamentView; canWrite?: boolean; endpoint: string; onReload: () => Promise<void> } = $props();
 
@@ -20,9 +21,7 @@
 
   const ecrire = $derived(canWrite && !tournament.closed);
   const live = $derived(tournament.launched ? tournament : null);
-  const courant = $derived(live?.history.find((r) => r.round === live.currentRound) ?? null);
-  const passes = $derived(live?.history.filter((r) => r.round !== live.currentRound) ?? []);
-  const titre = $derived(!live ? '' : live.stage === 'rounds' ? `Tour ${live.currentRound} sur ${live.rounds}` : live.stage === 'finals' ? 'Finales de classement' : 'Tournoi terminé');
+  const titre = $derived(!live ? '' : live.stage === 'pool' ? 'Matchs de poule' : live.stage === 'finals' ? 'Finales de classement' : 'Tournoi terminé');
 
   function ouvrir(m: MatchView) {
     if (!ecrire || m.forfeit) return;
@@ -41,8 +40,15 @@
     }
   }
 
+  const heure = (hhmm: string) => hhmm.replace(':', ' h ');
+
+  async function lancerFinales() {
+    const ok = await uiConfirm({ title: 'Lancer les finales maintenant ?', description: 'Plus aucun match de poule ne commence, les matchs qui attendaient un terrain sont annulés. Les finales sont tirées dès que les matchs en cours ont leur score.', confirmLabel: 'Lancer les finales' });
+    if (ok) await agir({ action: 'startFinals' }, 'Les finales partiront dès que les matchs en cours seront terminés.');
+  }
+
   async function retirer(team: StandingView) {
-    const ok = await uiConfirm({ title: `Retirer « ${team.name} » ?`, description: "Ses matchs restants sont perdus 21-0 et elle n'est plus tirée. C'est sans retour.", confirmLabel: 'Retirer', destructive: true });
+    const ok = await uiConfirm({ title: `Retirer « ${team.name} » ?`, description: "Ses matchs restants sont perdus 21-0 et elle n'est plus appariée. C'est sans retour.", confirmLabel: 'Retirer', destructive: true });
     if (ok) await agir({ action: 'withdraw', teamId: team.id }, `« ${team.name} » est retirée du tournoi.`);
   }
 </script>
@@ -53,13 +59,11 @@
   <div class="space-y-6">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-lg font-semibold">{titre}</h2>
-      {#if ecrire && live.stage === 'rounds'}
-        <label class="flex items-center gap-2 text-sm">
-          Tours avant les finales
-          <div class="w-20 shrink-0"><Select value={String(live.rounds)} onchange={(e: Event) => agir({ action: 'setRounds', rounds: Number((e.currentTarget as HTMLSelectElement).value) }, 'Nombre de tours enregistré.')}>
-            {#each Array.from({ length: live.maxRounds - live.currentRound + 1 }, (_, i) => live.currentRound + i) as n (n)}<option value={String(n)}>{n}</option>{/each}
-          </Select></div>
-        </label>
+      {#if live.stage === 'pool'}
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="text-muted-foreground">{live.poolClosed ? 'Plus de nouveau match de poule' : `Matchs de poule jusqu'à ${heure(live.lastPoolStart)}`} · finales à {heure(live.finalsAt)}</span>
+          {#if ecrire && !live.poolClosed}<Button variant="outline" size="sm" onclick={lancerFinales}>Lancer les finales maintenant</Button>{/if}
+        </div>
       {/if}
     </header>
     {#if message}<p role="status" class="text-success text-sm">{message}</p>{/if}
@@ -74,28 +78,40 @@
       </section>
     {/if}
 
-    {#if courant}
+    {#if live.onCourt.length > 0}
       <section class="space-y-2">
-        <h3 class="font-semibold">{courant.final ? 'Finales' : `Tour ${courant.round}`}</h3>
-        <MatchList matches={courant.matches} onPick={ecrire ? ouvrir : undefined} />
-        {#if courant.resting.length > 0}<p class="text-muted-foreground text-sm">Au repos : {courant.resting.map((t) => t.name).join(', ')}.</p>{/if}
+        <h3 class="font-semibold">Sur les terrains</h3>
+        <MatchList matches={live.onCourt} onPick={ecrire ? ouvrir : undefined} />
       </section>
     {/if}
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <StandingsTable title="Poule A" standings={live.pools.A} onWithdraw={ecrire ? retirer : undefined} />
-      <StandingsTable title="Poule B" standings={live.pools.B} onWithdraw={ecrire ? retirer : undefined} />
-    </div>
+    {#if live.upcoming.length > 0 || live.waiting.length > 0}
+      <section class="space-y-2">
+        <h3 class="font-semibold">À suivre</h3>
+        {#if live.upcoming.length > 0}<MatchList matches={live.upcoming} onPick={ecrire ? ouvrir : undefined} />{/if}
+        {#if live.waiting.length > 0}<p class="text-muted-foreground text-sm">En attente d'un adversaire : {live.waiting.map((t) => t.name).join(', ')}.</p>{/if}
+      </section>
+    {/if}
 
-    {#each passes as r (r.round)}
-      <CollapsibleSection title={r.final ? 'Finales' : `Tour ${r.round}`} badge={r.matches.length}>
-        <MatchList matches={r.matches} />
+    {#if live.finals.length > 0 && !live.ranking}
+      <section class="space-y-2">
+        <h3 class="font-semibold">Finales</h3>
+        <MatchList matches={live.finals} onPick={ecrire ? ouvrir : undefined} />
+      </section>
+    {/if}
+
+    <StandingsTable title="Classement" standings={live.standings} onWithdraw={ecrire ? retirer : undefined} />
+
+    {#if live.results.length > 0}
+      <CollapsibleSection title="Résultats" badge={live.results.length}>
+        <!-- Un score saisi se corrige ici à tout moment : le classement se recalcule. -->
+        <MatchList matches={live.results} onPick={ecrire ? ouvrir : undefined} />
       </CollapsibleSection>
-    {/each}
+    {/if}
   </div>
   {#if match}
-    <ScoreSheet bind:open={saisie} {eventId} {match} {endpoint} onSaved={async (drawn) => {
-      message = drawn ? (drawn > live.rounds ? 'Dernier score du tour : les finales sont tirées.' : `Dernier score du tour : le tour ${drawn} est tiré.`) : 'Score enregistré.';
+    <ScoreSheet bind:open={saisie} {eventId} {match} {endpoint} onSaved={async (planning) => {
+      message = !planning ? 'Score enregistré.' : planning.finals ? 'Plus aucun match de poule possible : les finales sont tirées.' : `Score enregistré : ${planning.matches} nouveau${planning.matches > 1 ? 'x' : ''} match${planning.matches > 1 ? 's' : ''} au planning.`;
       await onReload();
     }} />
   {/if}

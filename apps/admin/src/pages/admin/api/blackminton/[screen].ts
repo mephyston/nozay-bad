@@ -10,7 +10,7 @@ import { creerRelais, identifiant, Refus, type Ecran } from '../../../../lib/rel
 
 const REGLAGES = [
   'freePlayPriceCents', 'tournamentPriceCents', 'bothPriceCents',
-  'freePlayStartsAt', 'freePlayEndsAt', 'tournamentStartsAt', 'tournamentEndsAt',
+  'freePlayStartsAt', 'freePlayEndsAt', 'tournamentStartsAt', 'tournamentEndsAt', 'finalsAt',
   'registrationOpensAt', 'registrationClosesAt', 'onsiteLimitAt', 'courts', 'matchMinutes',
   'revenueCategoryId', 'rulesHtml'
 ] as const;
@@ -209,7 +209,7 @@ export const ECRANS: Record<string, Ecran> = {
       }
     }
   },
-  // Le tournoi (RF-BLK-006, RF-BLK-007) : lancement, tours, scores, finales.
+  // Le tournoi (RF-BLK-006, RF-BLK-007) : lancement, scores, lancement des finales.
   tournament: {
     feature: 'blackminton',
     permission: 'blackminton:evenings:read',
@@ -225,15 +225,15 @@ export const ECRANS: Record<string, Ecran> = {
         route: (data) => ({
           chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/tournament`,
           method: 'POST',
-          body: data.rounds === undefined ? {} : { rounds: identifiant(data.rounds, 'de tours') }
+          body: {}
         })
       },
-      setRounds: {
+      startFinals: {
         permission: 'blackminton:evenings:write',
         route: (data) => ({
           chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/tournament`,
           method: 'PUT',
-          body: { rounds: identifiant(data.rounds, 'de tours') }
+          body: { startFinals: true }
         })
       },
       score: {

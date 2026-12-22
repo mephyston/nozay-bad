@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { FormField, FormSheet, Input } from '@nba/ui';
   import type { MatchView } from '../dto';
+  import type { Scheduled } from '../../shared/tournament-advance';
   import { relayWrite } from '../../shared/relay-api';
 
   /** La saisie du score final d'un match (RF-BLK-007) : un vainqueur à 21, un perdant de 0 à 20. */
@@ -11,7 +12,7 @@
     match,
     endpoint,
     onSaved
-  }: { open?: boolean; eventId: number; match: MatchView; endpoint: string; onSaved: (drawn: number | null) => void } = $props();
+  }: { open?: boolean; eventId: number; match: MatchView; endpoint: string; onSaved: (scheduled: Scheduled | null) => void } = $props();
 
   let a = $state('');
   let b = $state('');
@@ -35,9 +36,9 @@
     busy = true;
     error = '';
     try {
-      const out = await relayWrite<{ drawn: number | null }>(endpoint, { action: 'score', eventId, matchId: match.id, scoreA: Number(a), scoreB: Number(b) });
+      const out = await relayWrite<{ scheduled: Scheduled | null }>(endpoint, { action: 'score', eventId, matchId: match.id, scoreA: Number(a), scoreB: Number(b) });
       open = false;
-      onSaved(out.drawn);
+      onSaved(out.scheduled);
     } catch (e) {
       error = e instanceof Error ? e.message : "L'enregistrement a échoué.";
     } finally {

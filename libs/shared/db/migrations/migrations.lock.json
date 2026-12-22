@@ -59,6 +59,7 @@
     "0055_blackminton_card_attempts.sql": "dc360734e2038cef",
     "0056_blackminton_tournament.sql": "cb225b09a4e841f9",
     "0057_blackminton_team_wish.sql": "9bd91b860182b6d6",
-    "0058_blackminton_member_passes.sql": "05387d8a715aece4"
+    "0058_blackminton_member_passes.sql": "05387d8a715aece4",
+    "0059_blackminton_finals_at.sql": "4436c70004e2fa3a"
   }
 }

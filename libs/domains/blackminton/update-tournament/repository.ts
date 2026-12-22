@@ -1,15 +1,15 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { type Db } from '@nba/db';
-import { blackmintonTournamentsTable } from '../shared/tournament-schema';
+import { blackmintonEveningsTable } from '../shared/schema';
 
-const t = blackmintonTournamentsTable;
+const e = blackmintonEveningsTable;
 
 export class UpdateTournamentRepository {
-  /** Gardé : le tour en cours n'a pas dépassé le nouveau nombre, et les finales ne sont pas tirées. */
-  async setRounds(db: Db, eveningId: number, rounds: number): Promise<boolean> {
-    const rows = await db.update(t).set({ rounds })
-      .where(and(eq(t.eveningId, eveningId), sql`${t.currentRound} <= ${rounds}`, sql`${t.currentRound} <= ${t.rounds}`))
-      .returning({ id: t.id });
+  /** L'heure des finales, gardée : elles ne sont pas encore tirées. */
+  async setFinalsAt(db: Db, eveningId: number, finalsAt: string): Promise<boolean> {
+    const rows = await db.update(e).set({ finalsAt })
+      .where(and(eq(e.id, eveningId), sql`NOT EXISTS (SELECT 1 FROM blackminton_matches WHERE evening_id = ${eveningId} AND final_rank IS NOT NULL)`))
+      .returning({ id: e.id });
     return rows.length === 1;
   }
 }

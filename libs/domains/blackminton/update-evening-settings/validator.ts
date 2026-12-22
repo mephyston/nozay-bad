@@ -12,6 +12,7 @@ export const updateEveningSettingsSchema = Type.Object({
   freePlayEndsAt: Type.Optional(Type.String({ pattern: TIME })),
   tournamentStartsAt: Type.Optional(Type.String({ pattern: TIME })),
   tournamentEndsAt: Type.Optional(Type.String({ pattern: TIME })),
+  finalsAt: Type.Optional(Type.Union([Type.String({ pattern: TIME }), Type.Null()])),
   registrationOpensAt: Type.Optional(Type.Union([Type.String({ pattern: DATETIME }), Type.Null()])),
   registrationClosesAt: Type.Optional(Type.Union([Type.String({ pattern: DATETIME }), Type.Null()])),
   onsiteLimitAt: Type.Optional(Type.String({ pattern: TIME })),
