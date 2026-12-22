@@ -96,10 +96,14 @@ describe("autorisation de l'API", () => {
       expect((await callAs(asPortal, '/buvette/items')).status).toBe(403);
     });
 
-    it("ni la caisse, ni la buvette, ni le site n'atteignent le portail", async () => {
+    it("ni la caisse ni la buvette n'atteignent le portail", async () => {
       expect((await callAs({ 'x-caller': 'caisse', 'x-user-email': 'benevole@example.org' }, '/blackminton/portal/evening')).status).toBe(403);
       expect((await callAs({ 'x-caller': 'buvette' }, '/blackminton/portal/evening')).status).toBe(403);
-      expect((await callAs(asStorefront, '/blackminton/portal/evening')).status).toBe(403);
+    });
+
+    it("l'espace adhérent lit la soirée publique pour son agenda, sans pouvoir y inscrire", async () => {
+      expect((await callAs(asStorefront, '/blackminton/portal/evening')).status).not.toBe(403);
+      expect((await callAs(asStorefront, '/blackminton/portal/registrations', { method: 'POST' })).status).toBe(403);
     });
   });
 
