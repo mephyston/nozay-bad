@@ -617,13 +617,8 @@
         <span class="text-muted-foreground -mt-0.5 block text-[10px] font-semibold tracking-wider uppercase">Buvette</span>
       </div>
     </div>
-    <!--
-      Sortie de secours de Cloudflare Access : une connexion restée d'avant un changement
-      d'adresse bloque certains téléphones. Navigation dure, la page efface les cookies.
-    -->
     <div class="flex items-center">
       {#if soiree}<a href="/blackminton" class="text-primary flex min-h-11 items-center px-2 text-xs font-semibold">Blackminton</a>{/if}
-      <a href="/reconnexion?depuis=entete" class="text-muted-foreground -mr-2 flex min-h-11 items-center px-2 text-xs font-medium">Se reconnecter</a>
     </div>
   </div>
 </header>
