@@ -114,7 +114,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     // Rubrique à part, et non sous « Communication » : le rôle Caissier·ère n'a qu'elle.
     // Elle ouvre la prochaine soirée, sans passer par l'agenda.
-    label: 'Soirées',
+    label: 'Événements',
     feature: 'blackminton',
     items: [
       { name: 'Soirée blackminton', icon: 'Banknote', href: '/admin/blackminton', permission: 'blackminton:evenings:read', keywords: ['blackminton', 'accueil', 'inscrits', 'encaisser', 'caisse', 'soiree'] }
