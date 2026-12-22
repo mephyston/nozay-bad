@@ -187,21 +187,17 @@ const sameDay = end !== null && end.toDateString() === start.toDateString();
 
     {/* Le même bouton que l'inscription au jeu libre ou aux indiv : pleine largeur au téléphone. */}
     {blackminton && (
-      <div class="relative z-10 mt-3 flex items-center gap-2">
+      <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
         <Button href={blackminton.href} class="flex-1 font-bold sm:flex-none">S'inscrire à la soirée</Button>
         {/*
-          La bulle « qui vient » du jeu libre (OpenPlayAttendees, compact), mais sans liste à
-          déplier : les noms des joueurs de la soirée ne sont pas publics.
+          La bulle « qui vient » du jeu libre (OpenPlayAttendees, compact), au même composant.
+          Elle mène au portail plutôt qu'à une liste : les noms des joueurs ne sont pas publics.
         */}
         {event.registrationCount > 0 && (
-          <span
-            class="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-sm font-medium md:h-8 dark:border-input dark:bg-input/30"
-            aria-label={`${event.registrationCount} inscrits`}
-            role="img"
-          >
+          <Button href={blackminton.href} variant="outline" class="gap-1.5 rounded-full px-3" aria-label={`${event.registrationCount} inscrits à la soirée`}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
             {event.registrationCount}
-          </span>
+          </Button>
         )}
       </div>
     )}
