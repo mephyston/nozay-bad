@@ -64,7 +64,7 @@
         <button
           type="button"
           aria-pressed={statut === f.value}
-          class="flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2 text-sm md:px-4 font-medium whitespace-nowrap transition-colors {statut === f.value ? 'bg-foreground text-background border-foreground' : 'bg-card hover:bg-muted'}"
+          class="flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2 text-sm md:h-9 md:min-h-0 md:px-4 font-medium whitespace-nowrap transition-colors {statut === f.value ? 'bg-foreground text-background border-foreground' : 'bg-card hover:bg-muted'}"
           onclick={() => (statut = f.value)}
         >
           {#if f.point}<span class="size-2.5 rounded-full {f.point}" aria-hidden="true"></span>{/if}

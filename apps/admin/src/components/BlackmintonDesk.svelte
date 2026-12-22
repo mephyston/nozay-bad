@@ -76,7 +76,7 @@
 >
   {#snippet actions()}
     <!-- Sur téléphone, l'action vit dans le bouton rond de la barre du bas. -->
-    {#if canWrite && !roster.closed}<Button class="hidden md:inline-flex" onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>{/if}
+    {#if canWrite && !roster.closed}<Button class="hidden rounded-full md:inline-flex md:h-9" onclick={() => inscrire(null)}><UserPlus />Inscrire un arrivant</Button>{/if}
   {/snippet}
 </RegistrationsRoster>
 
