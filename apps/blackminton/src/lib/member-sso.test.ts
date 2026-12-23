@@ -15,7 +15,8 @@ describe("l'entrée par l'espace adhérent (RF-BLK-002)", () => {
     expect(a).toMatch(STATE_PATTERN);
     expect(newState()).not.toBe(a);
     expect(sameState(a, a)).toBe(true);
-    expect(sameState(a, `${a.slice(0, -1)}x`)).toBe(false);
+    // Un autre dernier caractère que le sien : « x » tombait parfois sur le même.
+    expect(sameState(a, `${a.slice(0, -1)}${a.endsWith('x') ? 'y' : 'x'}`)).toBe(false);
     expect(sameState(a, null)).toBe(false);
   });
 

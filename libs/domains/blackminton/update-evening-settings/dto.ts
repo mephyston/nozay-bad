@@ -14,5 +14,7 @@ export interface UpdateEveningSettingsInput {
   courts?: number;
   matchMinutes?: number;
   revenueCategoryId?: number | null;
+  cashPaymentMethodId?: number | null;
+  cardPaymentMethodId?: number | null;
   rulesHtml?: string | null;
 }

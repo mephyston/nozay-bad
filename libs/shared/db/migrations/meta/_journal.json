@@ -120,6 +120,13 @@
       "when": 1787610441667,
       "tag": "0016_bank_statement_balances",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798036012551,
+      "tag": "0017_instantane_jusqu_a_0060",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,7 @@
     eventId,
     evening,
     categories = [],
+    paymentMethods = [],
     canWrite = false,
     canReadAccounting = false,
     endpoint = '/admin/api/blackminton/evening'
@@ -19,6 +20,8 @@
     eventId: number;
     evening: EveningSettingsLike;
     categories?: { id: number; name: string }[];
+    /** Espèces et cartes actives, pour la clôture. */
+    paymentMethods?: { id: number; name: string; kind: string }[];
     canWrite?: boolean;
     /** Sans droit de lecture comptable, la liste des catégories n'est pas fournie. */
     canReadAccounting?: boolean;
@@ -46,6 +49,8 @@
   let terrains = $state('7');
   let dureeMatch = $state('12');
   let categorie = $state('');
+  let especes = $state('');
+  let sumup = $state('');
   let reglement = $state('');
 
   const lignes = $derived(resumes(reglages, categories));
@@ -67,6 +72,8 @@
     // Sans catégorie réglée, on propose celle qui porte le nom de la soirée, si elle existe.
     const suggeree = categories.find((c) => /blackminton/i.test(c.name))?.id;
     categorie = String(s.revenueCategoryId ?? suggeree ?? '');
+    especes = String(s.cashPaymentMethodId ?? paymentMethods.find((m) => m.kind === 'cash')?.id ?? '');
+    sumup = String(s.cardPaymentMethodId ?? paymentMethods.find((m) => m.kind === 'card')?.id ?? '');
     reglement = s.rulesHtml ? htmlVersTexte(s.rulesHtml) : '';
     errorMsg = '';
     groupe = g;
@@ -74,6 +81,7 @@
   }
 
   const cents = (euros: number) => Math.round(euros * 100);
+  const moyens = (kind: string) => paymentMethods.filter((m) => m.kind === kind).map((m) => ({ value: String(m.id), label: m.name }));
 
   function changements(g: SettingsGroup): Record<string, unknown> {
     switch (g) {
@@ -86,7 +94,7 @@
       case 'tournament':
         return { onsiteLimitAt: limiteSurPlace, courts: Number(terrains), matchMinutes: Number(dureeMatch) };
       case 'accounting':
-        return { revenueCategoryId: categorie ? Number(categorie) : null };
+        return { revenueCategoryId: categorie ? Number(categorie) : null, cashPaymentMethodId: especes ? Number(especes) : null, cardPaymentMethodId: sumup ? Number(sumup) : null };
       case 'rules':
         return { rulesHtml: texteVersHtml(reglement) };
     }
@@ -171,6 +179,12 @@
         bind:value={categorie}
         options={categories.map((c) => ({ value: String(c.id), label: c.name }))}
       />
+    </FormField>
+    <FormField id="bm-especes" label="Espèces encaissées sur">
+      <ChoiceField id="bm-especes" label="Espèces" bind:value={especes} options={moyens('cash')} />
+    </FormField>
+    <FormField id="bm-sumup" label="Paiements SumUp encaissés sur">
+      <ChoiceField id="bm-sumup" label="SumUp" bind:value={sumup} options={moyens('card')} />
     </FormField>
   {:else if groupe === 'rules'}
     <FormField id="bm-reglement" label="Conditions d'inscription et règlement" hint="Tarifs payables sur place, annulation, déroulé et règles du tournoi. Une ligne vide sépare deux paragraphes.">

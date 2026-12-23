@@ -12,7 +12,7 @@ const REGLAGES = [
   'freePlayPriceCents', 'tournamentPriceCents', 'bothPriceCents',
   'freePlayStartsAt', 'freePlayEndsAt', 'tournamentStartsAt', 'tournamentEndsAt', 'finalsAt',
   'registrationOpensAt', 'registrationClosesAt', 'onsiteLimitAt', 'courts', 'matchMinutes',
-  'revenueCategoryId', 'rulesHtml'
+  'revenueCategoryId', 'cashPaymentMethodId', 'cardPaymentMethodId', 'rulesHtml'
 ] as const;
 
 const JOUEUR = ['firstName', 'lastName', 'formula', 'level', 'photoConsent'] as const;
@@ -46,9 +46,10 @@ export const ECRANS: Record<string, Ecran> = {
     charger: async (lire, locals, params) => {
       const eventId = await soireeVisee(lire, params);
       const canReadAccounting = can(locals, 'accounting:config:read');
-      const [soiree, categories] = await Promise.all([
+      const [soiree, categories, moyens] = await Promise.all([
         lire.detail(`/blackminton/events/${eventId}/evening`),
-        canReadAccounting ? lire('/accounting/categories') : Promise.resolve([])
+        canReadAccounting ? lire('/accounting/categories') : Promise.resolve([]),
+        canReadAccounting ? lire('/accounting/payment-methods') : Promise.resolve([])
       ]);
       if (soiree.status === 400) throw new Refus("Ce rendez-vous de l'agenda n'est pas une soirée blackminton.");
       if (!soiree.ok) throw new Refus(introuvable(soiree.status));
@@ -59,11 +60,21 @@ export const ECRANS: Record<string, Ecran> = {
         categories: ((categories ?? []) as any[])
           .filter((c) => c.receiptAccountClassId != null && c.active !== false)
           .map((c) => ({ id: c.id, name: c.adminLabel })),
+        // Les moyens de la clôture : espèces et SumUp, encore actifs.
+        paymentMethods: ((moyens ?? []) as any[])
+          .filter((m) => m.active !== false && (m.kind === 'cash' || m.kind === 'card'))
+          .map((m) => ({ id: m.id, name: m.label, kind: m.kind })),
         canWrite: can(locals, 'blackminton:evenings:write'),
+        canClose: can(locals, 'blackminton:evenings:close'),
         canReadAccounting
       };
     },
     ecritures: {
+      // Irréversible : plus aucun paiement, la synthèse part en comptabilité (RF-BLK-004).
+      close: {
+        permission: 'blackminton:evenings:close',
+        route: (data) => ({ chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/close`, method: 'POST', body: {} })
+      },
       // Seules les clés présentes sont transmises : un champ absent garde sa valeur.
       settings: {
         permission: 'blackminton:evenings:write',

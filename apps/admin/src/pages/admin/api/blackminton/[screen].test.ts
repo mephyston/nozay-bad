@@ -19,6 +19,13 @@ vi.mock('../../../../lib/api', () => ({
             { id: 4, adminLabel: 'Volants', receiptAccountClassId: null, expenseAccountClassId: 6, active: true },
             { id: 5, adminLabel: 'Ancienne soirée', receiptAccountClassId: 1, expenseAccountClassId: null, active: false }
           ]
+        : url.includes('/accounting/payment-methods')
+          ? [
+            { id: 3, label: 'Espèces', kind: 'cash', active: true },
+            { id: 12, label: 'CB SumUp', kind: 'card', active: true },
+            { id: 4, label: 'Ancienne CB', kind: 'card', active: false },
+            { id: 1, label: 'Virement', kind: 'transfer', active: true }
+          ]
         : url.endsWith('/events/next')
           ? { eventId: 15 }
           : { id: 1, eventId: 12 };
@@ -64,7 +71,18 @@ describe('relais de la soirée blackminton', () => {
 
   it('ne fournit que les catégories de recette, à qui peut les lire', async () => {
     const res = await lire('?event=12', [...ORGA, 'accounting:config:read']);
-    expect(((await res.json()) as any).data.categories).toEqual([{ id: 3, name: 'Blackminton' }]);
+    const data = ((await res.json()) as any).data;
+    expect(data.categories).toEqual([{ id: 3, name: 'Blackminton' }]);
+    // La clôture ne propose que les espèces et les cartes encore actives.
+    expect(data.paymentMethods).toEqual([{ id: 3, name: 'Espèces', kind: 'cash' }, { id: 12, name: 'CB SumUp', kind: 'card' }]);
+  });
+
+  it('clôture la soirée par son rendez-vous, avec le seul droit de clôture', async () => {
+    // Organiser ne suffit pas : clôturer est un acte de trésorerie.
+    expect((await ecrire({ action: 'close', eventId: 12 })).status).toBe(403);
+    expect((await ecrire({ action: 'close', eventId: 12 }, [...ORGA, 'blackminton:evenings:close'])).status).toBe(200);
+    expect(appels.at(-1)?.url).toBe('http://localhost/blackminton/events/12/close');
+    expect(appels.at(-1)?.init?.method).toBe('POST');
   });
 
   it('refuse un identifiant de rendez-vous mal formé', async () => {

@@ -19,5 +19,7 @@ export const updateEveningSettingsSchema = Type.Object({
   courts: Type.Optional(Type.Integer({ minimum: 1, maximum: 30 })),
   matchMinutes: Type.Optional(Type.Integer({ minimum: 5, maximum: 60 })),
   revenueCategoryId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
+  cashPaymentMethodId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
+  cardPaymentMethodId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
   rulesHtml: Type.Optional(Type.Union([Type.String({ maxLength: 20000 }), Type.Null()]))
 }, { additionalProperties: false });

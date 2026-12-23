@@ -55,6 +55,9 @@ export const blackmintonEveningsTable = sqliteTable('blackminton_evenings', {
   matchMinutes: integer('match_minutes').notNull().default(12),
   /** Catégorie de recette de la clôture ; vide, la clôture est refusée. */
   revenueCategoryId: integer('revenue_category_id'),
+  /** Moyens de paiement de la clôture : espèces et SumUp. Vides, la clôture est refusée dès qu'il y a de quoi y poser. */
+  cashPaymentMethodId: integer('cash_payment_method_id'),
+  cardPaymentMethodId: integer('card_payment_method_id'),
   /** Conditions d'inscription et règlement du tournoi, modifiables par l'organisateur. */
   rulesHtml: text('rules_html'),
   /** Clôture de la soirée : plus aucun paiement, la compta a reçu sa synthèse. */

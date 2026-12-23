@@ -127,7 +127,12 @@ export const bankStatementLinesTable = sqliteTable('bank_statement_lines', {
   status: text('status', { enum: ['pending', 'reconciled'] }).notNull().default('pending'),
   aiSuggestions: text('ai_suggestions'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
-});
+}, (table) => ({
+  // Posés par les migrations 0026 à 0028 : relevé par compte, par date, et le filtre « à rapprocher ».
+  accountDateIdx: index('bank_statement_lines_account_date_idx').on(table.accountId, table.date),
+  dateIdIdx: index('bank_statement_lines_date_id_idx').on(table.date, table.id),
+  statusDateIdx: index('bank_statement_lines_status_date_idx').on(table.status, table.date, table.id)
+}));
 
 /*
  * Le solde que la banque, elle, annonce — la seule chose qu'une écriture ne peut pas
@@ -283,7 +288,10 @@ export const ledgerEntriesTable = sqliteTable('ledger_entries', {
    */
   seasonIdx: index('ledger_entries_season_idx').on(table.seasonId),
   dateIdx: index('ledger_entries_date_idx').on(table.date),
-  accountDateIdx: index('ledger_entries_account_date_idx').on(table.accountId, table.date)
+  accountDateIdx: index('ledger_entries_account_date_idx').on(table.accountId, table.date),
+  // Posés par les migrations 0027 et 0038 : l'écran « à recevoir » et les totaux par moyen de paiement.
+  accrualDateIdx: index('ledger_entries_accrual_date_idx').on(table.accrualType, table.date),
+  paymentMethodIdx: index('ledger_entries_payment_method_idx').on(table.paymentMethodId)
 }));
 
 export const checksTable = sqliteTable('checks', {

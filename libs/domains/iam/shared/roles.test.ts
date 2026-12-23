@@ -135,6 +135,11 @@ describe('définition des rôles', () => {
     expect(ROLE_PERMISSIONS.caissier).not.toContain('blackminton:evenings:write');
   });
 
+  it('réserve la clôture de la soirée blackminton à la trésorerie', () => {
+    const avec = Object.entries(ROLE_PERMISSIONS).filter(([, perms]) => perms.includes('blackminton:evenings:close')).map(([role]) => role).sort();
+    expect(avec).toEqual(['super_admin', 'tresorier']);
+  });
+
   it("n'accorde aucune écriture comptable à la présidence (séparation des tâches)", () => {
     const writes: Permission[] = [
       'accounting:ledger:write',
