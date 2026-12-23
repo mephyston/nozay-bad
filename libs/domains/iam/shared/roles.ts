@@ -214,10 +214,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'schedules:slots:read',
     'schedules:open-play:read',
     'events:events:read',
-    // Organiser la soirée blackminton.
+    // Organiser la soirée blackminton, et la clôturer : sa synthèse va au grand livre.
     'blackminton:evenings:read',
     'blackminton:evenings:write',
     'blackminton:payments:write',
+    'blackminton:evenings:close',
     'settings:hub:read',
     // Coordonnées bancaires et préfixe des factures : ce que la trésorerie imprime.
     'settings:club:read',

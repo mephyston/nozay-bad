@@ -11,9 +11,9 @@
   let {
     eventId,
     closedAt = null,
-    canWrite = false,
+    canClose = false,
     endpoint = '/admin/api/blackminton/evening'
-  }: { eventId: number; closedAt?: string | null; canWrite?: boolean; endpoint?: string } = $props();
+  }: { eventId: number; closedAt?: string | null; canClose?: boolean; endpoint?: string } = $props();
 
   let fermeeLe = $state<string | null>(closedAt);
   let bilan = $state('');
@@ -53,7 +53,8 @@
   {:else}
     <p class="text-muted-foreground text-sm">À faire après les finales, tout le monde réglé : la caisse se ferme, les scores et les inscrits se figent, et les recettes passent en comptabilité.</p>
     {#if error}<ErrorAlert message={error} />{/if}
-    {#if canWrite}
+    {#if !canClose}<p class="text-muted-foreground text-sm">Réservé à la trésorerie.</p>{/if}
+    {#if canClose}
       <Button variant="destructive-outline" disabled={busy} onclick={cloturer}>{busy ? 'Clôture…' : 'Clôturer la soirée'}</Button>
     {/if}
   {/if}

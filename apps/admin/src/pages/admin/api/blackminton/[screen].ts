@@ -65,13 +65,14 @@ export const ECRANS: Record<string, Ecran> = {
           .filter((m) => m.active !== false && (m.kind === 'cash' || m.kind === 'card'))
           .map((m) => ({ id: m.id, name: m.label, kind: m.kind })),
         canWrite: can(locals, 'blackminton:evenings:write'),
+        canClose: can(locals, 'blackminton:evenings:close'),
         canReadAccounting
       };
     },
     ecritures: {
       // Irréversible : plus aucun paiement, la synthèse part en comptabilité (RF-BLK-004).
       close: {
-        permission: 'blackminton:evenings:write',
+        permission: 'blackminton:evenings:close',
         route: (data) => ({ chemin: `/blackminton/events/${identifiant(data.eventId, "d'événement")}/close`, method: 'POST', body: {} })
       },
       // Seules les clés présentes sont transmises : un champ absent garde sa valeur.

@@ -74,7 +74,7 @@
         canWrite={d.canWrite}
         canReadAccounting={d.canReadAccounting}
       />
-      <CloseEvening eventId={d.eventId} closedAt={d.evening.closedAt} canWrite={d.canWrite} />
+      <CloseEvening eventId={d.eventId} closedAt={d.evening.closedAt} canClose={d.canClose} />
     {/snippet}
   </EcranDistant>
 </div>

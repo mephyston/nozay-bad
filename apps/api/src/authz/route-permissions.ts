@@ -504,7 +504,7 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   { method: 'POST', path: '/blackminton/events/:eventId/offers', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/events/:eventId/payments/:paymentId/cancel', permission: 'blackminton:evenings:write', feature: 'blackminton' },
   // Clôture : plus aucun paiement, la synthèse part en comptabilité (RF-BLK-004).
-  { method: 'POST', path: '/blackminton/events/:eventId/close', permission: 'blackminton:evenings:write', feature: 'blackminton' },
+  { method: 'POST', path: '/blackminton/events/:eventId/close', permission: 'blackminton:evenings:close', feature: 'blackminton' },
   // Modifier, inscrire sur place, retirer : l'organisateur, depuis l'admin (RF-BLK-002).
   // Inscrire un arrivant : organisateurs, et la caisse qui tient l'accueil (RF-BLK-002).
   { method: 'POST', path: '/blackminton/events/:eventId/players', permission: 'blackminton:evenings:write', callers: ['caisse'], feature: 'blackminton' },

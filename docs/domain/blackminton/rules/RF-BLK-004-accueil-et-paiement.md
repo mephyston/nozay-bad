@@ -45,7 +45,7 @@ Tout se paie sur place, en espèces ou par SumUp. L'organisateur doit voir qui a
 
 **Annuler un paiement.** Un organisateur annule un paiement saisi par erreur tant que la soirée n'est pas clôturée.
 
-**Clôture de la soirée.** Un organisateur clôture la soirée depuis l'admin. Ensuite, plus aucun paiement n'est possible. La clôture pose en comptabilité, dans le même lot :
+**Clôture de la soirée.** Le trésorier, et lui seul parmi les organisateurs, clôture la soirée depuis l'admin. Ensuite, plus aucun paiement n'est possible. La clôture pose en comptabilité, dans le même lot :
 
 | Fait | Écriture |
 |---|---|

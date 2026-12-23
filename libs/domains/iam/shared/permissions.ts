@@ -140,6 +140,8 @@ export const ALL_PERMISSIONS = [
   'blackminton:evenings:write',
   // Encaisser les joueurs à l'accueil, sans rien organiser : le rôle « Caissier·ère ».
   'blackminton:payments:write',
+  // Clôturer : les recettes partent au grand livre, c'est un acte de trésorerie.
+  'blackminton:evenings:close',
 
   // — Interclubs —
   'teams:teams:read',

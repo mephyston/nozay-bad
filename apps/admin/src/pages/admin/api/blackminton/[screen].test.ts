@@ -77,9 +77,10 @@ describe('relais de la soirée blackminton', () => {
     expect(data.paymentMethods).toEqual([{ id: 3, name: 'Espèces', kind: 'cash' }, { id: 12, name: 'CB SumUp', kind: 'card' }]);
   });
 
-  it('clôture la soirée par son rendez-vous, et pas sans le droit d\'écrire', async () => {
-    expect((await ecrire({ action: 'close', eventId: 12 }, ['blackminton:evenings:read'])).status).toBe(403);
-    expect((await ecrire({ action: 'close', eventId: 12 })).status).toBe(200);
+  it('clôture la soirée par son rendez-vous, avec le seul droit de clôture', async () => {
+    // Organiser ne suffit pas : clôturer est un acte de trésorerie.
+    expect((await ecrire({ action: 'close', eventId: 12 })).status).toBe(403);
+    expect((await ecrire({ action: 'close', eventId: 12 }, [...ORGA, 'blackminton:evenings:close'])).status).toBe(200);
     expect(appels.at(-1)?.url).toBe('http://localhost/blackminton/events/12/close');
     expect(appels.at(-1)?.init?.method).toBe('POST');
   });
