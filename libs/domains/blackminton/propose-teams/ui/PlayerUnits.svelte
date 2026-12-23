@@ -14,8 +14,9 @@
     captainId = null,
     onDrag,
     onDragEnd,
+    onPick,
     proposed
-  }: { players: LineupPlayer[]; captainId?: number | null; onDrag?: (ids: number[], e: DragEvent) => void; onDragEnd?: () => void; proposed?: Set<number> } = $props();
+  }: { players: LineupPlayer[]; captainId?: number | null; onDrag?: (ids: number[], e: DragEvent) => void; onDragEnd?: () => void; onPick?: (ids: number[]) => void; proposed?: Set<number> } = $props();
 
   const units = $derived(unitsOf(players));
 
@@ -28,13 +29,17 @@
 {#snippet ligne(p: LineupPlayer)}
   <div
     role="listitem"
-    class="flex items-center gap-2 rounded px-1 py-0.5 text-sm {onDrag ? 'hover:bg-muted cursor-grab active:cursor-grabbing' : ''}"
+    class="relative flex min-h-9 items-center gap-2 rounded px-1 py-0.5 text-sm md:min-h-0 {onDrag ? 'hover:bg-muted cursor-grab active:cursor-grabbing' : ''}"
     class:text-muted-foreground={!p.present}
     class:text-primary={proposed?.has(p.id)}
     draggable={!!onDrag}
     ondragstart={(e) => start([p.id], e)}
     ondragend={onDragEnd}
   >
+    {#if onPick}
+      <!-- Au doigt : un appui ouvre le tiroir de placement (le glisser ne descend pas la page). -->
+      <button type="button" class="absolute inset-0 md:hidden" aria-label={`Placer ${p.firstName} ${p.lastName}`} onclick={() => onPick([p.id])}></button>
+    {/if}
     {#if onDrag}<GripVertical class="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />{/if}
     {#if captainId === p.id}<Crown class="text-primary size-3.5 shrink-0" aria-label="Capitaine" />{/if}
     <span class="truncate">{p.firstName} {p.lastName}{#if proposed?.has(p.id)}<span class="sr-only"> (proposé)</span>{/if}</span>
@@ -55,6 +60,7 @@
           title={onDrag ? 'Glisser tout le groupe' : undefined}
         >
           {#if onDrag}<GripVertical class="size-3.5" aria-hidden="true" />{/if}{u.label}
+          {#if onPick}<button type="button" class="ml-auto min-h-9 px-2 font-semibold underline md:hidden" onclick={() => onPick(u.players.map((p) => p.id))}>Tout le groupe</button>{/if}
         </div>
         <div role="list">{#each u.players as p (p.id)}{@render ligne(p)}{/each}</div>
       </div>

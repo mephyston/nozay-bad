@@ -6,6 +6,7 @@
   import { relayWrite } from '../../shared/relay-api';
   import TeamCard from './TeamCard.svelte';
   import SeekingColumn from './SeekingColumn.svelte';
+  import PlaceSheet from './PlaceSheet.svelte';
   import { draftFrom, keyOf, nextNew, roomFor, toInput, viewOf, type Draft } from './draft';
 
   /**
@@ -49,20 +50,34 @@
   /** Les joueurs en cours de glissement, et la cible survolée. Dans l'aperçu, seuls les joueurs sans équipe bougent. */
   let dragged = $state<number[] | null>(null);
   let survol = $state<string | null>(null);
+  const mobilesDe = (ids: number[]) => (draft || tardif ? ids.filter((id) => libres.has(id)) : ids);
   const onDrag = $derived((ecrire || tardif) && !busy ? (ids: number[], e: DragEvent) => {
-    const mobiles = draft || tardif ? ids.filter((id) => libres.has(id)) : ids;
+    const mobiles = mobilesDe(ids);
     if (mobiles.length === 0) return e.preventDefault();
     dragged = mobiles;
     e.dataTransfer?.setData('text/plain', mobiles.join(','));
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
   } : undefined);
   const finGlisser = () => { dragged = null; survol = null; };
-  const accepte = (cible: string) => {
-    if (!dragged) return false;
+  const accepteIds = (cible: string, ids: number[] | null) => {
+    if (!ids) return false;
     if (cible === 'libres' || cible === 'nouvelle') return !tardif;
     const team = equipes.find((t) => keyOf(t.id) === cible);
-    return !!team && roomFor(team, dragged);
+    return !!team && roomFor(team, ids);
   };
+  const accepte = (cible: string) => accepteIds(cible, dragged);
+
+  // Au doigt : un appui ouvre le tiroir des destinations possibles.
+  let aPlacer = $state<number[]>([]);
+  let tiroir = $state(false);
+  const onPick = $derived((ecrire || tardif) && !busy ? (ids: number[]) => { aPlacer = mobilesDe(ids); tiroir = aPlacer.length > 0; } : undefined);
+  const tous = $derived(new Map([...vue.seeking, ...equipes.flatMap((t) => t.players)].map((p) => [p.id, p])));
+  const titrePlacer = $derived(aPlacer.length === 1 ? `Placer ${tous.get(aPlacer[0])?.firstName ?? ''} ${tous.get(aPlacer[0])?.lastName ?? ''}` : `Placer ${aPlacer.length} joueurs`);
+  const destinations = $derived([
+    ...equipes.filter((t) => !aPlacer.every((id) => t.players.some((p) => p.id === id))).map((t) => ({ key: keyOf(t.id), label: t.name, detail: `${t.players.length} joueur${t.players.length > 1 ? 's' : ''}`, full: !accepteIds(keyOf(t.id), aPlacer) })),
+    ...(accepteIds('nouvelle', aPlacer) ? [{ key: 'nouvelle', label: 'Nouvelle équipe' }] : []),
+    ...(accepteIds('libres', aPlacer) && aPlacer.some((id) => !libres.has(id)) ? [{ key: 'libres', label: 'Sans équipe' }] : [])
+  ]);
 
   function deposer(key: string, ids: number[]) {
     if (draft) {
@@ -137,14 +152,14 @@
     <div class="flex flex-wrap items-center gap-3">
       <Button disabled={busy || presentsLibres === 0} onclick={() => (draft = draftFrom(formation.proposal))}><Wand2 class="size-4" />Proposer la formation</Button>
       <p class="text-muted-foreground text-sm">
-        {presentsLibres === 0 ? "Aucun présent n'attend d'équipe : encaissez les arrivants à l'accueil." : 'Glissez un joueur par son nom, ou un groupe par son en-tête, vers une autre équipe.'}
+        {presentsLibres === 0 ? "Aucun présent n'attend d'équipe : encaissez les arrivants à l'accueil." : 'Glissez un joueur par son nom, ou un groupe par son en-tête, vers une autre équipe. Au téléphone, touchez-le.'}
       </p>
     </div>
   {/if}
 
   <div class="grid items-start gap-4 lg:grid-cols-[18rem_1fr]">
     <section role="group" aria-label="Sans équipe" class="bg-card space-y-2 rounded-xl border p-3 lg:sticky lg:top-20 {etat('libres')}" {...cible('libres')}>
-      <SeekingColumn players={vue.seeking} {onDrag} onDragEnd={finGlisser} />
+      <SeekingColumn players={vue.seeking} {onDrag} onDragEnd={finGlisser} {onPick} />
     </section>
 
     <div class="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
@@ -156,6 +171,7 @@
             {busy}
             {onDrag}
             onDragEnd={finGlisser}
+            onPick={tardif ? undefined : onPick}
             proposed={proposes}
             onCaptain={(playerId) => agir(() => relayWrite(endpoint, { eventId, action: 'organizeTeam', teamId: team.id, captainPlayerId: playerId }), `Capitaine de « ${team.name} » enregistré.`)}
             onRedraw={() => agir(() => relayWrite(endpoint, { eventId, action: 'organizeTeam', teamId: team.id, redrawName: true }), `« ${team.name} » a un nouveau nom.`)}
@@ -173,3 +189,5 @@
     </div>
   </div>
 </div>
+
+<PlaceSheet bind:open={tiroir} title={titrePlacer} targets={destinations} onChoose={(key) => deposer(key, aPlacer)} />
