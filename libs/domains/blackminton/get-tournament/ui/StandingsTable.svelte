@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from '@nba/ui';
+  import { UserMinus } from '@lucide/svelte';
   import type { StandingView } from '../dto';
 
   /** Le classement de la poule (RF-BLK-006) : taux de victoires, puis point-average (points marqués moins encaissés). */
@@ -37,7 +38,7 @@
           <td class="px-4 py-2 text-right tabular-nums">{moyenne(s)}</td>
           {#if onWithdraw}
             <td class="pr-2 text-right">
-              {#if !s.withdrawn}<Button variant="link" size="sm" class="text-destructive h-auto px-0" onclick={() => onWithdraw(s)}>Retirer</Button>{/if}
+              {#if !s.withdrawn}<Button variant="outline" size="sm" class="text-destructive" aria-label={`Retirer « ${s.name} » du tournoi`} onclick={() => onWithdraw(s)}><UserMinus />Retirer</Button>{/if}
             </td>
           {/if}
         </tr>
