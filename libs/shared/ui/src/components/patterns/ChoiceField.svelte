@@ -117,7 +117,8 @@
   </DropdownMenu.Root>
 {:else}
   <Select {id} bind:value {disabled} onchange={(e) => onChange?.((e.currentTarget as HTMLSelectElement).value)}>
-    <option value="">{placeholder}</option>
+    <!-- Une option à valeur vide (« Aucun groupe ») tient déjà lieu d'invite : pas de doublon. -->
+    {#if !options.some((o) => o.value === '')}<option value="">{placeholder}</option>{/if}
     {#each options as option (option.value)}
       <option value={option.value}>{option.label}</option>
     {/each}

@@ -79,4 +79,12 @@ describe('ChoiceField', () => {
     expect(vide.target.textContent).toContain('Choisir…');
     unmount(vide.component);
   });
+
+  it('à la souris, une option à valeur vide remplace l’invite au lieu de la doubler', () => {
+    poserLargeur(false);
+    const { target, component } = monter({ value: '', placeholder: 'Choisir…', options: [{ value: '', label: 'Aucun groupe' }, ...OPTIONS] });
+    const vides = [...target.querySelectorAll('option')].filter((o) => o.value === '');
+    expect(vides.map((o) => o.textContent)).toEqual(['Aucun groupe']);
+    unmount(component);
+  });
 });
