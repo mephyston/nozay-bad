@@ -32,6 +32,13 @@ describe('inscription sur le portail', () => {
     await expect(inscrire(db, { self: MOI })).rejects.toMatchObject({ status: 409 });
   });
 
+  it('tournoi lancé : le portail refuse le tournoi, accepte encore le jeu libre', async () => {
+    await ouvrir();
+    await d1.prepare("INSERT INTO blackminton_tournaments (evening_id, rounds, draw_token, launched_by, launched_at) SELECT id, 0, 'x', 'o', 0 FROM blackminton_evenings").run();
+    await expect(inscrire(db, { self: { ...MOI, formula: 'both', level: 'confirmed' } })).rejects.toThrow('Le tournoi a commencé : inscrivez-vous sur place.');
+    expect((await inscrire(db, { self: { ...MOI, formula: 'free_play' } })).registrant.lastName).toBe('Martin');
+  });
+
   it("inscrit l'adresse vérifiée, un adulte et un mineur, et dit qui prévenir", async () => {
     await ouvrir();
     const out = await inscrire(db, {

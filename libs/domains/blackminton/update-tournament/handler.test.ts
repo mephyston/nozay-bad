@@ -24,7 +24,7 @@ describe('lancer les finales maintenant (RF-BLK-006)', () => {
 
   it('arrête les matchs de poule et tire les finales quand les matchs en cours ont leur score', async () => {
     await expect(updateTournament(db, EVENT, { startFinals: true }, SOIR)).rejects.toMatchObject({ status: 404 });
-    await launchTournament(db, EVENT, { launchedBy: 'o' }, NOW);
+    await launchTournament(db, EVENT, { launchedBy: 'o' }, new Date('2027-01-16T17:00:00Z'));
     expect(await updateTournament(db, EVENT, { startFinals: true }, SOIR)).toEqual({ finalsAt: '2027-01-16T20:30', scheduled: null });
     const vue = await getTournament(db, EVENT, SOIR);
     expect(vue.launched && vue.poolClosed).toBe(true);

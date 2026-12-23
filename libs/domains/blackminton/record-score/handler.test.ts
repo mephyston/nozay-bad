@@ -31,7 +31,7 @@ describe('saisie des scores et déroulé du tournoi (RF-BLK-006, RF-BLK-007)', (
   const tous = async () =>
     (await d1.prepare('SELECT id, team_a_id AS a, team_b_id AS b, court, final_rank AS rank FROM blackminton_matches ORDER BY round, position').all<Ligne>()).results;
   const saisir = (matchId: number, scoreA = 21, scoreB = 15, quand = NOW) => recordScore(db, EVENT, { matchId, scoreA, scoreB, scoredBy: 'orga@example.org' }, quand);
-  const lancer = () => launchTournament(db, EVENT, { launchedBy: 'o' }, NOW);
+  const lancer = () => launchTournament(db, EVENT, { launchedBy: 'o' }, new Date('2027-01-16T17:00:00Z'));
 
   it('apparie les équipes libérées au fil des scores, puis les finales à l’heure, puis le classement final', async () => {
     await presentTeams(d1, eveningId, 4);

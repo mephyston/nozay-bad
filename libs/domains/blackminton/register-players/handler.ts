@@ -1,10 +1,11 @@
 import { AppError, type Db } from '@nba/db';
-import { includesTournament, type EventInfo } from '../shared/evening';
+import { includesTournament, TOURNAMENT_STARTED, type EventInfo } from '../shared/evening';
 import { openEvening } from '../shared/open-evening';
 import { EmailTakenError, RegistrationClosedError } from '../shared/errors';
 import { cleanEmail, cleanName, toPlayerView } from '../shared/player-view';
 import { RegisterPlayersRepository, type NewPlayer } from './repository';
 import type { AddedPlayerInput, PlayerInput, RegisterPlayersInput, RegisterPlayersOutput } from './dto';
+import { TournamentRepository } from '../shared/tournament.repository';
 
 /**
  * Une démarche d'inscription sur le portail (RF-BLK-002) : l'adresse vérifiée s'inscrit,
@@ -41,6 +42,10 @@ export async function registerPlayers(
     createdAt: now,
     updatedAt: now
   });
+
+  // Tournoi lancé : les équipes sont engagées, une inscription au tournoi se fait sur place.
+  const auTournoi = [input.self, ...input.others].some((p) => p && includesTournament(p.formula));
+  if (auTournoi && (await new TournamentRepository().find(db, evening.id))) throw new AppError(TOURNAMENT_STARTED, 409);
 
   const self: NewPlayer | null = input.self ? { ...base(input.self), email, isMinor: false, teamWish: input.teamWish ?? 'open' } : null;
   const others = input.others.map((o) => ({ ...base(o), ...addedIdentity(o, email) }));
