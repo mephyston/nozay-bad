@@ -37,6 +37,8 @@
 
   const reglages = $derived(canWrite && !formation.closed);
   const ecrire = $derived(reglages && !formation.launched);
+  // Tournoi lancé : les équipes sont figées, mais un arrivant sans équipe se glisse encore dans une équipe existante.
+  const tardif = $derived(reglages && formation.launched);
   const engagees = $derived(formation.lineup.teams.filter((t) => t.present > 0).length);
   const vue = $derived(viewOf(formation.lineup, draft));
   const proposes = $derived(new Set(Object.entries(draft ?? {}).filter(([, k]) => k).map(([id]) => Number(id))));
@@ -47,8 +49,8 @@
   /** Les joueurs en cours de glissement, et la cible survolée. Dans l'aperçu, seuls les joueurs sans équipe bougent. */
   let dragged = $state<number[] | null>(null);
   let survol = $state<string | null>(null);
-  const onDrag = $derived(ecrire && !busy ? (ids: number[], e: DragEvent) => {
-    const mobiles = draft ? ids.filter((id) => libres.has(id)) : ids;
+  const onDrag = $derived((ecrire || tardif) && !busy ? (ids: number[], e: DragEvent) => {
+    const mobiles = draft || tardif ? ids.filter((id) => libres.has(id)) : ids;
     if (mobiles.length === 0) return e.preventDefault();
     dragged = mobiles;
     e.dataTransfer?.setData('text/plain', mobiles.join(','));
@@ -57,7 +59,7 @@
   const finGlisser = () => { dragged = null; survol = null; };
   const accepte = (cible: string) => {
     if (!dragged) return false;
-    if (cible === 'libres' || cible === 'nouvelle') return true;
+    if (cible === 'libres' || cible === 'nouvelle') return !tardif;
     const team = equipes.find((t) => keyOf(t.id) === cible);
     return !!team && roomFor(team, dragged);
   };
@@ -70,6 +72,11 @@
     }
     const n = ids.length > 1 ? `${ids.length} joueurs` : '1 joueur';
     const teamId = key.startsWith('t') ? Number(key.slice(1)) : null;
+    if (tardif) {
+      // Le placement joueur par joueur, le seul que le serveur admet après le lancement.
+      void agir(async () => { for (const playerId of ids) await relayWrite(endpoint, { eventId, action: 'placePlayer', playerId, teamId }); }, `${n} placé${ids.length > 1 ? 's' : ''}.`);
+      return;
+    }
     void agir(() => relayWrite(endpoint, { eventId, action: 'movePlayers', playerIds: ids, teamId, newTeam: key === 'nouvelle' }), key === 'nouvelle' ? `${n} dans une nouvelle équipe.` : teamId === null ? `${n} remis sans équipe.` : `${n} déplacé${ids.length > 1 ? 's' : ''}.`);
   }
 
@@ -118,7 +125,7 @@
   {#if error}<p role="alert" class="text-destructive text-sm">{error}</p>{/if}
 
   {#if formation.launched}
-    <p class="text-muted-foreground text-sm">Le tournoi est lancé : un arrivant se place dans une équipe depuis sa fiche, dans l'onglet Inscrits.</p>
+    <p class="text-muted-foreground text-sm">Le tournoi est lancé : les équipes sont figées. Un arrivant sans équipe se glisse encore dans une équipe, 6 joueurs au plus.</p>
   {:else if draft}
     <div class="border-primary/40 bg-primary/5 flex flex-wrap items-center gap-2 rounded-xl border p-3">
       <p class="grow text-sm">Aperçu : {proposes.size} joueur{proposes.size > 1 ? 's' : ''} proposé{proposes.size > 1 ? 's' : ''}, en orange. Glissez-les pour ajuster ; rien n'est écrit avant « Valider ».{#if incompletes.length} À régler à la main : {incompletes.join(', ')}.{/if}</p>
