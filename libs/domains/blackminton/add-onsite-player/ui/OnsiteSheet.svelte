@@ -104,8 +104,12 @@
     <ChoiceField
       id="bm-arrivant-groupe"
       label="Groupe"
-      placeholder={isMinor ? 'Choisir…' : 'Personne'}
-      options={adults.map((a) => ({ value: String(a.id), label: a.name }))}
+      placeholder={isMinor ? 'Choisir…' : 'Aucun groupe'}
+      options={[
+        // Un adulte peut revenir sur son choix : « Aucun groupe » le laisse seul. Un mineur, jamais.
+        ...(isMinor ? [] : [{ value: '', label: 'Aucun groupe' }]),
+        ...adults.map((a) => ({ value: String(a.id), label: a.name }))
+      ]}
       bind:value={registrant}
     />
   </FormField>

@@ -526,7 +526,8 @@ export const ROUTE_PERMISSIONS: RouteRule[] = [
   // L'espace adhérent (service) y lit le nombre d'inscrits de la soirée pour son agenda.
   { method: 'GET', path: '/blackminton/portal/evening', permission: 'blackminton:evenings:read', callers: ['blackminton'], service: true, feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
-  { method: 'POST', path: '/blackminton/portal/registrations/mine', permission: 'blackminton:evenings:read', callers: ['blackminton'], feature: 'blackminton' },
+  // L'espace adhérent y lit, avec l'adresse de sa session, si le membre est inscrit (bouton « Inscrit » de l'agenda).
+  { method: 'POST', path: '/blackminton/portal/registrations/mine', permission: 'blackminton:evenings:read', callers: ['blackminton'], service: true, feature: 'blackminton' },
   { method: 'POST', path: '/blackminton/portal/registrations/:playerId/cancel', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/portal/players/:playerId', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },
   { method: 'PUT', path: '/blackminton/portal/registrations/team-wish', permission: 'blackminton:evenings:write', callers: ['blackminton'], feature: 'blackminton' },

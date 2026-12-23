@@ -9,9 +9,13 @@
   interface Props {
     mine: MyRegistration;
     prices: Prices;
+    /** L'adresse de contact du club : un joueur payé passe par l'organisateur pour annuler. */
+    contact?: string;
   }
 
-  let { mine, prices }: Props = $props();
+  let { mine, prices, contact = '' }: Props = $props();
+  /** L'annulation est refusée (409) : déjà payée, ou un mineur resterait seul. L'organisateur tranche. */
+  let dejaPaye = $state(false);
   let edition = $state<number | null>(null);
 
   /** L'équipe d'un joueur du tournoi, une fois formée par l'organisateur. */
@@ -42,6 +46,7 @@
         body: JSON.stringify({ eventId: mine.eventId, playerId: p.id })
       });
       const payload = await res.json().catch(() => null);
+      dejaPaye = res.status === 409;
       if (!res.ok || !payload?.ok) throw new Error(payload?.error || 'Le serveur ne répond pas.');
       location.reload();
     } catch (e) {
@@ -65,7 +70,7 @@
         <Button variant="outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Modifier {p.firstName}" disabled={busy !== null} onclick={() => (edition = p.id)}>
           <Pencil /><span class="hidden sm:inline">Modifier</span>
         </Button>
-        <Button variant="destructive-outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Annuler l'inscription de {p.firstName}" disabled={busy !== null} onclick={() => { error = ''; aAnnuler = p; }}>
+        <Button variant="destructive-outline" class="size-11 rounded-full p-0 sm:w-auto sm:px-4" aria-label="Annuler l'inscription de {p.firstName}" disabled={busy !== null} onclick={() => { error = ''; dejaPaye = false; aAnnuler = p; }}>
           <X /><span class="hidden sm:inline">{busy === p.id ? '…' : 'Annuler'}</span>
         </Button>
       </span>
@@ -88,11 +93,17 @@
         </AlertDialog.Description>
       </AlertDialog.Header>
       {#if error}<ErrorAlert message={error} />{/if}
+      {#if dejaPaye && contact}
+        <p class="text-sm">Pour annuler, écrivez à l'organisateur : <a class="text-primary font-semibold underline" href="mailto:{contact}?subject={encodeURIComponent(`Annulation d'inscription : ${aAnnuler.firstName} ${aAnnuler.lastName}`)}">{contact}</a></p>
+      {/if}
       <AlertDialog.Footer>
-        <AlertDialog.Cancel disabled={busy !== null}>Garder</AlertDialog.Cancel>
-        <Button variant="destructive" class="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={busy !== null} onclick={annuler}>
-          {busy !== null ? 'Annulation…' : "Annuler l'inscription"}
-        </Button>
+        <!-- Refusée : plus rien à confirmer ici, l'organisateur prend le relais. -->
+        <AlertDialog.Cancel disabled={busy !== null}>{dejaPaye ? 'Fermer' : 'Garder'}</AlertDialog.Cancel>
+        {#if !dejaPaye}
+          <Button variant="destructive" class="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={busy !== null} onclick={annuler}>
+            {busy !== null ? 'Annulation…' : "Annuler l'inscription"}
+          </Button>
+        {/if}
       </AlertDialog.Footer>
     </AlertDialog.Content>
   </AlertDialog.Root>

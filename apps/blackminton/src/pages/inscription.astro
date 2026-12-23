@@ -33,12 +33,12 @@ const open = mine?.registrationState === 'open';
       </header>
 
       {justRegistered && mine.me && (
-        <p role="status" class="bg-success/10 text-success rounded-md p-3 text-sm">Inscription enregistrée. Un e-mail de confirmation vous a été envoyé.</p>
+        <p role="status" class="bg-success/10 text-success rounded-md p-3 text-sm">Inscription enregistrée. Un e-mail de confirmation vous a été envoyé : s'il n'arrive pas, regardez dans vos courriers indésirables (spams).</p>
       )}
 
       {mine.me ? (
         <>
-          <MyRegistration client:load {mine} prices={evening.prices} />
+          <MyRegistration client:load {mine} prices={evening.prices} contact={Astro.locals.club?.settings?.contactEmail ?? ''} />
           {mine.me.formula !== 'free_play' && <GroupPanel client:load {mine} />}
           {open ? (
             <>
