@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { Button, Checkbox, ErrorAlert, ResponsiveSheet, uiConfirm } from '@nba/ui';
-  import { Banknote, Gift, UserPlus } from '@lucide/svelte';
+  import { Banknote, Gift, Pencil, UserPlus } from '@lucide/svelte';
   import { methodLabel, paymentDisplay, type DeskPlayer } from '../../shared/payments';
   import { euros } from '../../shared/labels';
   import { cancelPayment, offer, pay } from './desk-api';
@@ -111,13 +111,7 @@
           <Checkbox class="mt-1" checked={selection.includes(p.id)} onCheckedChange={(v) => basculer(p.id, v === true)} aria-label={`Encaisser ${p.firstName}`} />
         {/if}
         <div class="min-w-0 flex-1">
-          {#if onEditPlayer && !closed}
-            <Button variant="link" class="text-foreground h-auto px-0 text-base font-medium" onclick={() => onEditPlayer(p.id)}>
-              {p.firstName} {p.lastName}{p.isMinor ? ' · mineur' : ''}
-            </Button>
-          {:else}
-            <p class="font-medium">{p.firstName} {p.lastName}{p.isMinor ? ' · mineur' : ''}</p>
-          {/if}
+          <p class="font-medium">{p.firstName} {p.lastName}{p.isMinor ? ' · mineur' : ''}</p>
           <p class="text-muted-foreground text-sm">{d.value}{d.caption ? ` · ${d.caption}` : ''}</p>
           {#if canCancel && !closed}
             {#each p.payment.payments as line (line.id)}
@@ -128,6 +122,12 @@
           {/if}
         </div>
         {#if doit(p)}<span class="font-semibold">{euros(p.payment.dueCents)}</span>{/if}
+        {#if onEditPlayer && !closed}
+          <!-- Un vrai bouton, au pouce : le nom en lien ne disait pas qu'il menait à la fiche. -->
+          <Button variant="outline" class="size-11 shrink-0 rounded-full p-0" aria-label={`Modifier ${p.firstName} ${p.lastName}`} onclick={() => onEditPlayer(p.id)}>
+            <Pencil class="size-4" aria-hidden="true" />
+          </Button>
+        {/if}
       </li>
     {/each}
   </ul>
