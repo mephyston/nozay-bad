@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import EveningTitle from '../components/EveningTitle.astro';
 import RegistrationForm from '../components/RegistrationForm.svelte';
 import MyRegistration from '../components/MyRegistration.svelte';
 import GroupPanel from '../components/GroupPanel.svelte';
@@ -24,7 +25,7 @@ const open = mine?.registrationState === 'open';
   ) : (
     <>
       <header class="space-y-1">
-        <p class="text-primary text-sm font-semibold tracking-wider uppercase">{evening.title}</p>
+        <EveningTitle title={evening.title} class="pb-2 text-4xl" />
         {/* La date à côté du titre ; l'adresse connectée est dans le menu de l'en-tête. */}
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h1 class="text-2xl font-semibold">{mine.me ? 'Mon inscription' : "M'inscrire"}</h1>

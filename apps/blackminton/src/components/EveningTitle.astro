@@ -1,0 +1,27 @@
+---
+/**
+ * Le nom de la soirée au titre rayé de l'affiche papier, partagé par l'accueil et l'inscription.
+ * Les émojis restent hors des rayures : découpés par le texte, ils n'en garderaient que la silhouette.
+ */
+interface Props {
+  title: string;
+  as?: 'h1' | 'p';
+  id?: string;
+  class?: string;
+}
+
+const { title, as: Tag = 'p', id, class: className } = Astro.props;
+const morceaux = title.split(/(\p{Extended_Pictographic}+)/u);
+---
+
+<Tag id={id} class:list={['leading-none font-black tracking-tight text-white', className]}>{morceaux.map((m, i) => (i % 2 ? m : <span class="raye">{m}</span>))}</Tag>
+
+<style>
+  .raye {
+    /* La lueur passe par un filtre : text-shadow salirait les rayures. */
+    background: repeating-linear-gradient(115deg, #ff2e63 0 10px, #ffc21a 10px 16px, #f7a1b8 16px 22px, #ff2e63 22px 30px, #fff 30px 34px);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px #ff2e6399);
+  }
+</style>

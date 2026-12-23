@@ -107,8 +107,8 @@
 
   <div class="flex flex-wrap gap-2">
     <!-- Les couleurs fluo de l'affiche : ajouter des amis est ce qu'on veut voir faire. -->
-    <Button type="button" variant="outline" class="border-2 border-[#00e5ff] shadow-[0_0_14px_#00e5ff66] font-bold text-[#00e5ff] hover:bg-[#00e5ff]/10 hover:text-[#00e5ff]" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
-    <Button type="button" variant="outline" class="border-2 border-[#ff2bd6] shadow-[0_0_14px_#ff2bd666] font-bold text-[#ff2bd6] hover:bg-[#ff2bd6]/10 hover:text-[#ff2bd6]" onclick={() => ajouter('minor')}><Baby />Ajouter un mineur</Button>
+    <Button type="button" variant="outline" class="border-2 border-[#ffc21a] shadow-[0_0_14px_#ffc21a66] font-bold text-[#ffc21a] hover:bg-[#ffc21a]/10 hover:text-[#ffc21a]" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
+    <Button type="button" variant="outline" class="border-2 border-[#ff2e63] shadow-[0_0_14px_#ff2e6366] font-bold text-[#ff2e63] hover:bg-[#ff2e63]/10 hover:text-[#ff2e63]" onclick={() => ajouter('minor')}><Baby />Ajouter un mineur</Button>
   </div>
   <p class="text-muted-foreground text-xs">
     Vous venez à plusieurs ? Inscrivez-les ici : au tournoi, vous jouerez dans la même équipe. Un adulte ajouté reçoit un

@@ -33,7 +33,7 @@ const etapes = evening
         <ol class="space-y-4">
           {etapes.map((e, i) => (
             <li class="flex gap-4">
-              <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-bold" style={`border-color:${['#ff2bd6', '#00e5ff', '#b6ff00'][i]};color:${['#ff2bd6', '#00e5ff', '#b6ff00'][i]}`}>{i + 1}</span>
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-bold" style={`border-color:${['#ff2e63', '#ffc21a', '#f7a1b8'][i]};color:${['#ff2e63', '#ffc21a', '#f7a1b8'][i]}`}>{i + 1}</span>
               <div>
                 <p class="font-semibold">{e.titre} <span class="text-muted-foreground font-normal">· {e.quand}</span></p>
                 <p class="text-muted-foreground text-sm">{e.texte}</p>
@@ -43,16 +43,16 @@ const etapes = evening
         </ol>
       </section>
 
-      <section aria-labelledby="buvette" class="buvette flex items-center gap-4 rounded-2xl border-2 border-[#00e5ff] bg-[#00e5ff]/10 p-5">
+      <section aria-labelledby="buvette" class="buvette flex items-center gap-4 rounded-2xl border-2 border-[#ffc21a] bg-[#ffc21a]/10 p-5">
         {/* Une assiette, une fourchette et un couteau, au néon : le repas qu'on partage. */}
-        <svg class="size-16 shrink-0 text-[#00e5ff]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="size-16 shrink-0 text-[#ffc21a]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="32" cy="34" r="15" />
           <circle cx="32" cy="34" r="9" stroke-width="1.5" opacity="0.6" />
           <path d="M7 12 v11 a4 4 0 0 0 8 0 V12 M11 12 v40" />
           <path d="M57 52 V12 c-5 3 -7 9 -7 16 c0 4 3 6 7 6" />
         </svg>
         <div class="space-y-1">
-          <h2 id="buvette" class="text-xl font-bold text-[#00e5ff]">Buvette participative</h2>
+          <h2 id="buvette" class="text-xl font-bold text-[#ffc21a]">Buvette participative</h2>
           <p class="text-sm">Apportez un plat sucré ou salé, ou une boisson : tout se partage entre les matchs.</p>
         </div>
       </section>
@@ -68,8 +68,8 @@ const etapes = evening
             <p class="text-sm font-semibold">Tournoi</p>
             <p class="mt-1 text-2xl font-bold">{euros(evening.prices.tournament)}</p>
           </div>
-          <div class="bg-card relative rounded-xl border-2 border-[#ff2bd6] p-3 text-center">
-            {economie > 0 && <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#ff2bd6] px-2 text-xs font-bold whitespace-nowrap text-black">−{euros(economie)}</span>}
+          <div class="bg-card relative rounded-xl border-2 border-[#ff2e63] p-3 text-center">
+            {economie > 0 && <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#ff2e63] px-2 text-xs font-bold whitespace-nowrap text-black">−{euros(economie)}</span>}
             <p class="text-sm font-semibold">Les deux</p>
             <p class="mt-1 text-2xl font-bold">{euros(evening.prices.both)}</p>
           </div>
@@ -77,14 +77,14 @@ const etapes = evening
         <p class="text-muted-foreground text-sm">Paiement sur place, en espèces ou par carte bancaire. Rien à payer en ligne.</p>
       </section>
 
-      <p class="mt-2 rounded-xl border border-[#b6ff00]/40 bg-[#b6ff00]/10 p-4 text-sm">
+      <p class="mt-2 rounded-xl border border-[#f7a1b8]/40 bg-[#f7a1b8]/10 p-4 text-sm">
         <strong>Venez en blanc ou en fluo</strong> : sous la lumière noire, c'est vous qui brillez.
       </p>
 
       {ceSoir && <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>}
 
       {evening.registrationState === 'open' && (
-        <a href={signupHref} class="flex min-h-12 items-center justify-center rounded-xl bg-[#ff2bd6] px-6 font-bold text-black">M'inscrire</a>
+        <a href={signupHref} class="flex min-h-12 items-center justify-center rounded-xl bg-[#ff2e63] px-6 font-bold text-black">M'inscrire</a>
       )}
 
       {evening.rulesHtml && (
@@ -100,6 +100,6 @@ const etapes = evening
 </Layout>
 
 <style>
-  .buvette { box-shadow: 0 0 24px #00e5ff40; }
-  .buvette svg { filter: drop-shadow(0 0 6px #00e5ff); }
+  .buvette { box-shadow: 0 0 24px #ffc21a40; }
+  .buvette svg { filter: drop-shadow(0 0 6px #ffc21a); }
 </style>
