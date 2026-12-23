@@ -20,6 +20,7 @@
     badge,
     actions = [],
     swipeOpen = false,
+    firstActionVisible = false,
     disclosure,
     onDisclosure,
     nested = false,
@@ -69,6 +70,12 @@
      * photographie pas. N'a pas vocation à être utilisée par un écran.
      */
     swipeOpen?: boolean;
+    /**
+     * À la souris (à partir de `md`), la première action devient un bouton visible au
+     * bout de la ligne, en un clic. Pour un geste aussi courant que l'ouverture : sans
+     * lui, le menu escamoté ne s'atteint qu'au clic droit ou au `Tab`.
+     */
+    firstActionVisible?: boolean;
     /**
      * Repli du groupe que cette ligne ouvre. Rendu **à gauche**, avant l'avatar :
      * sur iOS le chevron de tête déplie, celui de queue emmène ailleurs. Les mettre
@@ -329,6 +336,19 @@
       </div>
     {/if}
 
+    {#if firstActionVisible && actions[0] && !reorder}
+      {@const premiere = actions[0]}
+      <button
+        type="button"
+        class="hidden size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground md:inline-flex"
+        aria-label={title ? `${premiere.label} : ${title}` : premiere.label}
+        title={premiere.label}
+        data-no-swipe
+        onclick={() => premiere.run(item as T)}
+      >
+        {#if premiere.icon}<premiere.icon class="size-4" aria-hidden="true" />{:else}<Ellipsis class="size-4" aria-hidden="true" />{/if}
+      </button>
+    {/if}
     {#if actions.length > 0 && !reorder}
       <ListRowMenu bind:open={menuOuvert} {actions} item={item as T} {title} />
     {/if}

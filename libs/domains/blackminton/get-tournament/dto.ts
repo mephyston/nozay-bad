@@ -14,6 +14,8 @@ export interface MatchView {
   scoreA: number | null;
   scoreB: number | null;
   forfeit: boolean;
+  /** Quand il a reçu son terrain (ISO) : le chronomètre de l'admin. Vide s'il attend, ou joué avant la 0061. */
+  courtAt: string | null;
 }
 
 export interface StandingView extends TeamRef {
@@ -53,6 +55,8 @@ export interface TournamentLive extends TournamentSchedule {
   /** `pool` : les matchs de poule ; `finals` : les finales de classement ; `done` : classement final établi. */
   stage: 'pool' | 'finals' | 'done';
   courts: number;
+  /** La durée d'un match réglée : au-delà, le chronomètre de l'admin passe à l'alerte. */
+  matchMinutes: number;
   /** La poule unique, classée. */
   standings: StandingView[];
   /** Les matchs en cours, terrain par terrain. */

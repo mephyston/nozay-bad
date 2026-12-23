@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { ListRow, ListSearchField, ListView, TONE_CLASS } from '@nba/ui';
-  import { Users } from '@lucide/svelte';
+  import { ListRow, ListSearchField, ListView, TONE_CLASS, type SwipeAction } from '@nba/ui';
+  import { Pencil, Trash2, Users } from '@lucide/svelte';
   import type { Roster } from '../dto';
   import { filterGroups, groupLabel, groupTotal, lines, summary } from './roster-model';
 
@@ -12,16 +12,26 @@
   let {
     roster,
     onOpenGroup,
+    onEditPlayer,
+    onRemovePlayer,
     actions
   }: {
     roster: Roster;
     /** Appui sur un joueur : l'accueil de son groupe. */
     onOpenGroup?: (leadId: number) => void;
+    /** Modifier un joueur sans passer par son groupe : balayage au doigt, crayon à la souris. */
+    onEditPlayer?: (playerId: number) => void;
+    onRemovePlayer?: (playerId: number) => void;
     /** Les boutons de l'écran, au bout de la recherche et du filtre sur grand écran. */
     actions?: Snippet;
   } = $props();
 
   let terme = $state('');
+  // Modifier d'abord : c'est l'action qu'un balayage long exécute et que la souris voit.
+  const gestes = $derived<SwipeAction<{ id: number }>[]>([
+    ...(onEditPlayer ? [{ id: 'modifier', label: 'Modifier', icon: Pencil, tone: 'primary' as const, run: (l: { id: number }) => onEditPlayer(l.id) }] : []),
+    ...(onRemovePlayer ? [{ id: 'retirer', label: 'Retirer', icon: Trash2, tone: 'destructive' as const, run: (l: { id: number }) => onRemovePlayer(l.id) }] : [])
+  ]);
   const groupes = $derived(filterGroups(roster.groups, terme));
   const toutes = $derived(lines(groupes));
   /** Le filtre par paiement : réglés (payé ou offert) ou à régler (rien payé, un reste, un trop-perçu). */
@@ -35,7 +45,14 @@
   ]);
   const chiffres = $derived(summary(roster));
   /** Une couleur par ligne, pour voir d'un coup d'œil qui a payé : vert réglé ou offert, orange un reste, rouge rien payé. */
-  const COULEUR = { success: 'border-l-4 border-l-success bg-success/10 [&>div]:bg-transparent', warning: 'border-l-4 border-l-warning bg-warning/10 [&>div]:bg-transparent', foreground: 'border-l-4 border-l-destructive bg-destructive/10 [&>div]:bg-transparent', muted: '' } as const;
+  // Classes écrites en entier (Tailwind ne lit pas une classe construite). La teinte va sur la couche qui glisse,
+  // opaque : transparente, elle laissait voir les actions de balayage cachées dessous.
+  const COULEUR = {
+    success: 'border-l-4 border-l-success [&_[data-swipe-layer]]:bg-[color-mix(in_oklab,var(--color-success)_10%,var(--color-card))]',
+    warning: 'border-l-4 border-l-warning [&_[data-swipe-layer]]:bg-[color-mix(in_oklab,var(--color-warning)_10%,var(--color-card))]',
+    foreground: 'border-l-4 border-l-destructive [&_[data-swipe-layer]]:bg-[color-mix(in_oklab,var(--color-destructive)_10%,var(--color-card))]',
+    muted: ''
+  } as const;
 </script>
 
 <div class="space-y-6">
@@ -94,6 +111,8 @@
           valueCaption={ligne.valueCaption}
           class={ligne.valueTone ? COULEUR[ligne.valueTone as keyof typeof COULEUR] : undefined}
           onclick={onOpenGroup ? () => onOpenGroup(ligne.leadId) : undefined}
+          actions={gestes}
+          firstActionVisible
           chevron={onOpenGroup ? undefined : 'none'}
         />
       {/snippet}

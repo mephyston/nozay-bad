@@ -46,6 +46,11 @@
   // Sur téléphone, l'inscription d'un arrivant est le bouton rond de la barre du bas.
   $effect(() => dockDePage.declarerActions(canWrite && !roster.closed ? [{ id: 'arrivant', label: 'Inscrire un arrivant', icon: UserPlus, run: () => inscrire(null) }] : []));
 
+  function modifier(id: number) {
+    playerId = id;
+    modif = true;
+  }
+
   async function retirer() {
     const p = joueur;
     if (!p) return;
@@ -73,6 +78,8 @@
 <RegistrationsRoster
   {roster}
   onOpenGroup={canWrite || canCollect ? (id) => { leadId = id; accueil = true; } : undefined}
+  onEditPlayer={canWrite && !roster.closed ? modifier : undefined}
+  onRemovePlayer={canWrite && !roster.closed ? (id) => { playerId = id; retirer(); } : undefined}
 >
   {#snippet actions()}
     <!-- Sur téléphone, l'action vit dans le bouton rond de la barre du bas. -->
@@ -92,7 +99,7 @@
     canOffer={canWrite}
     closed={roster.closed}
     onchanged={relire}
-    onEditPlayer={canWrite ? (id) => { playerId = id; modif = true; } : undefined}
+    onEditPlayer={canWrite ? modifier : undefined}
     onAddToGroup={canWrite ? () => inscrire(groupe.leadId) : undefined}
   />
 {/if}

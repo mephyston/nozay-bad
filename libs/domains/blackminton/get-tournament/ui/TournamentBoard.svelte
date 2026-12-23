@@ -24,7 +24,8 @@
   // Les matchs déjà annoncés au micro : un état de ce navigateur seulement, gardé au rechargement.
   const cle = `blackminton-appeles-${eventId}`;
   let appeles = $state<number[]>(JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(cle)) || '[]'));
-  const aAppeler = $derived(live ? live.onCourt.filter((m) => !appeles.includes(m.id)) : []);
+  // Chaque match qui reçoit un terrain est à appeler au micro, jusqu'à « Appelé », sur sa ligne.
+  const aAppeler = $derived(live ? live.onCourt.filter((m) => !appeles.includes(m.id)).map((m) => m.id) : []);
   function appele(id: number) {
     appeles = [...appeles, id];
     localStorage.setItem(cle, JSON.stringify(appeles));
@@ -102,25 +103,11 @@
       </section>
     {/if}
 
-    {#if aAppeler.length > 0}
-      <section class="border-primary bg-primary/5 space-y-2 rounded-xl border p-4">
-        <h3 class="font-semibold">À appeler</h3>
-        <ul class="divide-y text-sm">
-          {#each aAppeler as m (m.id)}
-            <li class="flex items-center gap-3 py-2">
-              <span class="w-20 shrink-0 font-semibold">{m.finalRank !== null ? 'Finale · ' : ''}Terrain {m.court}</span>
-              <span class="grow">{m.teamA.name} contre {m.teamB.name}</span>
-              <Button variant="outline" size="sm" onclick={() => appele(m.id)}>Appelé</Button>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-
     {#if live.onCourt.length > 0}
       <section class="space-y-2">
         <h3 class="font-semibold">Sur les terrains</h3>
-        <MatchList matches={live.onCourt} onPick={ecrire ? ouvrir : undefined} />
+        <!-- Le chronomètre part de l'attribution du terrain : passé la durée d'un match, aller chercher le score. -->
+        <MatchList matches={live.onCourt} onPick={ecrire ? ouvrir : undefined} matchMinutes={live.matchMinutes} toCall={aAppeler} onCalled={appele} />
       </section>
     {/if}
 
@@ -135,7 +122,7 @@
     {#if live.finals.length > 0 && !live.ranking}
       <section class="space-y-2">
         <h3 class="font-semibold">Finales</h3>
-        <MatchList matches={live.finals} onPick={ecrire ? ouvrir : undefined} />
+        <MatchList matches={live.finals} onPick={ecrire ? ouvrir : undefined} matchMinutes={live.matchMinutes} toCall={aAppeler} onCalled={appele} />
       </section>
     {/if}
 

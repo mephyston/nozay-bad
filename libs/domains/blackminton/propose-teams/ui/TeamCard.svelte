@@ -18,6 +18,7 @@
     onRedraw,
     onDrag,
     onDragEnd,
+    onPick,
     proposed
   }: {
     team: LineupTeam;
@@ -28,6 +29,7 @@
     /** Le glisser-déposer : absent une fois le tournoi lancé. */
     onDrag?: (ids: number[], e: DragEvent) => void;
     onDragEnd?: () => void;
+    onPick?: (ids: number[]) => void;
     /** Les joueurs que l'aperçu de la formation y place. */
     proposed?: Set<number>;
   } = $props();
@@ -46,7 +48,7 @@
     {#if team.present === 0}<Badge variant="destructive">Aucun présent</Badge>{:else if tropPetite}<Badge variant="destructive">Moins de {TEAM_MIN} présents</Badge>{/if}
   </header>
 
-  <PlayerUnits players={team.players} captainId={team.captainPlayerId} {onDrag} {onDragEnd} {proposed} />
+  <PlayerUnits players={team.players} captainId={team.captainPlayerId} {onDrag} {onDragEnd} {onPick} {proposed} />
 
   {#if canWrite}
     <div class="flex items-center gap-2 border-t pt-3">

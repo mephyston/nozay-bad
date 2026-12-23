@@ -22,6 +22,8 @@ Pendant le tournoi, les organisateurs doivent savoir à chaque instant quel matc
 
 **Saisie du score.** Seuls les organisateurs saisissent, depuis l'admin, le score final de chaque match. Un score valide a un vainqueur à 21 et un perdant entre 0 et 20. La saisie libère le terrain et apparie les équipes redevenues libres. Un score se corrige à tout moment : le classement se recalcule, les appariements déjà faits restent.
 
+**Chronomètre de la table de marque.** Dans l'onglet Tournoi de l'admin, chaque match sur un terrain affiche depuis combien de temps il l'a reçu. Passé la durée d'un match (réglage de la soirée), le chronomètre passe en orange : l'équipe aurait dû venir donner son score. Cinq minutes plus tard, il passe en rouge : l'organisateur va la chercher. Le portail et l'écran de direct ne l'affichent pas.
+
 **Match non joué.** Une équipe retirée perd ses matchs restants 21-0, et ce score est saisi par l'outil.
 
 **Suivi public sur le portail** (`/tournoi`), en lecture seule, sans connexion :

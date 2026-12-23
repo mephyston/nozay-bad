@@ -72,6 +72,8 @@ export class TournamentRepository {
             teamAId: v(p.teamAId, 'team_a_id'),
             teamBId: v(p.teamBId, 'team_b_id'),
             court: v(onCourt, 'court'),
+            // Drizzle nomme les colonnes de l'INSERT dans l'ordre du schéma : c'est lui qui compte, pas celui de la table.
+            courtAt: (onCourt === null ? sql<null>`NULL` : sql<number>`unixepoch()`).as('court_at'),
             scoreA: v(scoreA, 'score_a'),
             scoreB: v(scoreB, 'score_b'),
             forfeit: v(forfeit ? 1 : 0, 'forfeit'),
@@ -105,7 +107,7 @@ export class TournamentRepository {
    */
   passCourt(db: Db, eveningId: number, court: number, poolOpen: boolean, when?: SQL) {
     const finale = poolOpen ? sql`` : sql` AND final_rank IS NOT NULL`;
-    return db.update(matches).set({ court }).where(and(
+    return db.update(matches).set({ court, courtAt: sql`unixepoch()` }).where(and(
       sql`${matches.id} = (SELECT id FROM blackminton_matches WHERE evening_id = ${eveningId} AND court IS NULL AND score_a IS NULL${finale} ORDER BY round, position LIMIT 1)`,
       when
     ));
