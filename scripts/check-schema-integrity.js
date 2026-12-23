@@ -138,19 +138,27 @@ function checkSchemaDrift() {
 
   const migrationsDir = path.join(ROOT_DIR, 'libs/shared/db/migrations');
 
-  const existingFiles = new Set(fs.readdirSync(migrationsDir));
+  const existingFiles = new Set([...fs.readdirSync(migrationsDir), ...fs.readdirSync(path.join(migrationsDir, 'meta')).map((f) => `meta/${f}`)]);
+  const journalPath = path.join(migrationsDir, 'meta/_journal.json');
+  const journal = fs.readFileSync(journalPath, 'utf8');
 
   try {
-    // Run drizzle-kit generate from ROOT_DIR
-    execSync('npx drizzle-kit generate --config=libs/shared/db/drizzle.config.ts', {
+    // drizzle-kit rend 0 même quand il échoue (une question sans terminal, par exemple) :
+    // seule sa sortie dit s'il a vraiment comparé le schéma à l'instantané.
+    const output = execSync('npx drizzle-kit generate --config=libs/shared/db/drizzle.config.ts 2>&1 < /dev/null', {
       cwd: ROOT_DIR,
-      stdio: 'pipe'
+      encoding: 'utf8'
     });
+    if (/^Error\b|\bError:/m.test(output)) {
+      throw new Error(`[schema-drift] ÉCHEC : drizzle-kit n'a pas pu comparer le schéma à l'instantané (renommage à confirmer ?). ${output.split('\n').find((l) => /Error/.test(l))}`);
+    }
 
 
     // Check for newly generated migration files
-    const currentFiles = fs.readdirSync(migrationsDir);
+    const currentFiles = [...fs.readdirSync(migrationsDir), ...fs.readdirSync(path.join(migrationsDir, 'meta')).map((f) => `meta/${f}`)];
     const newFiles = currentFiles.filter(f => !existingFiles.has(f));
+    // Le journal reçoit une entrée pour toute migration générée : on le remet tel quel.
+    fs.writeFileSync(journalPath, journal);
 
     let hasNonEmptyDiff = false;
     let newMigrationName = '';
@@ -158,7 +166,7 @@ function checkSchemaDrift() {
     for (const f of newFiles) {
       const filePath = path.join(migrationsDir, f);
       const content = fs.readFileSync(filePath, 'utf8').trim();
-      if (content.length > 0) {
+      if (f.endsWith('.sql') && content.length > 0) {
         hasNonEmptyDiff = true;
         newMigrationName = f;
       }
