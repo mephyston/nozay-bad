@@ -137,6 +137,8 @@
         const corps = await res.json().catch(() => null);
         absent = corps?.error || 'Cet écran n’existe pas.';
       }
+      // Un droit manquant n'est pas une panne : « Réessayer » n'y changerait rien.
+      if (res.status === 403) absent = 'Vous n’avez pas accès à cet écran. Demandez le droit à un administrateur.';
       if (!res.ok) throw new Error(String(res.status));
       donnees = (await res.json()).data;
     } catch {
