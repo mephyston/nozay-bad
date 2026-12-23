@@ -188,7 +188,10 @@ const sameDay = end !== null && end.toDateString() === start.toDateString();
     {/* Le même bouton que l'inscription au jeu libre ou aux indiv : pleine largeur au téléphone. */}
     {blackminton && (
       <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
-        <Button href={blackminton.href} class="flex-1 font-bold sm:flex-none">S'inscrire à la soirée</Button>
+        {/* Inscrit : même bouton « info » que le jeu libre ; il mène au portail, où l'inscription se gère. */}
+        <Button href={blackminton.href} variant={event.myGuests !== null ? 'info' : 'default'} class="flex-1 font-bold sm:flex-none" aria-label={event.myGuests !== null ? 'Inscrit : gérer mon inscription à la soirée' : undefined}>
+          {event.myGuests !== null ? 'Inscrit ✓' : "S'inscrire à la soirée"}
+        </Button>
         {/*
           La bulle « qui vient » du jeu libre (OpenPlayAttendees, compact), au même composant.
           Elle mène au portail plutôt qu'à une liste : les noms des joueurs ne sont pas publics.

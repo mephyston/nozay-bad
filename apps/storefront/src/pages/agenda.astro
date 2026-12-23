@@ -275,7 +275,7 @@ const calendarMonth = resolveMonth(Astro.url.searchParams.get('mois'), clubToday
 const frame = calendarFrame(calendarMonth);
 
 const [events, myFixtures, annonces, openPlay, indiv, clubFixtures] = await Promise.all([
-  fetchUpcomingEvents(env, 50, session?.activeMemberId),
+  fetchUpcomingEvents(env, 50, session?.activeMemberId, session?.email),
   fetchMyFixtures(env, status.seasonCode ?? null, normalizeLicence(active?.licence)),
   fetchAnnouncements(env, ANNOUNCEMENT_LOOKUP_LIMIT),
   // Quinze jours seulement : une séance par semaine sur une saison noierait les

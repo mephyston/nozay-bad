@@ -55,7 +55,7 @@ const fixturesWindow = homeFixturesWindow(parisToday(new Date(), Astro.locals.cl
 const [{ posts: latestPosts }, annonces, events, fixtures, openPlay, indiv, clubFixtures] = await Promise.all([
   fetchPosts(env, 3),
   fetchAnnouncements(env, ANNOUNCEMENT_LOOKUP_LIMIT),
-  fetchUpcomingEvents(env, 1, session?.activeMemberId),
+  fetchUpcomingEvents(env, 1, session?.activeMemberId, session?.email),
   fetchMyFixtures(env, status.seasonCode ?? null, licence, 1),
   openPlayEnabled
     ? fetchOpenPlaySessions(env, {

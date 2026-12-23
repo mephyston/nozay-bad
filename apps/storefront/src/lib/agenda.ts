@@ -36,7 +36,9 @@ export interface AgendaEvent {
 export async function fetchUpcomingEvents(
   env: unknown,
   limit: number,
-  memberId?: number
+  memberId?: number,
+  /** L'adresse de la session, jamais celle du navigateur : sert à savoir si le membre est inscrit à la soirée blackminton. */
+  email?: string
 ): Promise<AgendaEvent[]> {
   try {
     const api = createApiClient(env as never);
@@ -56,6 +58,14 @@ export async function fetchUpcomingEvents(
       const portail = await api.fetch('http://localhost/blackminton/portal/evening').catch(() => null);
       const evening = portail?.ok ? ((await portail.json()) as { data?: { eventId: number; playersCount: number | null } }).data : null;
       if (evening?.eventId === soiree.id) soiree.registrationCount = evening.playersCount ?? 0;
+      // Inscrit : le bouton devient « Inscrit » et mène toujours au portail, où l'inscription se gère.
+      if (email) {
+        const mine = await api
+          .fetch('http://localhost/blackminton/portal/registrations/mine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: soiree.id, email }) })
+          .catch(() => null);
+        const data = mine?.ok ? ((await mine.json()) as { data?: { me: unknown | null } | null }).data : null;
+        if (data?.me) soiree.myGuests = 0;
+      }
     }
     return events;
   } catch {

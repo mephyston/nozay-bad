@@ -53,7 +53,7 @@ const FEED_LIMIT = 12;
 // laquelle un article peut annoncer un rendez-vous.
 const [{ posts, failed }, events] = await Promise.all([
   fetchPosts(env, FEED_LIMIT),
-  fetchUpcomingEvents(env, 50, session?.activeMemberId)
+  fetchUpcomingEvents(env, 50, session?.activeMemberId, session?.email)
 ]);
 
 const availableCategories = listCategories(posts);
