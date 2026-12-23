@@ -38,7 +38,7 @@ const open = mine?.registrationState === 'open';
 
       {mine.me ? (
         <>
-          <MyRegistration client:load {mine} prices={evening.prices} />
+          <MyRegistration client:load {mine} prices={evening.prices} contact={Astro.locals.club?.settings?.contactEmail ?? ''} />
           {mine.me.formula !== 'free_play' && <GroupPanel client:load {mine} />}
           {open ? (
             <>

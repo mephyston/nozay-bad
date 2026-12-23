@@ -56,7 +56,7 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 **Ce que fait l'organisateur.** Depuis l'admin, jusqu'à la clôture de la soirée, il corrige le nom, la formule ou le niveau d'un inscrit, inscrit un arrivant et retire un inscrit. La caisse de l'accueil inscrit aussi un arrivant, seul ou dans le groupe ouvert, sans rien pouvoir corriger ni retirer. Un arrivant adulte donne son courriel ; un mineur arrive avec un adulte déjà inscrit, dans son groupe. Jusqu'à la limite sur place, un arrivant au tournoi est en recherche d'équipe ; après, il rejoint une équipe qui a de la place, ou s'inscrit au jeu libre.
 
-**Un joueur payé reste inscrit.** Un joueur qui a un paiement en vigueur n'annule pas lui-même son inscription (« Cette inscription est déjà payée : adressez-vous à l'organisateur »). L'organisateur annule d'abord le paiement, puis retire le joueur ; les paiements annulés partent avec l'inscription, la comptabilité n'ayant reçu que la synthèse de la clôture.
+**Un joueur payé reste inscrit.** Un joueur qui a un paiement en vigueur n'annule pas lui-même son inscription (« Cette inscription est déjà payée : adressez-vous à l'organisateur »). Le portail affiche alors l'adresse de contact du club, réglée dans l'admin. L'organisateur annule d'abord le paiement, puis retire le joueur ; les paiements annulés partent avec l'inscription, la comptabilité n'ayant reçu que la synthèse de la clôture.
 
 **Pas de paiement en ligne.** L'inscription annonce le montant à payer sur place.
 
