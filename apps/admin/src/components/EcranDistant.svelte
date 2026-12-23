@@ -133,9 +133,11 @@
         window.location.reload();
         return;
       }
-      if (res.status === 404) {
+      // 404 : écran inconnu ; 400 : refus du relais, écrit pour être lu (« Aucune soirée à venir… »).
+      // L'un comme l'autre, « Réessayer » n'y changerait rien.
+      if (res.status === 404 || res.status === 400) {
         const corps = await res.json().catch(() => null);
-        absent = corps?.error || 'Cet écran n’existe pas.';
+        absent = corps?.error || (res.status === 404 ? 'Cet écran n’existe pas.' : 'Cet écran ne peut pas s’afficher.');
       }
       // Un droit manquant n'est pas une panne : « Réessayer » n'y changerait rien.
       if (res.status === 403) absent = 'Vous n’avez pas accès à cet écran. Demandez le droit à un administrateur.';

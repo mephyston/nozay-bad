@@ -34,7 +34,7 @@ const introuvable = (status: number) =>
 async function soireeVisee(lire: Parameters<Ecran['charger']>[0], params: URLSearchParams): Promise<number> {
   if (params.get('event')) return identifiant(params.get('event'), "d'événement");
   const prochaine = await lire.detail('/blackminton/events/next');
-  if (prochaine.status === 404) throw new Refus("Aucune soirée blackminton n'est prévue : créez-la dans l'agenda.");
+  if (prochaine.status === 404) throw new Refus('Aucune soirée blackminton à venir dans l’agenda.');
   if (!prochaine.ok) throw new Refus(introuvable(prochaine.status));
   return identifiant((prochaine.data as { eventId: number }).eventId, "d'événement");
 }
