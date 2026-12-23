@@ -120,7 +120,8 @@
     {#if live.onCourt.length > 0}
       <section class="space-y-2">
         <h3 class="font-semibold">Sur les terrains</h3>
-        <MatchList matches={live.onCourt} onPick={ecrire ? ouvrir : undefined} />
+        <!-- Le chronomètre part de l'attribution du terrain : passé la durée d'un match, aller chercher le score. -->
+        <MatchList matches={live.onCourt} onPick={ecrire ? ouvrir : undefined} matchMinutes={live.matchMinutes} />
       </section>
     {/if}
 
@@ -135,7 +136,7 @@
     {#if live.finals.length > 0 && !live.ranking}
       <section class="space-y-2">
         <h3 class="font-semibold">Finales</h3>
-        <MatchList matches={live.finals} onPick={ecrire ? ouvrir : undefined} />
+        <MatchList matches={live.finals} onPick={ecrire ? ouvrir : undefined} matchMinutes={live.matchMinutes} />
       </section>
     {/if}
 

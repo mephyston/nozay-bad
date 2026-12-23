@@ -60,6 +60,8 @@ export const blackmintonMatchesTable = sqliteTable('blackminton_matches', {
   teamBId: integer('team_b_id').notNull().references(() => blackmintonTeamsTable.id),
   /** Le terrain où il se joue ; vide tant qu'un terrain ne s'est pas libéré pour lui. */
   court: integer('court'),
+  /** Quand le match a reçu son terrain : le chronomètre de la table de marque part de là. */
+  courtAt: integer('court_at', { mode: 'timestamp' }),
   scoreA: integer('score_a'),
   scoreB: integer('score_b'),
   /** Score posé par l'outil : équipe retirée. */

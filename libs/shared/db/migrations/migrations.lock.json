@@ -61,6 +61,7 @@
     "0057_blackminton_team_wish.sql": "9bd91b860182b6d6",
     "0058_blackminton_member_passes.sql": "05387d8a715aece4",
     "0059_blackminton_finals_at.sql": "4436c70004e2fa3a",
-    "0060_blackminton_payment_methods.sql": "3790900a1478c4b9"
+    "0060_blackminton_payment_methods.sql": "3790900a1478c4b9",
+    "0061_blackminton_court_at.sql": "0b4e86b00796cca1"
   }
 }

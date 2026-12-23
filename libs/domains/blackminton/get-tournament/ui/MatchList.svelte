@@ -8,12 +8,26 @@
   let {
     matches,
     highlight = null,
-    onPick
+    onPick,
+    matchMinutes
   }: {
     matches: MatchView[];
     highlight?: number | null;
     onPick?: (match: MatchView) => void;
+    /** Fourni (admin seulement) : un chronomètre depuis l'attribution du terrain, en alerte passé cette durée. */
+    matchMinutes?: number;
   } = $props();
+
+  let maintenant = $state(Date.now());
+  $effect(() => {
+    if (!matchMinutes) return;
+    const t = setInterval(() => (maintenant = Date.now()), 1000);
+    return () => clearInterval(t);
+  });
+  const ecoule = (m: MatchView) => (m.courtAt ? Math.max(0, Math.floor((maintenant - Date.parse(m.courtAt)) / 1000)) : null);
+  const chrono = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  // Passé la durée réglée, l'équipe aurait dû venir donner son score ; 5 minutes de plus, il faut aller la chercher.
+  const ton = (s: number) => (!matchMinutes || s < matchMinutes * 60 ? 'text-muted-foreground' : s < (matchMinutes + 5) * 60 ? 'text-warning font-semibold' : 'text-destructive font-semibold');
 
   const vainqueur = (m: MatchView, cote: 'A' | 'B') => m.scoreA !== null && m.scoreB !== null && (cote === 'A' ? m.scoreA > m.scoreB : m.scoreB > m.scoreA);
   const lieu = (m: MatchView) => (m.finalRank !== null ? `Finale ${m.finalRank === 1 ? 'des 1ᵉʳˢ' : `des ${m.finalRank}ᵉˢ`}` : m.court && m.scoreA === null ? `Terrain ${m.court}` : m.scoreA === null ? 'À suivre' : 'Joué');
@@ -35,7 +49,11 @@
         </span>
         <span class="shrink-0 space-y-0.5 text-right text-sm tabular-nums">
           {#if m.scoreA === null}
-            <span class="text-muted-foreground text-xs">{onPick ? 'Saisir' : '—'}</span>
+            <span class="text-muted-foreground block text-xs">{onPick ? 'Saisir' : '—'}</span>
+            {#if matchMinutes && m.court && ecoule(m) !== null}
+              {@const s = ecoule(m)!}
+              <span class="block text-xs {ton(s)}" title="Temps depuis l'attribution du terrain">{chrono(s)}</span>
+            {/if}
           {:else}
             <span class="block" class:font-semibold={vainqueur(m, 'A')}>{m.scoreA}</span>
             <span class="block" class:font-semibold={vainqueur(m, 'B')}>{m.scoreB}</span>

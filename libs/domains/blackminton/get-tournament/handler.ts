@@ -35,7 +35,7 @@ export async function getTournament(db: Db, event: EventInfo | null | undefined,
   const standings = standingsOf(entryRows.map(toEntry), matchRows);
   const ranked = rankStandings(standings);
   const classement = ranked.map((s: Standing, i): StandingView => ({ ...ref(s.teamId), rank: i + 1, played: s.played, wins: s.wins, winRate: winRate(s), pointAverage: pointAverage(s), pointsFor: s.pointsFor, pointsAgainst: s.pointsAgainst, withdrawn: s.withdrawn }));
-  const view = (m: MatchRow): MatchView => ({ id: m.id, finalRank: m.finalRank, teamA: ref(m.teamAId), teamB: ref(m.teamBId), court: m.court, scoreA: m.scoreA, scoreB: m.scoreB, forfeit: m.forfeit });
+  const view = (m: MatchRow): MatchView => ({ id: m.id, finalRank: m.finalRank, teamA: ref(m.teamAId), teamB: ref(m.teamBId), court: m.court, scoreA: m.scoreA, scoreB: m.scoreB, forfeit: m.forfeit, courtAt: m.courtAt?.toISOString() ?? null });
 
   const finals = matchRows.filter((m) => m.finalRank !== null);
   const enFinale = new Set(finals.flatMap((m) => [m.teamAId, m.teamBId]));
@@ -58,6 +58,7 @@ export async function getTournament(db: Db, event: EventInfo | null | undefined,
     poolClosed,
     stage,
     courts: evening.courts,
+    matchMinutes: evening.matchMinutes,
     standings: classement,
     onCourt: open.filter((m) => m.court !== null).sort((x, y) => (x.court ?? 0) - (y.court ?? 0)).map(view),
     // Passé l'heure, la file ne commencera pas : elle sera annulée au prochain score.

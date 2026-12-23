@@ -70,6 +70,10 @@ describe('saisie des scores et déroulé du tournoi (RF-BLK-006, RF-BLK-007)', (
     expect(view.launched && view.onCourt.map((m) => m.court)).toEqual([1, 2]);
     expect(view.launched && view.upcoming.map((m) => m.id)).toEqual([premiers[3].id]);
     expect(view.launched && view.results.map((m) => m.id)).toEqual([premiers[1].id]);
+    // Le chronomètre de l'admin : un match sur un terrain sait depuis quand, celui qui attend non.
+    expect(view.launched && view.onCourt.every((m) => m.courtAt !== null)).toBe(true);
+    expect(view.launched && view.upcoming.map((m) => m.courtAt)).toEqual([null]);
+    expect(view.launched && view.matchMinutes).toBe(12);
     await saisir(premiers[0].id, 21, 15, TARD);
     expect((await ouverts()).map((m) => [m.id, m.court])).toEqual([[premiers[2].id, 2]]);
   });
