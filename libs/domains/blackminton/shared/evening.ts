@@ -40,6 +40,9 @@ export function defaultClosesAt(eventStartsAt: string): string {
   return `${day.toISOString().slice(0, 10)}T23:59`;
 }
 
+/** Le refus du portail, tournoi lancé : la formule avec tournoi se prend sur place. */
+export const TOURNAMENT_STARTED = 'Le tournoi a commencé : inscrivez-vous sur place.';
+
 export type RegistrationState = 'not_open' | 'open' | 'closed';
 
 /**

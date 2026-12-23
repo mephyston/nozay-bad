@@ -46,6 +46,9 @@ Avant le premier match, le classement est celui de la force. Une équipe retiré
 
 ## 4. Scénarios d'Acceptation (Gherkin)
 
+
+**Le soir même.** Le tournoi ne se lance que le jour de la soirée (heure de Paris) : un lancement d'essai avant le jour J figerait les équipes, et un lancement ne se refait pas.
+
 ```gherkin
 # language: fr
 

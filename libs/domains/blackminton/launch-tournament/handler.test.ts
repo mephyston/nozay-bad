@@ -16,7 +16,13 @@ describe('lancement du tournoi (RF-BLK-006)', () => {
     eveningId = await openRegistrations(d1);
   });
 
-  const lancer = () => launchTournament(db, EVENT, { launchedBy: 'orga@example.org' }, NOW);
+  const lancer = () => launchTournament(db, EVENT, { launchedBy: 'orga@example.org' }, new Date('2027-01-16T17:00:00Z'));
+
+  it("se lance le soir même, pas avant : un lancement d'essai figerait les équipes", async () => {
+    await presentTeams(d1, eveningId, 4);
+    await expect(launchTournament(db, EVENT, { launchedBy: 'o' }, NOW)).rejects.toThrow('Le tournoi se lance le soir même.');
+    expect(await lancer()).toEqual({ teams: 4 });
+  });
 
   it('engage les équipes présentes dans une poule unique et apparie les premiers matchs sur les terrains', async () => {
     await presentTeams(d1, eveningId, 8);

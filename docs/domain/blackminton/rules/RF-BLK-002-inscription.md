@@ -64,6 +64,9 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 ## 4. Scénarios d'Acceptation (Gherkin)
 
+
+**Tournoi lancé.** Dès que le tournoi est lancé, le portail refuse toute inscription ou tout changement de formule qui comprend le tournoi : « Le tournoi a commencé : inscrivez-vous sur place. » Le jeu libre seul reste ouvert jusqu'à la fermeture des inscriptions.
+
 ```gherkin
 # language: fr
 

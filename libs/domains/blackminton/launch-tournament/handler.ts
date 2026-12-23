@@ -1,5 +1,5 @@
 import { AppError, type Db } from '@nba/db';
-import type { EventInfo } from '../shared/evening';
+import { parisNow, type EventInfo } from '../shared/evening';
 import { organizerEvening } from '../shared/organizer';
 import { loadLineup } from '../shared/lineup.repository';
 import { captainFor, tournamentTeams } from '../shared/lineup';
@@ -18,6 +18,8 @@ import { LaunchTournamentRepository } from './repository';
 export async function launchTournament(db: Db, event: EventInfo | null | undefined, input: { launchedBy: string }, now: Date = new Date()) {
   const evening = await organizerEvening(db, event, now);
   if (await new TournamentRepository().find(db, evening.id)) throw new AppError('Le tournoi est déjà lancé.', 409);
+  // Un lancement d'essai avant le jour J figerait les équipes pour de bon : il ne se refait pas.
+  if (parisNow(now).slice(0, 10) < evening.event.startsAt.slice(0, 10)) throw new AppError('Le tournoi se lance le soir même.', 409);
   const teams = tournamentTeams(await loadLineup(db, evening.id));
   if (teams.length < 2) throw new AppError('Il faut au moins deux équipes avec un joueur présent pour lancer le tournoi.', 409);
 
