@@ -100,6 +100,8 @@
       busy = false;
     }
   }
+  // Bouton « Offert » masqué à la demande du bureau ; repasser à true pour le rendre (le code et la route restent).
+  const OFFERT_VISIBLE = false;
 </script>
 
 <ResponsiveSheet bind:open {title} description={closed ? 'Soirée clôturée : plus aucun paiement.' : 'Le paiement vaut pointage : un joueur payé ou offert est présent.'}>
@@ -142,9 +144,9 @@
     {#if !closed && players.some(doit) && (canCollect || canOffer)}
       <div class="w-full space-y-2">
         <p class="text-center text-sm">À encaisser : <strong class="text-lg">{euros(total)}</strong></p>
-        <div class="grid gap-2" class:grid-cols-2={canCollect && canOffer}>
+        <div class="grid gap-2" class:grid-cols-2={canCollect && OFFERT_VISIBLE && canOffer}>
           {#if canCollect}<Button disabled={busy || !selection.length} onclick={() => encaisser('cash')}><Banknote />Espèces</Button>{/if}
-          {#if canOffer}<Button variant="outline" disabled={busy || !selection.length} onclick={() => encaisser('offered')}><Gift />Offert</Button>{/if}
+          {#if OFFERT_VISIBLE && canOffer}<Button variant="outline" disabled={busy || !selection.length} onclick={() => encaisser('offered')}><Gift />Offert</Button>{/if}
         </div>
         <p class="text-muted-foreground text-center text-xs">Par carte : depuis l'application caisse.</p>
       </div>
