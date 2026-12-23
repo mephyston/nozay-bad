@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PageHeader, Tabs } from '@nba/ui';
-  import { EveningSettings } from '@nba/blackminton-ui';
+  import { CloseEvening, EveningSettings } from '@nba/blackminton-ui';
   import BlackmintonDesk from './BlackmintonDesk.svelte';
   import BlackmintonTeams from './BlackmintonTeams.svelte';
   import BlackmintonTournament from './BlackmintonTournament.svelte';
@@ -70,9 +70,11 @@
         eventId={d.eventId}
         evening={d.evening}
         categories={d.categories}
+        paymentMethods={d.paymentMethods}
         canWrite={d.canWrite}
         canReadAccounting={d.canReadAccounting}
       />
+      <CloseEvening eventId={d.eventId} closedAt={d.evening.closedAt} canWrite={d.canWrite} />
     {/snippet}
   </EcranDistant>
 </div>

@@ -53,7 +53,9 @@ Tout se paie sur place, en espèces ou par SumUp. L'organisateur doit voir qui a
 | Total des paiements SumUp | Recette sur le compte SumUp, dans la catégorie de la soirée |
 | Paiements offerts | Aucune écriture |
 
-Les écritures portent la date de la soirée. La catégorie est celle des réglages, « Blackminton » par défaut. La clôture est refusée si la catégorie ou les comptes ne sont pas réglés.
+Les écritures portent la date de la soirée et la référence `BLK-<soirée>`. La catégorie et les deux moyens de paiement sont ceux des réglages (RF-BLK-001). La clôture est refusée sans catégorie, ou sans le moyen de paiement d'un total non nul. Le bouton est en bas de l'onglet Réglages de l'admin. Un paiement saisi ou annulé pendant la clôture la fait échouer en entier : rien n'est posé, la soirée reste ouverte.
+
+**Après la clôture.** La caisse n'encaisse plus et n'ajoute plus personne ; l'admin ne modifie plus ni les inscrits, ni les équipes, ni les scores. On clôture donc une fois les finales jouées.
 
 **Pas d'article de buvette.** On ne vend pas la soirée comme un article de la caisse, sinon les deux sources donneraient deux vérités.
 

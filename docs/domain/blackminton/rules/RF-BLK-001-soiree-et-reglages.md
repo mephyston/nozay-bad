@@ -34,6 +34,7 @@ La soirée blackminton revient chaque année, avec ses dates, ses tarifs et son 
 | Nombre de terrains | 7 |
 | Durée d'un match (rotation) | 12 min |
 | Catégorie comptable | « Blackminton », configurable |
+| Moyens de paiement de la clôture (espèces, SumUp) | Ceux de la buvette ; à défaut, le premier moyen « espèces » et le premier « carte » actifs |
 | Conditions d'inscription et règlement du tournoi | Texte modifiable, prérempli |
 
 **Un prix figé au paiement.** Un changement de prix n'affecte pas les paiements déjà enregistrés.
