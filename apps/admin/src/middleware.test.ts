@@ -125,7 +125,8 @@ describe('Astro Auth Middleware', () => {
     expect(context.locals.user.roles).toEqual(['super_admin']);
     expect(mockJwtVerify).toHaveBeenCalledWith('real-valid-token', expect.any(Function), {
       audience: 'mock-audience-id',
-      issuer: 'https://nba91.cloudflareaccess.com'
+      issuer: 'https://nba91.cloudflareaccess.com',
+      clockTolerance: 60
     });
   });
 
@@ -300,7 +301,8 @@ describe('Astro Auth Middleware', () => {
     expect(response.status).toBe(200);
     expect(mockJwtVerify).toHaveBeenCalledWith('real-valid-token', expect.any(Function), {
       audience: 'custom-audience-id',
-      issuer: 'https://custom-team.cloudflareaccess.com'
+      issuer: 'https://custom-team.cloudflareaccess.com',
+      clockTolerance: 60
     });
   });
 
