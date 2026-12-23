@@ -23,6 +23,19 @@ const clearAccessCookies = (host: string) => [
 ];
 const markReauth = `${REAUTH_COOKIE}=1; Path=/; Max-Age=120; Secure; HttpOnly; SameSite=Lax`;
 
+/**
+ * Un refus qui ne dit rien du jeton : les clés de signature d'Access n'ont pas pu être lues
+ * (réseau, délai, réponse inattendue, clé tout juste renouvelée). Le jeton est peut-être bon :
+ * on fait réessayer au lieu d'effacer la session. Un jeton expiré, d'un autre domaine ou d'une
+ * autre application, lui, relance la connexion.
+ */
+const PASSAGERES = new Set(['ERR_JWKS_TIMEOUT', 'ERR_JWKS_INVALID', 'ERR_JWKS_NO_MATCHING_KEY', 'ERR_JOSE_GENERIC']);
+export function passingFailure(err: unknown): boolean {
+  if (err instanceof TypeError) return true;
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && PASSAGERES.has(code);
+}
+
 export function alreadyRetried(cookieHeader: string | null): boolean {
   return /(?:^|;\s*)nba_reauth=1(?:;|$)/.test(cookieHeader ?? '');
 }

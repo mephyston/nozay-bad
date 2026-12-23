@@ -107,13 +107,10 @@ export default defineConfig({
          * ligne. Celle-ci est derrière Cloudflare Access et lit une base : sans réseau,
          * une coquille vide n'apprendrait rien à personne.
          */
-        navigateFallback: null,
-        /*
-         * Garde des navigations vers Cloudflare Access : renvoie sur /reconnexion une
-         * navigation qu'un cookie périmé enverrait vers l'ancien domaine d'équipe. Écrit à la
-         * main, chargé avant les routes de workbox (voir public/reauth-sw.js).
-         */
-        importScripts: ['/reauth-sw.js']
+        navigateFallback: null
+        // Plus de garde des navigations vers Access (ancien public/reauth-sw.js, retiré le
+        // 23/12/2026) : il envoyait chaque session expirée sur /reconnexion, qui efface tout et
+        // exige un code, alors qu'Access renouvelle seul tant que la session globale vaut.
       }
     })
   ],

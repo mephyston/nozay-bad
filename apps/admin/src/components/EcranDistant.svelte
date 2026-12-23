@@ -121,8 +121,9 @@
       try {
         res = await fetch(`/admin/api/${domaine}/${ecran}${recherche}`);
       } catch (erreur) {
-        // Un appel qui lève, réseau présent : Access renvoie ailleurs (cookie périmé, ancien
-        // domaine d'équipe). La reconnexion efface les cookies et refait la connexion.
+        // Un appel qui lève, réseau présent : Access renvoie ailleurs (session expirée). Une
+        // vraie navigation repasse par Access, qui renouvelle sans code tant que la session
+        // globale vaut ; /reconnexion, qui efface tout, reste le recours manuel.
         if (await versReconnexion(`/admin/api/${domaine}/${ecran}${recherche}`)) return;
         throw erreur;
       }
@@ -157,7 +158,7 @@
   });
 
   /**
-   * Envoie sur /reconnexion, mais seulement si c'est bien Cloudflare Access qui renvoie
+   * Recharge la page, mais seulement si c'est bien Cloudflare Access qui renvoie
    * ailleurs. Un appel qui lève peut aussi venir d'un réseau instable ou d'un déploiement en
    * cours : déconnecter alors quelqu'un de bien connecté serait une erreur. On rejoue donc
    * l'appel sans suivre les redirections ; les routes /admin/api ne redirigent jamais
@@ -176,7 +177,7 @@
     } catch {
       return false;
     }
-    window.location.assign('/reconnexion?depuis=ecran');
+    window.location.reload();
     return true;
   }
 </script>

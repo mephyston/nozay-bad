@@ -5,7 +5,7 @@ import { createApiClient } from '@nba/api-client';
 import { resolveEnv as resolveRuntimeEnv } from '@nba/runtime-env';
 import { can, resolvePermissions, isRole, DEFAULT_ROLE, type ActorDto, type Role } from '@nba/iam-ui';
 import { applySecurityHeaders } from './lib/security-headers';
-import { reconnectPage, rejectedAccessToken, RECONNECT_PATH } from './lib/access-reauth';
+import { passingFailure, reconnectPage, rejectedAccessToken, RECONNECT_PATH } from './lib/access-reauth';
 import { PAGE_PERMISSIONS, PAGE_FEATURES, matchPagePattern, isPageRoute } from './lib/page-permissions';
 import { accepteEcriture } from './lib/page-writes';
 import { impersonationEnabled } from './lib/guard';
@@ -201,11 +201,18 @@ export const handleAuth = async (context: APIContext, next: MiddlewareNext) => {
     try {
       const { payload } = await jwtVerify(token, getJWKS(CF_TEAM_DOMAIN), {
         audience: CF_AUDIENCE,
-        issuer: CF_TEAM_DOMAIN
+        issuer: CF_TEAM_DOMAIN,
+        // L'horloge du Worker et celle d'Access ne sont pas au millième près.
+        clockTolerance: 60
       });
       email = payload.email as string;
     } catch (err) {
       console.error('[auth] jeton invalide :', err);
+      // Clés de signature injoignables : une panne passagère, pas un mauvais jeton. Effacer la
+      // session obligerait à redemander un code ; on fait réessayer.
+      if (passingFailure(err)) {
+        return new Response('Vérification de la connexion momentanément impossible. Réessayez.', { status: 503, headers: { 'Retry-After': '5', 'Cache-Control': 'no-store' } });
+      }
       // Cookie effacé et connexion relancée une fois, plutôt qu'un refus sans issue.
       return rejectedAccessToken(request);
     }
