@@ -152,7 +152,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <Button disabled={busy || presentsLibres === 0} onclick={() => (draft = draftFrom(formation.proposal))}><Wand2 class="size-4" />Proposer la formation</Button>
       <p class="text-muted-foreground text-sm">
-        {presentsLibres === 0 ? "Aucun présent n'attend d'équipe : encaissez les arrivants à l'accueil." : 'Glissez un joueur par son nom, ou un groupe par son en-tête, vers une autre équipe. Au téléphone, touchez-le.'}
+        {presentsLibres === 0 ? "Aucun présent n'attend d'équipe : encaissez les arrivants à l'accueil." : 'Glissez un joueur par son nom, ou un groupe par son en-tête, vers une autre équipe. Au téléphone, maintenez le doigt sur un joueur ou sur l\'en-tête d\'un groupe.'}
       </p>
     </div>
   {/if}
