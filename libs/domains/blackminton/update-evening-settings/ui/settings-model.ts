@@ -23,6 +23,7 @@ export interface EveningSettingsLike {
   cashPaymentMethodId?: number | null;
   cardPaymentMethodId?: number | null;
   rulesHtml: string | null;
+  contactEmail?: string | null;
 }
 
 export type SettingsGroup = 'prices' | 'schedule' | 'registrations' | 'tournament' | 'accounting' | 'rules';
@@ -65,8 +66,8 @@ export function resumes(
       group: 'registrations',
       title: 'Inscriptions en ligne',
       subtitle: s.registrationOpensAt
-        ? `Du ${dateHeure(s.registrationOpensAt)} au ${dateHeure(s.effectiveClosesAt)}`
-        : `Pas encore ouvertes · clôture le ${dateHeure(s.effectiveClosesAt)}`
+        ? `Du ${dateHeure(s.registrationOpensAt)} au ${dateHeure(s.effectiveClosesAt)}${s.contactEmail ? ` · ${s.contactEmail}` : ''}`
+        : `Pas encore ouvertes · clôture le ${dateHeure(s.effectiveClosesAt)}${s.contactEmail ? ` · ${s.contactEmail}` : ''}`
     },
     {
       group: 'tournament',

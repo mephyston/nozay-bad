@@ -45,6 +45,7 @@
   let finales = $state('');
   let ouverture = $state('');
   let cloture = $state('');
+  let contact = $state('');
   let limiteSurPlace = $state('');
   let terrains = $state('7');
   let dureeMatch = $state('12');
@@ -66,6 +67,7 @@
     finales = s.finalsAt?.slice(-5) ?? '';
     ouverture = s.registrationOpensAt ?? '';
     cloture = s.registrationClosesAt ?? '';
+    contact = s.contactEmail ?? '';
     limiteSurPlace = s.onsiteLimitAt;
     terrains = String(s.courts);
     dureeMatch = String(s.matchMinutes);
@@ -90,7 +92,7 @@
       case 'schedule':
         return { freePlayStartsAt: libreDebut, freePlayEndsAt: libreFin, tournamentStartsAt: tournoiDebut, tournamentEndsAt: tournoiFin, finalsAt: finales || null };
       case 'registrations':
-        return { registrationOpensAt: ouverture || null, registrationClosesAt: cloture || null };
+        return { registrationOpensAt: ouverture || null, registrationClosesAt: cloture || null, contactEmail: contact.trim() || null };
       case 'tournament':
         return { onsiteLimitAt: limiteSurPlace, courts: Number(terrains), matchMinutes: Number(dureeMatch) };
       case 'accounting':
@@ -162,6 +164,9 @@
     </FormField>
     <FormField id="bm-cloture" label="Clôture" hint="Vide : la veille de la soirée à 23 h 59. Ensuite, seuls les organisateurs modifient.">
       <DateTimeField id="bm-cloture" label="Clôture" type="datetime-local" bind:value={cloture} min={ouverture || undefined} />
+    </FormField>
+    <FormField id="bm-contact" label="Adresse de l'organisateur">
+      <Input id="bm-contact" type="email" bind:value={contact} />
     </FormField>
   {:else if groupe === 'tournament'}
     <FormField id="bm-limite" label="Limite des inscriptions sur place" hint="Les organisateurs inscrivent les arrivants jusqu'à cette heure, puis forment les équipes.">

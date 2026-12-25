@@ -17,6 +17,8 @@ export interface PublicEvening {
   registrationState: RegistrationState;
   rulesHtml: string | null;
   venue: string | null;
+  /** L'adresse de l'organisateur, pour annuler après paiement ; vide, le portail donne celle du club. */
+  contactEmail: string | null;
   /**
    * Le nombre d'inscrits, pour donner envie — seulement passé {@link SOCIAL_PROOF_MIN} :
    * « 4 inscrits » découragerait plus qu'il n'entraîne.

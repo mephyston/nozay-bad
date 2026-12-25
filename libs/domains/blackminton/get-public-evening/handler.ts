@@ -28,6 +28,7 @@ export function toPublic(e: EveningView, playersCount: number | null = null): Pu
     registrationState: e.registrationState,
     rulesHtml: e.rulesHtml,
     venue: e.event.venue ?? null,
+    contactEmail: e.contactEmail ?? null,
     playersCount
   };
 }

@@ -58,6 +58,8 @@ export const blackmintonEveningsTable = sqliteTable('blackminton_evenings', {
   /** Moyens de paiement de la clôture : espèces et SumUp. Vides, la clôture est refusée dès qu'il y a de quoi y poser. */
   cashPaymentMethodId: integer('cash_payment_method_id'),
   cardPaymentMethodId: integer('card_payment_method_id'),
+  /** Adresse de l'organisateur : un joueur déjà payé y écrit pour annuler. Vide, celle de contact du club. */
+  contactEmail: text('contact_email'),
   /** Conditions d'inscription et règlement du tournoi, modifiables par l'organisateur. */
   rulesHtml: text('rules_html'),
   /** Clôture de la soirée : plus aucun paiement, la compta a reçu sa synthèse. */

@@ -42,4 +42,9 @@ describe('réglages de la soirée', () => {
     expect(evening.rulesHtml).toContain('Matchs en 21 points');
     expect(evening.rulesHtml).not.toContain('script');
   });
+
+  it("enregistre l'adresse de l'organisateur, et la vide sur demande", async () => {
+    expect((await updateEveningSettings(db, EVENT, { contactEmail: 'orga@example.org' }, NOW)).contactEmail).toBe('orga@example.org');
+    expect((await updateEveningSettings(db, EVENT, { contactEmail: null }, NOW)).contactEmail).toBeNull();
+  });
 });

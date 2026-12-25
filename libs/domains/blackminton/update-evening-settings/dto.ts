@@ -17,4 +17,6 @@ export interface UpdateEveningSettingsInput {
   cashPaymentMethodId?: number | null;
   cardPaymentMethodId?: number | null;
   rulesHtml?: string | null;
+  /** Adresse de l'organisateur, pour les annulations après paiement ; vide, celle du club. */
+  contactEmail?: string | null;
 }

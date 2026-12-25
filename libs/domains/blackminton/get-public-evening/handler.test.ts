@@ -41,6 +41,10 @@ describe('prochaine soirée sur le portail', () => {
     expect((await getPublicEvening(db, EVENT, NOW))?.venue).toBeNull();
   });
 
+  it("n'a pas d'adresse d'organisateur tant qu'elle n'est pas réglée", async () => {
+    expect((await getPublicEvening(db, EVENT, NOW))?.contactEmail).toBeNull();
+  });
+
   it("ne dit le nombre d'inscrits qu'à partir de 20", async () => {
     const eveningId = await openRegistrations(d1);
     const event = { ...EVENT, ...FIXTURE_EVENT, status: 'published' as const };

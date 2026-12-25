@@ -12,7 +12,7 @@ const REGLAGES = [
   'freePlayPriceCents', 'tournamentPriceCents', 'bothPriceCents',
   'freePlayStartsAt', 'freePlayEndsAt', 'tournamentStartsAt', 'tournamentEndsAt', 'finalsAt',
   'registrationOpensAt', 'registrationClosesAt', 'onsiteLimitAt', 'courts', 'matchMinutes',
-  'revenueCategoryId', 'cashPaymentMethodId', 'cardPaymentMethodId', 'rulesHtml'
+  'revenueCategoryId', 'cashPaymentMethodId', 'cardPaymentMethodId', 'rulesHtml', 'contactEmail'
 ] as const;
 
 const JOUEUR = ['firstName', 'lastName', 'formula', 'level', 'photoConsent'] as const;

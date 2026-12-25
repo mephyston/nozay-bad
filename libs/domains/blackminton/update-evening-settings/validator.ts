@@ -21,5 +21,6 @@ export const updateEveningSettingsSchema = Type.Object({
   revenueCategoryId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
   cashPaymentMethodId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
   cardPaymentMethodId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
-  rulesHtml: Type.Optional(Type.Union([Type.String({ maxLength: 20000 }), Type.Null()]))
+  rulesHtml: Type.Optional(Type.Union([Type.String({ maxLength: 20000 }), Type.Null()])),
+  contactEmail: Type.Optional(Type.Union([Type.String({ maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$' }), Type.Null()]))
 }, { additionalProperties: false });

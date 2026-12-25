@@ -25,7 +25,7 @@ const open = mine?.registrationState === 'open';
   ) : (
     <>
       <header class="space-y-1">
-        <EveningTitle title={evening.title} class="pb-2 text-4xl" />
+        <EveningTitle title={evening.title} class="w-56 pb-2" />
         {/* La date à côté du titre ; l'adresse connectée est dans le menu de l'en-tête. */}
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h1 class="text-2xl font-semibold">{mine.me ? 'Mon inscription' : "M'inscrire"}</h1>
@@ -39,7 +39,7 @@ const open = mine?.registrationState === 'open';
 
       {mine.me ? (
         <>
-          <MyRegistration client:load {mine} prices={evening.prices} contact={Astro.locals.club?.settings?.contactEmail ?? ''} />
+          <MyRegistration client:load {mine} prices={evening.prices} contact={evening.contactEmail || Astro.locals.club?.settings?.contactEmail || ''} />
           {mine.me.formula !== 'free_play' && <GroupPanel client:load {mine} />}
           {open ? (
             <>

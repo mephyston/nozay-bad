@@ -36,6 +36,7 @@ La soirée blackminton revient chaque année, avec ses dates, ses tarifs et son 
 | Catégorie comptable | « Blackminton », configurable |
 | Moyens de paiement de la clôture (espèces, SumUp) | Ceux de la buvette ; à défaut, le premier moyen « espèces » et le premier « carte » actifs |
 | Conditions d'inscription et règlement du tournoi | Texte modifiable, prérempli |
+| Adresse de l'organisateur | Vide : l'adresse de contact du club. Un joueur déjà payé y écrit pour annuler son inscription |
 
 **Un prix figé au paiement.** Un changement de prix n'affecte pas les paiements déjà enregistrés.
 
@@ -78,4 +79,11 @@ Fonctionnalité: Soirée blackminton rattachée à l'agenda
     Quand un visiteur ouvre le portail
     Alors l'accueil ne dit pas combien de joueurs sont inscrits
     Et dès le 20e inscrit, il annonce « 20 joueurs déjà inscrits »
+
+  Scénario: Un joueur payé écrit à l'organisateur pour annuler
+    Étant donné une soirée dont l'adresse de l'organisateur est réglée
+    Et un joueur dont l'inscription est déjà payée
+    Quand il ouvre son inscription sur le portail
+    Alors le portail l'invite à écrire à l'adresse de l'organisateur pour annuler
+    Et sans adresse réglée, il donne l'adresse de contact du club
 ```
