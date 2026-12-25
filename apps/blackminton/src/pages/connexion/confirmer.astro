@@ -25,7 +25,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     <p class="text-muted-foreground mt-1 text-sm">Vous allez vous inscrire avec l'adresse <strong class="text-foreground">{email}</strong>.</p>
   </div>
   <form method="post" action={`/connexion/adherent?next=${encodeURIComponent(next)}`}>
-    <Button type="submit" size="touch" class="w-full">C'est bien moi, continuer</Button>
+    <Button type="submit" size="touch" class="w-full bouton-principal">C'est bien moi, continuer</Button>
   </form>
   <Button href={`/connexion?next=${encodeURIComponent(next)}&sso=0`} variant="ghost" size="touch" class="w-full">Ce n'est pas mon adresse</Button>
   </div>

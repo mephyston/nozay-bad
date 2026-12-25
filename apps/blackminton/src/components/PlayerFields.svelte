@@ -21,7 +21,7 @@
   <legend class="sr-only">{titre}</legend>
   {#if !bare}
     <div class="flex items-center justify-between gap-2">
-      <p class="font-semibold">{titre}</p>
+      <p class="font-bold tracking-[0.1em] uppercase">{titre}</p>
       {#if onremove}
         <button type="button" class="text-muted-foreground hover:text-foreground min-h-11 px-2 text-sm" onclick={onremove}>Retirer</button>
       {/if}

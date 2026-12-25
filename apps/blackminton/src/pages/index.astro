@@ -32,18 +32,16 @@ const etapes = evening
 <Layout title="Soirée blackminton" noHeader={!!evening}>
   {evening && <EveningHero slot="hero" {evening} {signupHref} {club} city={settings?.city} contact={evening.contactEmail || settings?.contactEmail} />}
 
-  {/* Montserrat comme sur l'affiche ; « contents » garde la mise en page du main. */}
-  <div class="contents font-['Montserrat_Variable',sans-serif]">
   {evening ? (
     <>
       <section aria-labelledby="deroule" class="space-y-4 pt-4">
-        <h2 id="deroule" class="font-['Montserrat_Variable',sans-serif] text-xl font-bold tracking-[0.1em] uppercase">Comment se passe la soirée</h2>
+        <h2 id="deroule" class="text-xl font-bold tracking-[0.1em] uppercase">Comment se passe la soirée</h2>
         <ol class="space-y-4">
           {etapes.map((e, i) => (
             <li class="flex gap-4">
               <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-bold" style={`border-color:${['#ff2e63', '#b9a7ff', '#5fd4ff'][i]};color:${['#ff2e63', '#b9a7ff', '#5fd4ff'][i]}`}>{i + 1}</span>
               <div>
-                <p><span class="font-script text-2xl">{e.titre}</span> <span class="ml-2 font-['Montserrat_Variable',sans-serif] font-medium tracking-[0.1em] whitespace-nowrap text-white/80 uppercase">{e.quand}</span></p>
+                <p><span class="font-script text-2xl">{e.titre}</span> <span class="ml-2 font-medium tracking-[0.1em] whitespace-nowrap text-white/80 uppercase">{e.quand}</span></p>
                 <p class="text-muted-foreground text-sm">{e.texte}</p>
               </div>
             </li>
@@ -66,7 +64,7 @@ const etapes = evening
       </section>
 
       <section aria-labelledby="tarifs" class="space-y-3 pt-4">
-        <h2 id="tarifs" class="font-['Montserrat_Variable',sans-serif] text-xl font-bold tracking-[0.1em] uppercase">Tarifs</h2>
+        <h2 id="tarifs" class="text-xl font-bold tracking-[0.1em] uppercase">Tarifs</h2>
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-card rounded-xl border p-3 text-center">
             <p class="text-sm font-semibold tracking-[0.05em] uppercase">Jeu libre</p>
@@ -89,7 +87,7 @@ const etapes = evening
       {ceSoir && <a href="/tournoi" class="text-primary text-sm font-medium hover:underline">Suivre le tournoi en direct</a>}
 
       {evening.registrationState === 'open' && (
-        <a href={signupHref} class="flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-white bg-[linear-gradient(90deg,#9e0f2e,#e5274f_30%,#6a5cff_70%,#1f8fd6)] px-6 font-bold text-white">M'inscrire</a>
+        <a href={signupHref} class="bouton-principal flex min-h-12 items-center justify-center px-6">M'inscrire</a>
       )}
 
       {evening.rulesHtml && (
@@ -102,7 +100,6 @@ const etapes = evening
       <p class="text-muted-foreground">Prochaine soirée bientôt annoncée.</p>
     </>
   )}
-  </div>
 </Layout>
 
 <style>

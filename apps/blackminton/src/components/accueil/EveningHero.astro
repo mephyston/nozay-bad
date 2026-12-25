@@ -31,14 +31,14 @@ const contactCode = contact ? btoa(encodeURIComponent([...contact].reverse().joi
 const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, evening.prices.both);
 ---
 
-<section class="hero relative isolate overflow-hidden border-b font-['Montserrat_Variable',sans-serif]" aria-labelledby="titre-soiree">
+<section class="hero relative isolate overflow-hidden border-b" aria-labelledby="titre-soiree">
   <img src="/soiree/main-volant.webp" alt="" width="710" height="1280" class="pointer-events-none absolute top-[8%] left-0 -z-10 h-auto w-full max-w-none opacity-75 sm:top-4 sm:left-1/2 sm:h-[105%] sm:w-auto sm:-translate-x-1/2 sm:opacity-60" />
   <img src="/soiree/etoile-rouge.webp" alt="" width="175" height="219" class="etoile pointer-events-none absolute top-[40%] left-3 -z-10 w-16 sm:top-[14%] sm:left-auto sm:right-[calc(50%-24rem)] sm:w-24" />
   <img src="/soiree/etoile-bleue.webp" alt="" width="175" height="219" class="etoile etoile-bleue pointer-events-none absolute top-[46%] right-4 -z-10 w-12 sm:top-[60%] sm:left-[calc(50%-27rem)] sm:w-16" />
 
   <div class:list={['mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-between gap-6 px-4 pt-[max(2rem,env(safe-area-inset-top))] text-center sm:min-h-[36rem]', contact ? 'pb-16' : 'pb-10']}>
     <div class="flex w-full flex-col items-center gap-4">
-      <p class="font-['Montserrat_Variable',sans-serif] text-base font-medium tracking-[0.15em] text-white uppercase sm:text-lg">{club} présente</p>
+      <p class="text-base font-medium tracking-[0.15em] text-white uppercase sm:text-lg">{club} présente</p>
       {/* Le cadre fin de l'affiche autour du titre ; la date le chevauche en bas, centrée sur sa bande. */}
       <div class="flex w-full max-w-md flex-col items-center sm:max-w-xl">
         <div class="w-full border-[1.5px] border-white/70 px-3 pt-3 pb-9">
@@ -49,7 +49,7 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
         <p class="bande font-script -mt-[0.37em] h-[0.74em] border-[1.5px] border-white px-5 text-[min(2.6rem,10.5vw)] whitespace-nowrap text-white sm:text-[3.8rem]">
           <span class="date block leading-none">{dateLongue(evening.startsAt).replace(/^./, (c) => c.toUpperCase())}</span>
         </p>
-        {lieu && <p class="mt-5 font-['Montserrat_Variable',sans-serif] text-base font-medium tracking-[0.15em] text-white uppercase sm:text-lg">{lieu}</p>}
+        {lieu && <p class="mt-5 text-base font-medium tracking-[0.15em] text-white uppercase sm:text-lg">{lieu}</p>}
       </div>
     </div>
 
@@ -61,7 +61,7 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
       </ul>
       {evening.registrationState === 'open' && (
         <>
-          <a href={signupHref} class="bande flex min-h-14 w-full items-center justify-center rounded-xl border-[1.5px] border-white px-6 text-lg font-bold text-white shadow-[0_0_32px_#29b6e855] sm:inline-flex sm:w-auto">
+          <a href={signupHref} class="bouton-principal flex min-h-14 w-full items-center justify-center px-6 text-lg shadow-[0_0_32px_#29b6e855] sm:inline-flex sm:w-auto">
             M'inscrire
           </a>
           <p class="text-sm text-white/75">
@@ -109,10 +109,6 @@ const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, e
     background: linear-gradient(to bottom, transparent 62%, rgb(4 12 20 / 0.8) 85%);
   }
   /* La bande de la date et du bouton, comme sur l'affiche : du presque noir au rouge, puis au bleu. */
-  .bande {
-    background: linear-gradient(90deg, #1c0612, #c2203f 40%, #8a5a8c 65%, #2aa7dc);
-    text-shadow: 2px 2px 0 rgb(0 0 0 / 0.9);
-  }
 
   /* Remonte l'écriture dans sa bande : seuls le haut du S et du d en sortent, et seule la queue du j dépasse en bas. */
   .date { transform: translateY(-0.24em); }

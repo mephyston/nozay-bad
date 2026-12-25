@@ -24,13 +24,13 @@ const open = mine?.registrationState === 'open';
     </>
   ) : (
     <>
-      <header class="space-y-1">
-        <EveningTitle title={evening.title} class="w-56 pb-2" />
-        {/* La date à côté du titre ; l'adresse connectée est dans le menu de l'en-tête. */}
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h1 class="text-2xl font-semibold">{mine.me ? 'Mon inscription' : "M'inscrire"}</h1>
-          <p class="text-muted-foreground first-letter:uppercase">{dateLongue(evening.startsAt)}</p>
+      {/* Le titre de l'affiche en petit, sa date sur la bande ; l'adresse connectée est dans le menu de l'en-tête. */}
+      <header class="flex flex-col items-center gap-5 pt-2 text-center">
+        <div class="flex w-64 flex-col items-center">
+          <div class="w-full border-[1.5px] border-white/70 px-3 pt-2 pb-5"><EveningTitle title={evening.title} class="w-full" /></div>
+          <p class="bande font-script -mt-[0.37em] h-[0.74em] border-[1.5px] border-white px-3 text-2xl whitespace-nowrap text-white"><span class="block -translate-y-[0.24em] leading-none">{dateLongue(evening.startsAt).replace(/^./, (c) => c.toUpperCase())}</span></p>
         </div>
+        <h1 class="text-xl font-bold tracking-[0.1em] uppercase">{mine.me ? 'Mon inscription' : "M'inscrire"}</h1>
       </header>
 
       {justRegistered && mine.me && (
@@ -44,7 +44,7 @@ const open = mine?.registrationState === 'open';
           {open ? (
             <>
               <p class="text-muted-foreground text-sm">Modifiable jusqu'au {dateHeure(mine.registrationClosesAt)}.</p>
-              <h2 class="pt-2 text-lg font-semibold">Inscrire d'autres joueurs</h2>
+              <h2 class="pt-2 text-lg font-bold tracking-[0.1em] uppercase">Inscrire d'autres joueurs</h2>
               <RegistrationForm client:load eventId={evening.eventId} prices={evening.prices} withSelf={false} familyName={mine.me.lastName} />
             </>
           ) : (

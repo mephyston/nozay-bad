@@ -42,7 +42,7 @@
   --border: rgb(218, 217, 212);
   --input: rgb(180, 178, 167);
   --ring: rgb(201, 100, 66);
-  --font-sans: 'Outfit Variable', Outfit, sans-serif;
+  --font-sans: 'Montserrat Variable', sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: Geist Mono, ui-monospace, monospace;
   --radius: 0.75rem;
@@ -74,7 +74,7 @@
   --border: rgb(36, 50, 78);
   --input: rgb(52, 68, 100);
   --ring: rgb(255, 46, 99);
-  --font-sans: 'Outfit Variable', Outfit, sans-serif;
+  --font-sans: 'Montserrat Variable', sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: Geist Mono, ui-monospace, monospace;
 }
@@ -133,6 +133,11 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    /* Le fond quadrillé de l'affiche, fondu dans la nuit sous le haut de page. */
+    background-image: linear-gradient(rgb(10 17 30 / 0.55), var(--background) min(70vh, 40rem)), url('/soiree/fond.webp');
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+    background-position: top center;
   }
 
   /* En PWA installée, le pied de page (copyright + liens légaux) fait doublon avec
@@ -200,4 +205,33 @@
   font-family: 'Montserrat Variable', system-ui, sans-serif;
   font-weight: 900;
   letter-spacing: -0.02em;
+}
+
+/* La bande de l'affiche, du rouge au bleu, sous la date. */
+.bande {
+  background: linear-gradient(90deg, #1c0612, #c2203f 40%, #8a5a8c 65%, #2aa7dc);
+  text-shadow: 2px 2px 0 rgb(0 0 0 / 0.9);
+}
+
+/*
+ * Les boutons de l'affiche, hors couche pour passer devant les styles du design system.
+ * Principal : la bande et son cadre blanc. Secondaire : cadre blanc sur fond translucide, comme les pastilles de l'accueil.
+ */
+.bouton-principal,
+.bouton-secondaire {
+  border: 1.5px solid #fff;
+  border-radius: 0.75rem;
+  color: #fff;
+  font-weight: 700;
+}
+.bouton-principal {
+  background: linear-gradient(90deg, #1c0612, #c2203f 40%, #8a5a8c 65%, #2aa7dc);
+  text-shadow: 2px 2px 0 rgb(0 0 0 / 0.9);
+}
+.bouton-secondaire {
+  border-color: rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.1);
+}
+.bouton-secondaire:hover {
+  background: rgb(255 255 255 / 0.18);
 }

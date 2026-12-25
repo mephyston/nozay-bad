@@ -27,14 +27,14 @@ const ios = /iPhone|iPad|iPod/.test(Astro.request.headers.get('user-agent') ?? '
   <!-- La carte de connexion de l'espace adhérent, pour que les deux se reconnaissent. -->
   <div class="bg-card space-y-4 rounded-xl border p-5 shadow-sm sm:p-6">
   <div>
-    <h1 class="text-lg font-bold">Soirée blackminton</h1>
+    <h1 class="text-lg font-bold tracking-[0.1em] uppercase">Soirée blackminton</h1>
     <p class="text-muted-foreground mt-1 text-sm">Connectez-vous pour vous inscrire et inscrire d'autres joueurs.</p>
   </div>
   <!--
     Les adhérents d'abord, d'un bouton : leur espace les connaît déjà, pas de code à attendre
     (RF-BLK-002). Le nom affiché est le sigle du club, celui de l'application installée.
   -->
-  <Button href={`/connexion/adherent?next=${encodeURIComponent(next)}`} variant="outline" size="touch" class="w-full whitespace-normal text-center leading-tight">
+  <Button href={`/connexion/adherent?next=${encodeURIComponent(next)}`} variant="outline" size="touch" class="bouton-secondaire w-full whitespace-normal text-center leading-tight">
     <img src="/logo.png" alt="" class="size-5 shrink-0 object-contain" />
     Se connecter avec {club}
   </Button>

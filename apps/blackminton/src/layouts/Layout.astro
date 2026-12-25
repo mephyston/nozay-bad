@@ -2,7 +2,6 @@
 import PlayerMenu from '../components/PlayerMenu.svelte';
 import { EnvBanner } from '@nba/ui';
 import SiteFooter from '../components/SiteFooter.astro';
-import '@fontsource-variable/outfit';
 // La police des titres du site public, pour l'en-tête qu'il partage avec le portail.
 import '@fontsource-variable/montserrat/wght.css';
 /* Yellowtail n'existe qu'en 400 : l'écriture de la date sur l'affiche de la soirée. */
@@ -54,7 +53,6 @@ const player = Astro.locals.player;
           <span class="sr-only truncate sm:not-sr-only">{club?.name}</span>
         </a>
         <nav aria-label="Portail" class="ml-auto flex shrink-0 items-center gap-1 text-sm">
-          <a href="/" class="font-display flex min-h-11 items-center px-2 tracking-wide text-[#ff2e63] uppercase">Soirée Blackminton</a>
           {player && <PlayerMenu client:load email={player.email} />}
         </nav>
       </div>

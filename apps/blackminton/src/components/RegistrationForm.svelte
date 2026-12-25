@@ -105,10 +105,9 @@
     {/if}
   {/each}
 
-  <div class="flex flex-wrap gap-2">
-    <!-- Les couleurs fluo de l'affiche : ajouter des amis est ce qu'on veut voir faire. -->
-    <Button type="button" variant="outline" class="border-2 border-[#5fd4ff] shadow-[0_0_14px_#5fd4ff66] font-bold text-[#5fd4ff] hover:bg-[#5fd4ff]/10 hover:text-[#5fd4ff]" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
-    <Button type="button" variant="outline" class="border-2 border-[#ff2e63] shadow-[0_0_14px_#ff2e6366] font-bold text-[#ff2e63] hover:bg-[#ff2e63]/10 hover:text-[#ff2e63]" onclick={() => ajouter('minor')}><Baby />Ajouter un mineur</Button>
+  <div class="flex flex-wrap justify-center gap-2 sm:justify-start">
+    <Button type="button" variant="outline" class="bouton-principal" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
+    <Button type="button" variant="outline" class="bouton-principal" onclick={() => ajouter('minor')}><Baby />Ajouter un mineur</Button>
   </div>
   <p class="text-muted-foreground text-xs">
     Vous venez à plusieurs ? Inscrivez-les ici : au tournoi, vous jouerez dans la même équipe. Un adulte ajouté reçoit un
@@ -117,7 +116,7 @@
 
   {#if withSelf && auTournoi >= 3}
     <section class="space-y-2">
-      <h2 class="font-semibold">Votre équipe au tournoi</h2>
+      <h2 class="font-bold tracking-[0.1em] uppercase">Votre équipe au tournoi</h2>
       <TeamWishChoice bind:value={teamWish} />
     </section>
   {:else if withSelf && auTournoi === 2}
@@ -137,7 +136,7 @@
 
     <div class="bg-card flex items-center justify-between gap-3 rounded-xl border p-4">
       <p>À payer sur place : <strong>{euros(total)}</strong></p>
-      <Button type="submit" disabled={busy}>{busy ? 'Inscription…' : withSelf ? "M'inscrire" : 'Inscrire'}</Button>
+      <Button type="submit" class="bouton-principal" disabled={busy}>{busy ? 'Inscription…' : withSelf ? "M'inscrire" : 'Inscrire'}</Button>
     </div>
   {/if}
 </form>
