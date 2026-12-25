@@ -6,9 +6,9 @@
   import type { MyRegistration } from '@nba/blackminton-api';
 
   /**
-   * Le tournoi vu du joueur (RF-BLK-002, RF-BLK-005) : avec qui il joue, et une fois les
-   * équipes formées par l'organisateur, le nom de son équipe. Le portail ne gère pas les
-   * équipes : il recueille seulement le vœu du groupe.
+   * Le tournoi vu du joueur (RF-BLK-002, RF-BLK-005) : avec qui il joue. Le portail ne gère pas
+   * les équipes et ne les montre pas : l'organisateur les annonce le soir même. Il recueille
+   * seulement le vœu du groupe.
    */
   let { mine }: { mine: MyRegistration } = $props();
 
@@ -18,12 +18,6 @@
   let saved = $state(false);
 
   const open = $derived(mine.registrationState === 'open');
-  // « Manon R., Maël T. » : l'initiale porte déjà son point, la phrase n'en ajoute pas un second.
-  const avec = $derived.by(() => {
-    const noms = mine.team?.members.filter((m) => m.id !== mine.me?.id).map((m) => `${m.name}${m.isCaptain ? ' (capitaine)' : ''}`) ?? [];
-    const phrase = noms.length ? `Avec ${noms.join(', ')}` : 'Personne d\'autre pour le moment';
-    return /[.)]$/.test(phrase) && !phrase.endsWith(')') ? phrase : `${phrase}.`;
-  });
   const groupe = $derived(mine.group.tournamentPlayers);
   const inscripteur = $derived(mine.registeredBy ? `${mine.registeredBy.firstName} ${mine.registeredBy.lastName}` : '');
 
@@ -51,10 +45,7 @@
 {/snippet}
 
 <section class="space-y-3">
-  {#if mine.team}
-    <h2 class="text-xl font-bold">{mine.team.name}</h2>
-    <p class="text-sm">{avec}</p>
-  {:else if groupe <= 1 && !inscripteur}
+  {#if groupe <= 1 && !inscripteur}
     {@render info('Les organisateurs vous placeront dans une équipe le soir du tournoi.')}
     <p class="text-muted-foreground text-xs">Pour jouer avec des amis, inscrivez-les ci-dessous : vous serez dans la même équipe.</p>
   {:else if !mine.group.isLead}

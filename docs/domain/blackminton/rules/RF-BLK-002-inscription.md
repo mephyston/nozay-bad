@@ -42,7 +42,7 @@ La soirée accueille des adhérents et des externes. Personne ne doit avoir à c
 
 **Le groupe.** L'inscripteur et tous ceux qu'il inscrit, puis ceux qu'un adulte ajouté inscrit à son tour, forment un groupe : au tournoi, ils jouent dans la même équipe. Pour jouer avec des amis, on les inscrit soi-même, avec leur courriel ; chacun reçoit un courriel et gère ensuite son inscription. Le portail ne parle pas d'équipe : ni nom, ni code, ni création. Les équipes naissent à la formation, par l'organisateur (RF-BLK-005).
 
-**Vœu du groupe.** Dès que le groupe compte 3 joueurs du tournoi, celui qui l'a ouvert indique, à l'inscription puis jusqu'à la clôture, si le groupe joue **rien que lui** ou s'il **accepte d'être complété** (par défaut). En deçà de 3, il n'y a rien à choisir : l'équipe sera complétée. Le nom de l'équipe et les coéquipiers apparaissent sur le portail dès que l'organisateur a formé les équipes.
+**Vœu du groupe.** Dès que le groupe compte 3 joueurs du tournoi, celui qui l'a ouvert indique, à l'inscription puis jusqu'à la clôture, si le groupe joue **rien que lui** ou s'il **accepte d'être complété** (par défaut). En deçà de 3, il n'y a rien à choisir : l'équipe sera complétée. Le nom de l'équipe et les coéquipiers ne sont pas sur le portail : l'organisateur les annonce le soir même.
 
 **Seuls des joueurs.** En v1, l'inscripteur joue toujours. Un mineur n'est jamais inscrit seul.
 

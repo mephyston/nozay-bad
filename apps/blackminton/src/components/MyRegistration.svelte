@@ -18,11 +18,6 @@
   let dejaPaye = $state(false);
   let edition = $state<number | null>(null);
 
-  /** L'équipe d'un joueur du tournoi, une fois formée par l'organisateur. */
-  function equipe(p: PlayerView): string {
-    if (p.formula === 'free_play' || !p.teamId) return '';
-    return ` · équipe ${p.teamId === mine.team?.id ? mine.team.name : (mine.teamNames[p.teamId] ?? '')}`;
-  }
   let error = $state('');
   let busy = $state<number | null>(null);
 
@@ -61,7 +56,7 @@
     <div class="min-w-0">
       <p class="font-medium">{p.firstName} {p.lastName} <span class="text-muted-foreground text-xs">· {label}</span></p>
       <p class="text-muted-foreground text-sm">
-        {formule(p)}{niveau(p) ? ` · ${niveau(p)}` : ''}{equipe(p)} · {euros(p.priceCents)}
+        {formule(p)}{niveau(p) ? ` · ${niveau(p)}` : ''} · {euros(p.priceCents)}
       </p>
     </div>
     {#if open}

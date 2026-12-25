@@ -28,7 +28,7 @@ Le tournoi se joue par équipes de 3 à 6 joueurs. Les joueurs n'ont pas à s'en
 
 **Noms d'équipe.** Personne n'écrit le nom d'une équipe : il est tiré au sort, à la création, dans une liste fixe d'une quarantaine de noms festifs (« Les Fous du volant », « Plumes en folie », « Bad Guys »…). Les noms sont affichés en public pendant la soirée : la liste évite les noms déplacés. Deux équipes d'une même soirée ne portent pas le même nom, sans distinction de majuscules ni d'accents : le tirage écarte les noms pris. L'organisateur peut tirer un autre nom, sans saisie libre. Liste épuisée, un numéro départage (« Les Comètes 2 »).
 
-**Visibilité.** Dès qu'un joueur est placé, le portail lui montre le nom de son équipe et ses coéquipiers, prénom et initiale du nom, capitaine signalé. Les autres équipes ne sont visibles que par leur nom, sur le suivi du tournoi.
+**Visibilité.** Le portail ne montre pas au joueur son équipe : l'organisateur annonce les équipes le soir même. Les équipes ne sont visibles que par leur nom, sur le suivi du tournoi.
 
 ---
 
@@ -39,15 +39,11 @@ Le tournoi se joue par équipes de 3 à 6 joueurs. Les joueurs n'ont pas à s'en
 
 Fonctionnalité: Équipes de la soirée blackminton
 
-  Scénario: Le portail ne parle pas d'équipe avant la formation
-    Étant donné Marc, inscrit au tournoi avec Sophie
-    Quand il ouvre son inscription
-    Alors il lit qu'il jouera avec Sophie, et qu'il verra le nom de l'équipe après la formation
-
-  Scénario: Le joueur voit son équipe une fois formée
+  Scénario: Le portail ne montre pas l'équipe
     Étant donné l'organisateur qui a placé Marc et Sophie dans « Les Fluos » avec Paul
     Quand Marc ouvre son inscription
-    Alors il voit « Les Fluos », avec Sophie et Paul
+    Alors il lit qu'il joue avec le groupe de Sophie
+    Et le nom « Les Fluos » n'y figure pas : l'organisateur l'annonce le soir même
 
   Scénario: Le capitaine est désigné d'office
     Étant donné Léa, qui a inscrit Tom et sa fille Jade, placés par la formation dans « Les Fluos » avec Paul
