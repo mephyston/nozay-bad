@@ -224,6 +224,11 @@ export const cmsPostsTable = sqliteTable(
      * supprime.
      */
     eventId: integer('event_id'),
+    /**
+     * Épinglé « à la une » de l'espace adhérent, à cet instant. Un seul article à la fois :
+     * épingler en dépingle un autre. L'épingle expire seule après `PIN_DAYS` (shared/pinning.ts).
+     */
+    pinnedAt: integer('pinned_at', { mode: 'timestamp' }),
     /** Identifiant d'origine WordPress : rejouer l'import ne crée pas de doublon. */
     legacyWpId: integer('legacy_wp_id'),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),

@@ -20,6 +20,8 @@ export interface ListPostsInput {
    * le texte tel quel, déclinaisons non appliquées.
    */
   withBodyMedia?: boolean;
+  /** Seulement l'article à la une de l'espace adhérent, s'il y en a un dont l'épingle vaut encore. */
+  pinned?: boolean;
 }
 
 /**

@@ -141,6 +141,13 @@
       "when": 1798193670395,
       "tag": "0019_blackminton_contact_email",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798195616390,
+      "tag": "0020_cms_post_pinned",
+      "breakpoints": true
     }
   ]
 }

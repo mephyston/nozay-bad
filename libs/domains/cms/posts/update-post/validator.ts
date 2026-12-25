@@ -14,6 +14,8 @@ export const updatePostSchema = Type.Object({
    * inchangé — même idiome que `excerpt` et `coverMediaId` juste au-dessus.
    */
   eventId: Type.Optional(Type.Union([Type.Integer({ minimum: 1 }), Type.Null()])),
+  /** À la une de l'espace adhérent : `true` épingle (et dépingle les autres), `false` retire. */
+  pinned: Type.Optional(Type.Boolean()),
   /**
    * Date de publication, en date-heure locale (« 2026-03-14T18:30 »). `null` la retire,
    * absente la laisse inchangée — même idiome que les champs ci-dessus.

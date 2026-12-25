@@ -21,6 +21,11 @@ export interface UpdatePostInput {
    * ressaisi à sa place chronologique, celle des faits qu'il raconte.
    */
   publishedAt?: Date | null;
+  /**
+   * À la une de l'espace adhérent. `true` l'épingle (et dépingle tout autre article),
+   * `false` la retire, absent laisse inchangé.
+   */
+  pinned?: boolean;
 }
 
 export type UpdatePostOutput = CmsPostRow;

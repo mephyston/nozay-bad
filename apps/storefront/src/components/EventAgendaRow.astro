@@ -1,0 +1,43 @@
+---
+import type { EventAnnouncement } from '@nba/cms/public';
+import type { AgendaEvent } from '../lib/agenda';
+import EventRow from './EventRow.astro';
+import { EventSignup, EventAttendees } from '@nba/events-ui';
+import { dateDuRendezVous } from '../lib/agenda';
+
+interface Props {
+  event: AgendaEvent;
+  announcement?: EventAnnouncement | null;
+}
+
+/**
+ * Un rendez-vous de l'agenda avec son inscription : la carte « Prochain rendez-vous » et
+ * la carte « À la une », quand l'article annonce ce rendez-vous, montrent la même ligne.
+ */
+const { event, announcement = null } = Astro.props;
+---
+
+<EventRow event={event} {announcement} calendarItem={{ kind: 'event', id: event.id }}>
+  {event.registration !== 'none' && (
+    <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
+      <EventSignup
+        client:load
+        compact
+        eventId={event.id}
+        myGuests={event.myGuests}
+        open={event.registration === 'open'}
+        titre={event.title}
+        sousTitre={dateDuRendezVous(event.startsAt)}
+        endpoint="/agenda"
+      />
+      <EventAttendees
+        client:visible
+        compact
+        eventId={event.id}
+        attendeeCount={event.attendeeCount}
+        titre={event.title}
+        endpoint="/agenda"
+      />
+    </div>
+  )}
+</EventRow>

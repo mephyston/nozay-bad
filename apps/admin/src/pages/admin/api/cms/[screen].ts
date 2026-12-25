@@ -375,7 +375,9 @@ export const ECRANS: Record<string, Ecran> = {
             categoryIds: data.categoryIds,
             visibility: data.visibility,
             eventId: data.eventId,
-            publishedAt: data.publishedAt
+            publishedAt: data.publishedAt,
+            // À la une de l'espace adhérent : un booléen ou rien (« ne rien changer »).
+            ...(typeof data.pinned === 'boolean' ? { pinned: data.pinned } : {})
           }
         })
       },

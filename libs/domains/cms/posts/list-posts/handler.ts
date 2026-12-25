@@ -1,12 +1,13 @@
 import { type Db } from '@nba/db';
 import { mediaHashesInHtml } from '../../shared/body-images';
+import { pinnedSince } from '../../shared/pinning';
 import { ListPostsRepository } from './repository';
 import type { ListPostsInput, ListPostsOutput } from './dto';
 
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 20;
 
-export async function listPosts(db: Db, filters: ListPostsInput = {}): Promise<ListPostsOutput> {
+export async function listPosts(db: Db, filters: ListPostsInput = {}, now: Date = new Date()): Promise<ListPostsOutput> {
   const repo = new ListPostsRepository();
 
   let ids: number[] | undefined;
@@ -20,6 +21,7 @@ export async function listPosts(db: Db, filters: ListPostsInput = {}): Promise<L
     status: filters.status,
     visibility: filters.visibility,
     ids,
+    pinnedSince: filters.pinned ? pinnedSince(now) : undefined,
     limit: Math.min(filters.limit ?? DEFAULT_LIMIT, MAX_LIMIT),
     offset: filters.offset ?? 0
   });

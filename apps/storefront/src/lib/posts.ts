@@ -97,6 +97,21 @@ export async function fetchPosts(env: unknown, limit: number): Promise<FetchedPo
   }
 }
 
+/**
+ * L'actualité épinglée « à la une » par le bureau, si son épingle vaut encore (30 jours),
+ * ou `null`. Une API muette donne `null` : la plus récente prend alors la une.
+ */
+export async function fetchPinnedPost(env: unknown): Promise<MemberPost | null> {
+  try {
+    const res = await createApiClient(env as never).fetch('http://localhost/cms/posts?pinned=1&limit=1');
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: { posts?: MemberPost[] } };
+    return json.data?.posts?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Une actualité réduite à ce qui rattache un rendez-vous à son article. */
 export interface AnnouncementPost {
   id: number;

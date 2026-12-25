@@ -1,0 +1,74 @@
+---
+import type { MemberPost } from '../lib/posts';
+import type { AgendaEvent } from '../lib/agenda';
+import { previewOf } from '../lib/posts';
+import { mediaUrl } from '../lib/media';
+import EventAgendaRow from './EventAgendaRow.astro';
+
+interface Props {
+  post: MemberPost;
+  /**
+   * Le rendez-vous que l'article annonce, s'il est parmi les prochains ; il porte alors l'inscription.
+   * Absent (annulé, passé ou trop lointain), l'article reste à la une sans inscription.
+   */
+  event: AgendaEvent | null;
+}
+
+/**
+ * L'actualité à la une de l'accueil : l'épinglée par le bureau, à défaut la plus récente.
+ * Elle passe avant les cartes d'inscription : l'accueil raconte d'abord ce qui se passe au
+ * club. Quand l'article annonce un rendez-vous à venir, l'inscription est au bout de la
+ * carte, et la carte « Prochain rendez-vous » passe au suivant pour ne pas le montrer deux fois.
+ *
+ * Seul le titre est un lien, pas la carte entière : elle peut porter un bouton d'inscription,
+ * qu'une surface cliquable posée par-dessus détournerait vers l'article.
+ */
+const { post, event } = Astro.props;
+
+const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+const published = post.publishedAt
+  ? new Date(typeof post.publishedAt === 'number' ? post.publishedAt * 1000 : post.publishedAt)
+  : null;
+const preview = previewOf(post);
+const coverSrc = post.cover ? mediaUrl(post.cover.key) : null;
+const href = `/actualites#${post.slug}`;
+---
+
+<article class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-labelledby="une-title">
+  {coverSrc && (
+    <a href={href} tabindex="-1" aria-hidden="true" class="block aspect-[16/9] overflow-hidden bg-muted sm:aspect-[21/9]">
+      <img
+        src={coverSrc}
+        alt=""
+        width={post.cover!.width ?? undefined}
+        height={post.cover!.height ?? undefined}
+        loading="eager"
+        decoding="sync"
+        fetchpriority="high"
+        class="h-full w-full object-cover object-top"
+      />
+    </a>
+  )}
+
+  <div class="p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-primary">À la une</p>
+    <h2 id="une-title" class="mt-1 text-xl font-bold leading-snug tracking-tight text-foreground sm:text-2xl">
+      <a href={href} class="hover:underline">{post.title}</a>
+    </h2>
+    {published && (
+      <p class="mt-1 text-sm text-muted-foreground">
+        <time datetime={published.toISOString()}>{dateFormatter.format(published)}</time>
+      </p>
+    )}
+    {preview && <p class="mt-3 line-clamp-4 text-sm text-foreground/80 sm:text-base">{preview}</p>}
+    <a href={href} class="mt-2 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-primary hover:underline">
+      Lire l'article<span class="sr-only"> : {post.title}</span> <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+
+  {event && (
+    <div class="border-t border-border px-4 py-3 sm:px-5">
+      <EventAgendaRow event={event} />
+    </div>
+  )}
+</article>

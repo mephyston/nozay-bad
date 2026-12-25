@@ -2,10 +2,8 @@
 import type { EventAnnouncement } from '@nba/cms/public';
 import type { AgendaEvent } from '../lib/agenda';
 import type { OpenPlaySession } from '../lib/open-play';
-import EventRow from './EventRow.astro';
+import EventAgendaRow from './EventAgendaRow.astro';
 import OpenPlayRow from './OpenPlayRow.astro';
-import { EventSignup, EventAttendees } from '@nba/events-ui';
-import { dateDuRendezVous } from '../lib/agenda';
 import { OpenPlaySignup, OpenPlayOpenerButton, OpenPlayAttendees } from '@nba/schedules-ui';
 
 interface Props {
@@ -96,30 +94,7 @@ const today = new Date().toISOString().slice(0, 10);
 
         </OpenPlayRow>
       ) : (
-      <EventRow event={rendezVous} {announcement} calendarItem={{ kind: 'event', id: rendezVous.id }}>
-        {rendezVous.registration !== 'none' && (
-          <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2">
-            <EventSignup
-              client:load
-              compact
-              eventId={rendezVous.id}
-              myGuests={rendezVous.myGuests}
-              open={rendezVous.registration === 'open'}
-              titre={rendezVous.title}
-              sousTitre={dateDuRendezVous(rendezVous.startsAt)}
-              endpoint="/agenda"
-            />
-            <EventAttendees
-              client:visible
-              compact
-              eventId={rendezVous.id}
-              attendeeCount={rendezVous.attendeeCount}
-              titre={rendezVous.title}
-              endpoint="/agenda"
-            />
-          </div>
-        )}
-      </EventRow>
+      <EventAgendaRow event={rendezVous} {announcement} />
       )}
     </div>
 

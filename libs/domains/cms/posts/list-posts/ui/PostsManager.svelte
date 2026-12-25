@@ -25,9 +25,11 @@
     flashAndReload,
     uiAlert,
     correspondA,
+    SwitchField,
     type SwipeAction
   } from '@nba/ui';
   import PostsList from './PostsList.svelte';
+  import { isPinned, pinnedUntil } from '../../../shared/pinning';
   import { gestesDActualite, pastillesDeTableau } from './posts-row-model';
 
   interface PostRow {
@@ -44,6 +46,8 @@
     publishedAt: number | string | null;
     /** Événement de l'agenda annoncé par l'actualité, s'il y en a un. */
     eventId: number | null;
+    /** Épinglée à la une de l'espace adhérent à cet instant, s'il y a lieu. */
+    pinnedAt?: number | string | null;
   }
 
   let {
@@ -115,6 +119,11 @@
   let selectedCategoryIds = $state<number[]>([]);
   /** `0` vaut « aucun » : une liste déroulante ne transporte que des chaînes. */
   let eventId = $state<number>(0);
+  let pinned = $state(false);
+  /** Seule une actualité publiée peut aller à la une (RF-CMS-003). */
+  let editingPublished = $state(false);
+  /** Date d'épinglage de l'article en cours d'édition : la fin de la une se calcule depuis elle. */
+  let pinnedAt = $state<Date | null>(null);
   /** Date de publication, au format d'un champ `datetime-local` : « 2026-03-14T18:30 ». */
   let publishedAt = $state('');
   let coverPickerOpen = $state(false);
@@ -284,6 +293,8 @@
     visibility = 'public';
     selectedCategoryIds = [];
     eventId = 0;
+    pinned = false;
+    pinnedAt = null;
     publishedAt = '';
     errorMsg = '';
   }
@@ -302,6 +313,9 @@
     visibility = row.visibility ?? 'public';
     selectedCategoryIds = (row.categories ?? []).map((c) => c.id);
     eventId = row.eventId ?? 0;
+    pinnedAt = row.pinnedAt ? new Date(row.pinnedAt) : null;
+    pinned = isPinned(pinnedAt, new Date());
+    editingPublished = row.status === 'published';
     publishedAt = asLocalInput(row.publishedAt);
     errorMsg = '';
     showFormSheet = true;
@@ -328,7 +342,9 @@
                 // `null` détache l'événement, un entier le rattache. Jamais `undefined`
                 // en modification : ce serait « ne rien changer », et détacher
                 // deviendrait impossible depuis l'écran.
-                eventId: Number(eventId) || null
+                eventId: Number(eventId) || null,
+                // Brouillon : rien, sinon une épingle restée d'avant la dépublication ferait refuser l'enregistrement.
+                ...(editingPublished ? { pinned } : {})
               }
             : {
                 action: 'create', title: title.trim(), excerpt: excerpt.trim(), bodyHtml,
@@ -633,6 +649,20 @@
       {/if}
     </p>
   </FormField>
+
+  {#if editingId && editingPublished}
+    <!-- Une seule actualité à la une : l'épingler ici retire l'épingle de la précédente. -->
+    <FormField id="post-pinned" label="À la une">
+      <SwitchField
+        id="post-pinned"
+        label="À la une de l'espace adhérent"
+        bind:checked={pinned}
+        hint={pinned
+          ? `En tête de l'accueil jusqu'au ${(pinnedAt && isPinned(pinnedAt, new Date()) ? pinnedUntil(pinnedAt) : pinnedUntil(new Date())).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })}, à la place de la plus récente. Elle remplace toute autre actualité à la une.`
+          : "Sans épingle, c'est l'actualité la plus récente qui est à la une."}
+      />
+    </FormField>
+  {/if}
 
   <FormField id="post-body" label="Texte">
     <RichTextEditor

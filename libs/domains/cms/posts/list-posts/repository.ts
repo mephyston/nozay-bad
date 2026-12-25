@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, getTableColumns, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, gte, inArray, sql, type SQL } from 'drizzle-orm';
 import { type DbOrTx } from '@nba/db';
 import {
   cmsPostsTable, cmsPostCategoriesTable, cmsPostCategoryLinksTable, cmsMediaTable,
@@ -30,6 +30,7 @@ export class ListPostsRepository {
       status?: 'draft' | 'published';
       visibility?: 'public' | 'private';
       ids?: number[];
+      pinnedSince?: Date;
       limit: number;
       offset: number;
     }
@@ -42,6 +43,7 @@ export class ListPostsRepository {
       if (filters.ids.length === 0) return { rows: [], total: 0 };
       conditions.push(inArray(cmsPostsTable.id, filters.ids));
     }
+    if (filters.pinnedSince) conditions.push(gte(cmsPostsTable.pinnedAt, filters.pinnedSince));
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
     /*

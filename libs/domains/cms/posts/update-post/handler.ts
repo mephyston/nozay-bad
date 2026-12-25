@@ -1,6 +1,7 @@
 import { type Db, AppError } from '@nba/db';
 import { sanitizeRichText, CMS_PROFILE } from '@nba/html';
 import { bumpContentVersion } from '../../shared/cache-version';
+import { isPinned } from '../../shared/pinning';
 import { UpdatePostRepository } from './repository';
 import type { UpdatePostInput, UpdatePostOutput } from './dto';
 
@@ -21,6 +22,9 @@ export async function updatePost(
   const post = await repo.findById(db, input.postId);
   if (!post) throw new AppError('Actualité introuvable', 404);
 
+  // Un brouillon n'apparaît pas à la une : l'épingler retirerait l'épingle de l'article qui y est, pour rien.
+  if (input.pinned && post.status !== 'published') throw new AppError('Publiez l\'actualité avant de la mettre à la une.', 400);
+
   const values: Partial<typeof post> = {
     title: input.title ?? post.title,
     excerpt: input.excerpt === undefined ? post.excerpt : input.excerpt,
@@ -33,10 +37,12 @@ export async function updatePost(
     // C'est ce champ qui range l'actualité dans le fil : le reculer fait remonter un
     // article ressaisi à la place des faits qu'il raconte, et non à celle de sa saisie.
     publishedAt: input.publishedAt === undefined ? post.publishedAt : input.publishedAt,
+    // Réépingler un article dont l'épingle a expiré la réarme pour 30 jours ; une épingle encore valable garde sa date.
+    pinnedAt: input.pinned === undefined ? post.pinnedAt : input.pinned ? (isPinned(post.pinnedAt, now) ? post.pinnedAt : now) : null,
     updatedAt: now
   };
 
-  await db.batch(repo.buildUpdateStatements(db, post.id, values, input.categoryIds) as never);
+  await db.batch(repo.buildUpdateStatements(db, post.id, values, input.categoryIds, input.pinned === true) as never);
   if (post.status === 'published') await bumpContentVersion(db, now);
 
   const updated = await repo.findById(db, post.id);

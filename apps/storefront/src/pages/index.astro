@@ -11,9 +11,10 @@ import MatchDayCard from '../components/MatchDayCard.astro';
 import { localClock } from '@nba/club-ui';
 import { env } from 'cloudflare:workers';
 import { getActiveMemberStatus } from '../lib/member-status';
-import { fetchPosts, fetchAnnouncements, ANNOUNCEMENT_LOOKUP_LIMIT, postAnchor } from '../lib/posts';
+import { fetchPosts, fetchPinnedPost, fetchAnnouncements, ANNOUNCEMENT_LOOKUP_LIMIT, postAnchor } from '../lib/posts';
 import { announcementsByEvent } from '@nba/cms/public';
 import { fetchUpcomingEvents } from '../lib/agenda';
+import FeaturedPost from '../components/FeaturedPost.astro';
 import { fetchOpenPlaySessions, OPEN_PLAY_HORIZON_DAYS } from '../lib/open-play';
 import { fetchNextIndivSession } from '../lib/indiv';
 import { featureOn } from '@nba/club/context';
@@ -52,10 +53,13 @@ const fixturesWindow = homeFixturesWindow(parisToday(new Date(), Astro.locals.cl
  * annonces. La lecture unique de cinquante articles complets servait surtout à en jeter
  * quarante-sept.
  */
-const [{ posts: latestPosts }, annonces, events, fixtures, openPlay, indiv, clubFixtures] = await Promise.all([
+const [{ posts: latestPosts }, pinnedPost, annonces, events, fixtures, openPlay, indiv, clubFixtures] = await Promise.all([
+  // Trois : la plus récente peut passer à la une, il en reste toujours deux pour la liste.
   fetchPosts(env, 3),
+  fetchPinnedPost(env),
   fetchAnnouncements(env, ANNOUNCEMENT_LOOKUP_LIMIT),
-  fetchUpcomingEvents(env, 1, session?.activeMemberId, session?.email),
+  // Quelques-uns : le rendez-vous annoncé par l'article à la une n'est pas toujours le premier.
+  fetchUpcomingEvents(env, 5, session?.activeMemberId, session?.email),
   fetchMyFixtures(env, status.seasonCode ?? null, licence, 1),
   openPlayEnabled
     ? fetchOpenPlaySessions(env, {
@@ -90,7 +94,11 @@ const indivFirst = showIndiv && nextFixtureDay !== null && indiv.session!.date <
  * lecture est déjà faite, l'élargir ne coûte pas d'aller-retour de plus ; c'est la
  * même liste qui sert aux deux.
  */
-const posts = latestPosts;
+// La une : l'épinglée par le bureau, sinon la plus récente ; les deux suivantes restent en liste.
+const featured = pinnedPost ?? latestPosts[0] ?? null;
+const posts = latestPosts.filter((p) => p.id !== featured?.id).slice(0, 2);
+// Le rendez-vous qu'elle annonce porte son inscription dans la carte « À la une »…
+const featuredEvent = featured?.eventId ? events.find((e) => e.id === featured.eventId) ?? null : null;
 const announcements = announcementsByEvent(annonces, (post) => postAnchor(post));
 
 /*
@@ -103,7 +111,8 @@ const announcements = announcementsByEvent(annonces, (post) => postAnchor(post))
  * Les deux clés partagent le format à largeur fixe des dates locales, la comparaison
  * lexicographique suffit donc à les départager sans fabriquer de date.
  */
-const firstEvent = events[0] ?? null;
+// … et la carte « Prochain rendez-vous » passe au suivant, pour ne pas le montrer deux fois.
+const firstEvent = events.find((e) => e.id !== featuredEvent?.id) ?? null;
 const firstSession = openPlay.sessions[0] ?? null;
 const sessionComesFirst =
   firstSession !== null &&
@@ -134,6 +143,12 @@ const nextSession = sessionComesFirst ? firstSession : null;
           <p class="mt-2 text-sm text-muted-foreground whitespace-pre-line">{Astro.locals.club.settings.memberWelcomeText}</p>
         )}
       </div>
+
+      {featured && (
+        <div class="mb-6">
+          <FeaturedPost post={featured} event={featuredEvent} />
+        </div>
+      )}
 
       {datedClubFixtures.length > 0 && (
         <div class="mb-6">
@@ -185,9 +200,9 @@ const nextSession = sessionComesFirst ? firstSession : null;
             complets faisaient de l'accueil une seconde page d'actualités, plus longue
             que l'originale.
           */}
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post, index) => (
-              <PostSummaryCard post={post} priority={index === 0} />
+          <div class="grid gap-4 sm:grid-cols-2">
+            {posts.map((post) => (
+              <PostSummaryCard post={post} />
             ))}
           </div>
           <a

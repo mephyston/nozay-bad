@@ -17,7 +17,7 @@ listPostsRoute.get(
   }),
   async (c) => {
     if (!c.env?.DB) return c.json({ success: false, error: 'Database binding DB is missing' }, 500);
-    const { status, category, limit, offset } = c.req.valid('query');
+    const { status, category, limit, offset, pinned } = c.req.valid('query');
     const db = createDb(c.env.DB);
 
     const caller = c.req.header('x-caller');
@@ -42,6 +42,7 @@ listPostsRoute.get(
         status: effectiveStatus,
         visibility: seesPrivate ? undefined : 'public',
         categorySlug: category,
+        pinned: pinned === '1',
         /*
           Décidé d'après l'appelant, comme le cloisonnement ci-dessus, et non demandé
           par le client.
