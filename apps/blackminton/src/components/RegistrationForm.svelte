@@ -107,7 +107,7 @@
 
   <div class="flex flex-wrap gap-2">
     <!-- Les couleurs fluo de l'affiche : ajouter des amis est ce qu'on veut voir faire. -->
-    <Button type="button" variant="outline" class="border-2 border-[#ffc21a] shadow-[0_0_14px_#ffc21a66] font-bold text-[#ffc21a] hover:bg-[#ffc21a]/10 hover:text-[#ffc21a]" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
+    <Button type="button" variant="outline" class="border-2 border-[#5fd4ff] shadow-[0_0_14px_#5fd4ff66] font-bold text-[#5fd4ff] hover:bg-[#5fd4ff]/10 hover:text-[#5fd4ff]" onclick={() => ajouter('adult')}><UserPlus />Ajouter un adulte</Button>
     <Button type="button" variant="outline" class="border-2 border-[#ff2e63] shadow-[0_0_14px_#ff2e6366] font-bold text-[#ff2e63] hover:bg-[#ff2e63]/10 hover:text-[#ff2e63]" onclick={() => ajouter('minor')}><Baby />Ajouter un mineur</Button>
   </div>
   <p class="text-muted-foreground text-xs">

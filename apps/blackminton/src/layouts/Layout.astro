@@ -5,6 +5,8 @@ import SiteFooter from '../components/SiteFooter.astro';
 import '@fontsource-variable/outfit';
 // La police des titres du site public, pour l'en-tête qu'il partage avec le portail.
 import '@fontsource-variable/montserrat/wght.css';
+/* Yellowtail n'existe qu'en 400 : l'écriture de la date sur l'affiche de la soirée. */
+import '@fontsource/yellowtail/latin-400.css';
 import '../styles/global.css';
 
 interface Props {
@@ -13,9 +15,11 @@ interface Props {
   turnstile?: boolean;
   /** Une page courte et seule à l'écran (connexion) : centrée dans la hauteur, en colonne étroite. */
   centered?: boolean;
+  /** Sans l'en-tête du site (accueil) : l'affiche de la soirée occupe seule le haut de l'écran. */
+  noHeader?: boolean;
 }
 
-const { title, turnstile = false, centered = false } = Astro.props;
+const { title, turnstile = false, centered = false, noHeader = false } = Astro.props;
 const club = Astro.locals.club?.settings;
 const player = Astro.locals.player;
 ---
@@ -37,7 +41,7 @@ const player = Astro.locals.player;
       le nom du club, pour qu'on reconnaisse le club d'un site à l'autre. Pas de menu : le
       portail ne sert qu'à la soirée, un lien ramène au site.
     */}
-    <header class="bg-background sticky top-0 z-40 border-b-2" style={`padding-top: env(safe-area-inset-top, 0px); border-bottom-color: ${club?.brandColor || 'var(--border)'}`}>
+    {!noHeader && <header class="bg-background sticky top-0 z-40 border-b-2" style={`padding-top: env(safe-area-inset-top, 0px); border-bottom-color: ${club?.brandColor || 'var(--border)'}`}>
       <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
         {/*
           Le logo et le nom du club, comme sur le site public, y ramènent : le portail
@@ -54,7 +58,7 @@ const player = Astro.locals.player;
           {player && <PlayerMenu client:load email={player.email} />}
         </nav>
       </div>
-    </header>
+    </header>}
     {/* Pleine largeur, avant la colonne de lecture : l'affiche de l'accueil. */}
     <slot name="hero" />
     <main class:list={['mx-auto flex w-full flex-col gap-4 p-4', centered ? 'max-w-sm grow justify-center' : 'max-w-2xl']}>

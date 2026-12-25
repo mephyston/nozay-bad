@@ -1,7 +1,10 @@
 ---
 /**
- * Le nom de la soirée au titre rayé de l'affiche papier, partagé par l'accueil et l'inscription.
- * Les émojis restent hors des rayures : découpés par le texte, ils n'en garderaient que la silhouette.
+ * Le nom de la soirée avec le lettrage de l'affiche papier, partagé par l'accueil et l'inscription :
+ * « Soirée » en Yellowtail au-dessus, le nom en Grrr, blanc qui vire au lilas sous une ombre noire décalée.
+ * Comme sur l'affiche, « Blackminton » se coupe en BLACK / MINTON ; un autre nom reste sur une ligne.
+ * La taille suit la largeur du cadre (unités cqw), au téléphone comme à l'écran.
+ * Les émojis du titre ne s'affichent pas dans le lettrage ; le titre complet reste lu par les lecteurs d'écran.
  */
 interface Props {
   title: string;
@@ -11,17 +14,29 @@ interface Props {
 }
 
 const { title, as: Tag = 'p', id, class: className } = Astro.props;
-const morceaux = title.split(/(\p{Extended_Pictographic}+)/u);
+const nom = title.replace(/\p{Extended_Pictographic}/gu, '').trim();
+const lignes = /^(\S+?)(minton)$/i.exec(nom)?.slice(1) ?? [nom];
 ---
 
-<Tag id={id} class:list={['leading-none font-black tracking-tight text-white', className]}>{morceaux.map((m, i) => (i % 2 ? m : <span class="raye">{m}</span>))}</Tag>
+<Tag id={id} class:list={['lettrage leading-none', className]}>
+  <span class="sr-only">{title}</span>
+  <span aria-hidden="true" class="block">
+    <span class="script font-script block">Soirée</span>
+    {lignes.map((l) => <span class:list={['nom font-grrr block uppercase', lignes.length > 1 && 'deux']}>{l}</span>)}
+  </span>
+</Tag>
 
 <style>
-  .raye {
-    /* La lueur passe par un filtre : text-shadow salirait les rayures. */
-    background: repeating-linear-gradient(115deg, #ff2e63 0 10px, #ffc21a 10px 16px, #f7a1b8 16px 22px, #ff2e63 22px 30px, #fff 30px 34px);
+  .lettrage { container-type: inline-size; }
+  .script, .nom {
+    /* Un filtre et non text-shadow : l'ombre salirait le dégradé découpé par le texte. */
+    background: linear-gradient(100deg, #e9dcff, #fff 55%);
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 10px #ff2e6399);
+    filter: drop-shadow(0.05em 0.05em 0 #000);
   }
+  /* Comme sur l'affiche, « Soirée » mord un peu sur le nom, et passe devant. */
+  .script { font-size: 15cqw; line-height: 0.85; margin-bottom: -0.2em; position: relative; z-index: 1; }
+  .nom { font-size: 12.6cqw; font-weight: 800; white-space: nowrap; }
+  .nom.deux { font-size: 21cqw; line-height: 0.95; }
 </style>

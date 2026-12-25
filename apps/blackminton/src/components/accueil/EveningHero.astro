@@ -6,75 +6,65 @@ import { dateLongue, dateHeure, euros, heure } from '../../lib/format';
 /**
  * L'affiche de la soirée, en tête de l'accueil (RF-BLK-001).
  *
- * Tout est dessiné ici, en SVG et en dégradés : aucune image à charger, l'affiche est là au
- * premier rendu. Elle reprend l'affiche papier : lignes du terrain en biais, grand volant éclairé
- * du cramoisi à l'orange, lueur chaude dans le coin, titre rayé.
- * Les traits fluo sont les trajectoires d'un volant sous la lumière noire : ils se dessinent au
- * chargement, puis toutes les 7 s un volant lumineux en parcourt un. Rien ne bouge si le
- * téléphone demande de limiter les animations.
- * Au téléphone, l'affiche remplit l'écran sous l'en-tête : le bouton s'y voit sans défiler.
+ * Elle est composée des éléments de l'affiche papier, détourés dans public/soiree/ : le fond de
+ * nuit quadrillé, la main qui lance le volant, les deux étoiles et le lettrage du titre. La date
+ * reste du texte, en Yellowtail sur la bande du rouge au bleu, pour suivre chaque soirée.
+ * Les étoiles flottent ; rien ne bouge si le téléphone demande de limiter les animations.
+ * Comme sur l'affiche, le titre est en haut et les infos pratiques en bas, avec le bouton.
+ * L'accueil n'a pas d'en-tête : au téléphone, l'affiche remplit l'écran et le bouton s'y voit sans défiler.
  */
 interface Props {
   evening: PublicEvening;
   /** Où mène « M'inscrire » : l'inscription, ou la connexion qui y ramène. */
   signupHref: string;
   club: string;
+  /** La ville du club, pour situer le lieu comme sur l'affiche (« Halle des Sports de Nozay »). */
+  city?: string;
+  /** L'adresse de l'organisateur, ou à défaut celle du club : en bas de l'affiche, comme sur le papier. */
+  contact?: string;
 }
 
-const { evening, signupHref, club } = Astro.props;
+const { evening, signupHref, club, city, contact } = Astro.props;
+const lieu = evening.venue && city ? `${evening.venue} ${/^[aeiouyéèh]/i.test(city) ? "d'" : 'de '}${city}` : evening.venue;
+// L'adresse n'est jamais en clair dans le HTML : encodée ici, recomposée par le navigateur (contre les robots collecteurs).
+const contactCode = contact ? btoa(encodeURIComponent([...contact].reverse().join(''))) : '';
 const fromPrice = Math.min(evening.prices.freePlay, evening.prices.tournament, evening.prices.both);
-// Les trajectoires fluo du volant : dessinées au chargement, puis un volant lumineux en parcourt une de temps en temps.
-const traits = [
-  { d: 'M-20 520 C 80 380, 200 300, 420 120', couleur: '#ff2e63' },
-  { d: 'M-30 120 C 120 200, 220 120, 430 60', couleur: '#ffd400' }
-];
-// Les plumes du volant, du bouchon (y = -12) à la jupe (y = -150), chacune terminée par un bout arrondi.
-const plumes = [-70, -42, -14, 14, 42, 70];
-const bouts = plumes.slice(1).map((x, i) => `M${plumes[i]} -150 Q${(plumes[i] + x) / 2} -178 ${x} -150`).join(' ');
 ---
 
-<section class="hero relative isolate overflow-hidden border-b bg-[radial-gradient(ellipse_at_95%_95%,#ff8a1e88,transparent_45%),radial-gradient(ellipse_at_65%_35%,#5c0f2c,#1c0610_60%,#000_90%)]" aria-labelledby="titre-soiree">
-  <svg class="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-[min(100%,44rem)] sm:[mask-image:linear-gradient(to_right,transparent,black_35%)]" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="lueur"><stop offset="0" stop-color="#ff8a1e" stop-opacity="0.55" /><stop offset="1" stop-color="#ff2e63" stop-opacity="0" /></radialGradient>
-      <linearGradient id="bouchon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2e63" /><stop offset="1" stop-color="#ff8a1e" /></linearGradient>
-    </defs>
-    <g class="terrain" transform="rotate(-22 200 300)">
-      <rect x="-40" y="40" width="420" height="640" />
-      <path d="M-40 280 H380 M-40 330 H380 M170 40 V280 M170 330 V680 M10 40 V680" />
-    </g>
-    {traits.map((t, i) => <path class="trait" d={t.d} stroke={t.couleur} pathLength="1" style={`color:${t.couleur};--i:${i}`} />)}
-    {traits.map((t, i) => <path class="comete" d={t.d} stroke={t.couleur} pathLength="1" style={`color:${t.couleur};--i:${i}`} />)}
-    <circle cx="290" cy="290" r="170" fill="url(#lueur)" />
-    <g class="arrivee"><g class="volant" transform="translate(285 305) rotate(-18)">
-      {plumes.map((x) => <path d={`M${x / 3} -12 L${x} -150`} stroke-width={Math.abs(x) === 70 ? 3 : 1.5} />)}
-      <path d={bouts} />
-      <path d="M-46 -95 Q0 -82 46 -95 M-34 -52 Q0 -42 34 -52" stroke-width="1.5" />
-      <path d="M-26 -14 H26 V2 A26 28 0 0 1 -26 2 Z" fill="url(#bouchon)" stroke="none" />
-      <path d="M-26 -14 H26" stroke-width="2" />
-    </g></g>
-  </svg>
+<section class="hero relative isolate overflow-hidden border-b font-['Montserrat_Variable',sans-serif]" aria-labelledby="titre-soiree">
+  <img src="/soiree/main-volant.webp" alt="" width="710" height="1280" class="pointer-events-none absolute top-[8%] left-0 -z-10 h-auto w-full max-w-none opacity-75 sm:top-4 sm:left-1/2 sm:h-[105%] sm:w-auto sm:-translate-x-1/2 sm:opacity-60" />
+  <img src="/soiree/etoile-rouge.webp" alt="" width="175" height="219" class="etoile pointer-events-none absolute top-[40%] left-3 -z-10 w-16 sm:top-[14%] sm:left-auto sm:right-[calc(50%-24rem)] sm:w-24" />
+  <img src="/soiree/etoile-bleue.webp" alt="" width="175" height="219" class="etoile etoile-bleue pointer-events-none absolute top-[46%] right-4 -z-10 w-12 sm:top-[60%] sm:left-[calc(50%-27rem)] sm:w-16" />
 
-  <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-2xl flex-col justify-end gap-6 px-4 pt-16 pb-10 sm:min-h-[34rem]">
-    <div class="space-y-3">
-      <img src="/logo-soiree.webp" alt="" width="418" height="480" class="logo mb-5 h-28 w-auto sm:h-36" />
-      <p class="text-sm font-semibold tracking-[0.2em] text-white uppercase">{club} présente</p>
-      <EveningTitle as="h1" id="titre-soiree" title={evening.title} class="text-5xl sm:text-6xl" />
-      <p class="text-lg text-white/85 first-letter:uppercase">{dateLongue(evening.startsAt)}</p>
-      <ul class="flex flex-wrap gap-2 text-sm text-white">
-        <li class="rounded-full border border-white/25 bg-white/10 px-3 py-1">{heure(evening.freePlay.startsAt)} → {heure(evening.tournament.endsAt)}</li>
-        {evening.venue && <li class="rounded-full border border-white/25 bg-white/10 px-3 py-1">{evening.venue}</li>}
-        <li class="rounded-full border border-white/25 bg-white/10 px-3 py-1">dès {euros(fromPrice)}</li>
-      </ul>
+  <div class:list={['mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-between gap-6 px-4 pt-[max(2rem,env(safe-area-inset-top))] text-center sm:min-h-[36rem]', contact ? 'pb-16' : 'pb-10']}>
+    <div class="flex w-full flex-col items-center gap-4">
+      <p class="font-['Montserrat_Variable',sans-serif] text-base font-medium tracking-[0.15em] text-white uppercase sm:text-lg">{club} présente</p>
+      {/* Le cadre fin de l'affiche autour du titre ; la date le chevauche en bas, centrée sur sa bande. */}
+      <div class="flex w-full max-w-md flex-col items-center sm:max-w-xl">
+        <div class="w-full border-[1.5px] border-white/70 px-3 pt-3 pb-9">
+          <EveningTitle as="h1" id="titre-soiree" title={evening.title} class="w-full" />
+        </div>
+        {/* Comme sur l'affiche : la bande, centrée sur la bordure du cadre, contient les chiffres ; seuls le haut du S et du d en sortent, le bas des lettres garde
+            un peu d'air au-dessus de la bordure, et seule la queue du j passe dessous. */}
+        <p class="bande font-script -mt-[0.37em] h-[0.74em] border-[1.5px] border-white px-5 text-[min(2.6rem,10.5vw)] whitespace-nowrap text-white sm:text-[3.8rem]">
+          <span class="date block leading-none">{dateLongue(evening.startsAt).replace(/^./, (c) => c.toUpperCase())}</span>
+        </p>
+        {lieu && <p class="mt-5 font-['Montserrat_Variable',sans-serif] text-base font-medium tracking-[0.15em] text-white uppercase sm:text-lg">{lieu}</p>}
+      </div>
     </div>
 
-    <div class="space-y-3">
+    <div class="flex w-full flex-col items-center gap-4">
+      <ul class="flex flex-wrap justify-center gap-2 text-sm text-white">
+        <li class="rounded-full border border-white/25 bg-white/10 px-3 py-1 backdrop-blur">{heure(evening.freePlay.startsAt)} → {heure(evening.tournament.endsAt)}</li>
+        <li class="rounded-full border border-white/25 bg-white/10 px-3 py-1 backdrop-blur">dès {euros(fromPrice)}</li>
+        <li class="rounded-full border border-white/25 bg-white/10 px-3 py-1 backdrop-blur">Dress code <strong>fluo</strong></li>
+      </ul>
       {evening.registrationState === 'open' && (
         <>
-          <a href={signupHref} class="flex min-h-14 w-full items-center justify-center rounded-xl bg-[#ff2e63] px-6 text-lg font-bold text-black shadow-[0_0_32px_#ff2e6380] sm:w-auto sm:inline-flex">
+          <a href={signupHref} class="bande flex min-h-14 w-full items-center justify-center rounded-xl border-[1.5px] border-white px-6 text-lg font-bold text-white shadow-[0_0_32px_#29b6e855] sm:inline-flex sm:w-auto">
             M'inscrire
           </a>
-          <p class="text-sm text-white/70">
+          <p class="text-sm text-white/75">
             {evening.playersCount !== null && <strong class="text-white">{evening.playersCount} joueurs déjà inscrits · </strong>}
             Inscriptions jusqu'au {dateHeure(evening.registrationClosesAt)}
           </p>
@@ -88,77 +78,49 @@ const bouts = plumes.slice(1).map((x, i) => `M${plumes[i]} -150 Q${(plumes[i] + 
       )}
     </div>
   </div>
+  {contact && (
+    <a data-adresse={contactCode} class="adresse absolute bottom-0 left-1/2 hidden min-h-8 -translate-x-1/2 rounded-t-xl bg-white px-5 py-1.5 text-sm font-bold tracking-[0.05em] whitespace-nowrap text-[#0a111e] uppercase"></a>
+  )}
 </section>
 
+<script>
+  for (const lien of document.querySelectorAll<HTMLAnchorElement>('a[data-adresse]')) {
+    const adresse = [...decodeURIComponent(atob(lien.dataset.adresse ?? ''))].reverse().join('');
+    lien.href = `mailto:${adresse}`;
+    lien.textContent = adresse;
+    lien.classList.remove('hidden');
+  }
+</script>
+
 <style>
-  .trait {
-    fill: none;
-    stroke-width: 3;
-    stroke-linecap: round;
-    opacity: 0.85;
-    filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
-  }
-  .comete {
-    fill: none;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-dasharray: 0.12 2;
-    opacity: 0;
-    filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px currentColor);
-  }
-  .terrain {
-    fill: none;
-    stroke: #ffc9d6;
-    stroke-width: 4;
-    opacity: 0.35;
-  }
-  /* Le logo du club repris aux couleurs de la soirée (public/logo-soiree.webp), éclairé comme sous la lumière noire. */
-  .logo { filter: drop-shadow(0 0 10px #ff2e63aa) drop-shadow(0 0 28px #ff2e6355); }
-  .volant {
-    fill: none;
-    stroke: #ffd6e0;
-    stroke-width: 3;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 0 8px #ff2e63);
+  .hero {
+    /* Le fond de l'affiche, assombri vers le bas : le texte reste lisible par-dessus la main. */
+    background:
+      linear-gradient(to bottom, rgb(4 12 20 / 0.1) 20%, rgb(4 12 20 / 0.85) 75%),
+      url('/soiree/fond.webp') center / cover,
+      #04121c;
   }
   .hero::after {
-    /* Assombrit le bas de l'affiche : le texte reste lisible par-dessus les traits. */
+    /* Par-dessus la main, sous le texte : le bas de l'affiche s'assombrit pour garder les infos et le bouton lisibles. */
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(to bottom, transparent 25%, rgb(0 0 0 / 0.85) 70%);
+    background: linear-gradient(to bottom, transparent 62%, rgb(4 12 20 / 0.8) 85%);
   }
+  /* La bande de la date et du bouton, comme sur l'affiche : du presque noir au rouge, puis au bleu. */
+  .bande {
+    background: linear-gradient(90deg, #1c0612, #c2203f 40%, #8a5a8c 65%, #2aa7dc);
+    text-shadow: 2px 2px 0 rgb(0 0 0 / 0.9);
+  }
+
+  /* Remonte l'écriture dans sa bande : seuls le haut du S et du d en sortent, et seule la queue du j dépasse en bas. */
+  .date { transform: translateY(-0.24em); }
   @media (prefers-reduced-motion: no-preference) {
-    /* Les traits se tracent l'un après l'autre, puis scintillent ; le volant arrive au bout. */
-    .trait {
-      stroke-dasharray: 1;
-      animation:
-        dessin 0.9s ease-out calc(var(--i) * 0.35s) backwards,
-        lueur 3.2s ease-in-out calc(1.6s - var(--i) * 1.1s) infinite alternate;
-    }
-    .arrivee {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: arrivee 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 1.2s backwards;
-    }
-    /* Un passage d'1,2 s toutes les 7 s, chaque trait à son tour (cycle de 14 s). */
-    .comete { animation: smash 14s linear calc(2s + var(--i) * 7s) infinite; }
+  .etoile { animation: flotte 5s ease-in-out infinite alternate; }
+    .etoile-bleue { animation-delay: -2.5s; }
   }
-  @keyframes dessin {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-  }
-  @keyframes arrivee {
-    from { opacity: 0; transform: translate(-40px, 40px) scale(0.4); }
-  }
-  @keyframes smash {
-    0% { stroke-dashoffset: 0.12; opacity: 1; }
-    8.6% { stroke-dashoffset: -1; opacity: 1; }
-    8.61%, 100% { stroke-dashoffset: -1; opacity: 0; }
-  }
-  @keyframes lueur {
-    from { opacity: 0.55; }
-    to { opacity: 0.95; }
+  @keyframes flotte {
+    to { transform: translateY(-12px) rotate(10deg); }
   }
 </style>

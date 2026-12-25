@@ -1,4 +1,12 @@
 @import "tailwindcss";
+
+/* Grrr (ParaType), le lettrage de l'affiche de la soirée : licence achetée par le club, une seule graisse. */
+@font-face {
+  font-family: 'Grrr';
+  src: url('/fonts/grrr-extrabold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
 @source "../../../../libs/**/*.svelte";
 @source "../../../../libs/**/*.ts";
 
@@ -41,19 +49,19 @@
 }
 
 .dark {
-  --background: rgb(38, 38, 36);
+  --background: rgb(10, 17, 30);
   --foreground: rgb(241, 241, 239);
-  --card: rgb(44, 44, 43);
+  --card: rgb(16, 25, 43);
   --card-foreground: rgb(250, 249, 245);
-  --popover: rgb(48, 48, 46);
+  --popover: rgb(18, 28, 48);
   --popover-foreground: rgb(229, 229, 226);
   --primary: rgb(255, 46, 99);
   --primary-foreground: rgb(20, 20, 19);
   --secondary: rgb(250, 249, 245);
   --secondary-foreground: rgb(48, 48, 46);
-  --muted: rgb(27, 27, 25);
-  --muted-foreground: rgb(183, 181, 169);
-  --accent: rgb(26, 25, 21);
+  --muted: rgb(8, 13, 24);
+  --muted-foreground: rgb(170, 182, 204);
+  --accent: rgb(20, 30, 52);
   --accent-foreground: rgb(245, 244, 238);
   --destructive: rgb(239, 68, 68);
   --destructive-foreground: rgb(255, 255, 255);
@@ -63,8 +71,8 @@
   --warning-foreground: rgb(255, 255, 255);
   --info: rgb(37, 99, 235);
   --info-foreground: rgb(255, 255, 255);
-  --border: rgb(62, 62, 56);
-  --input: rgb(82, 81, 74);
+  --border: rgb(36, 50, 78);
+  --input: rgb(52, 68, 100);
   --ring: rgb(255, 46, 99);
   --font-sans: 'Outfit Variable', Outfit, sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
@@ -110,6 +118,8 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  --font-script: Yellowtail, cursive;
+  --font-grrr: Grrr, 'Montserrat Variable', sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
