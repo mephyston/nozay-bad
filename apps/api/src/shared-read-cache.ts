@@ -56,7 +56,10 @@ const CACHED_READS = new Map<string, number>([
   // Le flux d'agenda de toutes les rencontres : une heure, comme les flux personnels.
   ['/calendar-feed/club-fixtures', 3600],
   ['/teams/days', 300],
-  ['/teams/players', 300]
+  ['/teams/players', 300],
+  // La soirée blackminton, lue à chaque page du portail : 4 h, le nombre d'inscrits et l'état des inscriptions peuvent retarder
+  // (les écritures restent contrôlées par l'API). Ce que l'organisateur retouche, ou une soirée republiée, met jusqu'à 4 h à s'afficher.
+  ['/blackminton/portal/evening', 4 * 3600]
 ]);
 
 const CALENDAR_FEED_PATH = /^\/calendar-feed\/[0-9a-f]{64}$/;
